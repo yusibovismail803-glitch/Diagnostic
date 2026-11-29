@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Состояние телефона">
+<title>Состояние телефона</title>
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<header class="cabecera">
+  <a class="marca" href="index.html">Состояние телефона</a>
+  <button class="menu-boton" aria-label="Меню" aria-expanded="false">☰</button>
+  <nav class="menu">
+    <a href="#inicio">Главная</a>
+    <a href="#sobre">О себе</a>
+    <a href="#galeria">Галерея</a>
+    <a href="#contacto">Контакты</a>
+  </nav>
+</header>
+
+<main>
+  <section id="inicio" class="portada">
+    <img src="imagenes/portada.svg" alt="Обложка" width="1200" height="600">
+    <div class="portada-texto">
+      <h1>Состояние телефона</h1>
+      <p>Расскажи одной фразой, о чём эта страница.</p>
+      <a class="boton" href="#contacto">Напиши мне</a>
+    </div>
+  </section>
+  <section id="sobre" class="bloque">
+    <h2>О себе</h2>
+    <p>Здесь короткое представление. Попроси агента написать его или отредактируй в «Файлах».</p>
+  </section>
+  <section id="galeria" class="bloque">
+    <h2>Галерея</h2>
+    <div class="rejilla">
+      <figure><img src="imagenes/muestra-1.svg" alt="Пример 1" loading="lazy"><figcaption>Пример 1</figcaption></figure>
+      <figure><img src="imagenes/muestra-2.svg" alt="Пример 2" loading="lazy"><figcaption>Пример 2</figcaption></figure>
+      <figure><img src="imagenes/muestra-3.svg" alt="Пример 3" loading="lazy"><figcaption>Пример 3</figcaption></figure>
+    </div>
+  </section>
+  <section id="contacto" class="bloque">
+    <h2>Контакты</h2>
+    <p><a class="boton" href="mailto:correo@ejemplo.com">Отправить письмо</a></p>
+  </section>
+</main>
+<footer class="pie"><p>© <span data-anio></span> Состояние телефона · Сделано в Hefesto</p></footer>
+<script src="js/app.js"></script>
+</body>
+</html>
