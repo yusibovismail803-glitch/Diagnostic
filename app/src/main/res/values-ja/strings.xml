@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">パスワード</string>
+  <string name="autofill_generate">パスワードを生成</string>
+  <string name="autofill_saved">保存したパスワード</string>
+</resources>

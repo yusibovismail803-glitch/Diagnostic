@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <style name="Theme.Paroli" parent="android:Theme.Material.NoActionBar">
+    <item name="android:windowBackground">#0b0f1d</item>
+    <item name="android:statusBarColor">#0b0f1d</item>
+    <item name="android:navigationBarColor">#0b0f1d</item>
+    <item name="android:colorPrimary">#6c8cff</item>
+    <item name="android:colorAccent">#6c8cff</item>
+    <item name="android:fontFamily">sans</item>
+  </style>
+</resources>

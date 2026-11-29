@@ -1,0 +1,322 @@
+package com.hefesto.paroli;
+
+import android.app.assist.AssistStructure;
+import android.content.SharedPreferences;
+import android.os.CancellationSignal;
+import android.service.autofill.AutofillService;
+import android.service.autofill.Dataset;
+import android.service.autofill.FillCallback;
+import android.service.autofill.FillContext;
+import android.service.autofill.FillRequest;
+import android.service.autofill.FillResponse;
+import android.service.autofill.SaveCallback;
+import android.service.autofill.SaveInfo;
+import android.service.autofill.SaveRequest;
+import android.text.InputType;
+import android.view.autofill.AutofillId;
+import android.view.autofill.AutofillValue;
+import android.widget.RemoteViews;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class PasswordAutofillService extends AutofillService {
+    private static final String PREFS = "vault";
+    private static final String ENTRIES_KEY = "vault.entries.v1";
+    private static final String LOWER = "abcdefghijklmnopqrstuvwxyz";
+    private static final String UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    private static final String DIGITS = "0123456789";
+    private static final String SYMBOLS = "!@#$%^&*()-_=+[]{};:,.?/";
+    private static final int LENGTH = 18;
+
+    private static class Parsed {
+        String packageName;
+        final List<AutofillId> passwordIds = new ArrayList<>();
+        final List<AutofillId> usernameIds = new ArrayList<>();
+    }
+
+    private static class Entry {
+        String site;
+        String login;
+        String password;
+    }
+
+    @Override
+    public void onFillRequest(FillRequest request, CancellationSignal cancellationSignal, FillCallback callback) {
+        try {
+            List<FillContext> contexts = request.getFillContexts();
+            if (contexts == null || contexts.isEmpty()) {
+                callback.onSuccess(null);
+                return;
+            }
+            AssistStructure structure = contexts.get(contexts.size() - 1).getStructure();
+            Parsed parsed = parse(structure);
+            if (parsed.passwordIds.isEmpty()) {
+                callback.onSuccess(null);
+                return;
+            }
+
+            FillResponse.Builder response = new FillResponse.Builder();
+            for (AutofillId passwordId : parsed.passwordIds) {
+                Dataset.Builder dataset = new Dataset.Builder();
+                dataset.setValue(passwordId, AutofillValue.forText(generatePassword()),
+                        presentation(getString(R.string.autofill_generate)));
+                response.addDataset(dataset.build());
+            }
+
+            String app = parsed.packageName != null ? parsed.packageName : "";
+            List<Entry> entries = loadEntries(app);
+            for (Entry entry : entries) {
+                for (AutofillId passwordId : parsed.passwordIds) {
+                    Dataset.Builder dataset = new Dataset.Builder();
+                    String label = entry.site + " · " + (entry.login.isEmpty() ? "•••" : entry.login);
+                    if (!parsed.usernameIds.isEmpty()) {
+                        dataset.setValue(parsed.usernameIds.get(0), AutofillValue.forText(entry.login),
+                                presentation(entry.login));
+                    }
+                    dataset.setValue(passwordId, AutofillValue.forText(entry.password), presentation(label));
+                    response.addDataset(dataset.build());
+                }
+            }
+
+            List<AutofillId> saveIds = new ArrayList<>();
+            if (!parsed.usernameIds.isEmpty()) saveIds.add(parsed.usernameIds.get(0));
+            saveIds.addAll(parsed.passwordIds);
+            if (!saveIds.isEmpty()) {
+                int types = SaveInfo.SAVE_DATA_TYPE_PASSWORD;
+                if (!parsed.usernameIds.isEmpty()) types |= SaveInfo.SAVE_DATA_TYPE_USERNAME;
+                response.setSaveInfo(new SaveInfo.Builder(types, saveIds.toArray(new AutofillId[0])).build());
+            }
+            callback.onSuccess(response.build());
+        } catch (Exception e) {
+            callback.onFailure("Autofill error");
+        }
+    }
+
+    @Override
+    public void onSaveRequest(SaveRequest request, SaveCallback callback) {
+        try {
+            List<FillContext> contexts = request.getFillContexts();
+            if (contexts != null && !contexts.isEmpty()) {
+                AssistStructure structure = contexts.get(contexts.size() - 1).getStructure();
+                Parsed parsed = parse(structure);
+                String password = firstValue(structure, parsed.passwordIds);
+                if (password != null && !password.isEmpty()) {
+                    String login = firstValue(structure, parsed.usernameIds);
+                    String site = parsed.packageName != null && !parsed.packageName.isEmpty()
+                            ? parsed.packageName : "app";
+                    saveEntry(site, login == null ? "" : login, password);
+                }
+            }
+            callback.onSuccess();
+        } catch (Exception e) {
+            callback.onFailure("Save error");
+        }
+    }
+
+    private Parsed parse(AssistStructure structure) {
+        Parsed parsed = new Parsed();
+        for (int i = 0; i < structure.getWindowNodeCount(); i++) {
+            AssistStructure.WindowNode window = structure.getWindowNodeAt(i);
+            if (window != null) traverse(window.getRootViewNode(), parsed);
+        }
+        return parsed;
+    }
+
+    private void traverse(AssistStructure.ViewNode node, Parsed parsed) {
+        if (node == null) return;
+
+        if (parsed.packageName == null) {
+            String idPackage = node.getIdPackage();
+            if (idPackage != null && idPackage.length() > 0 && !idPackage.startsWith("android")) {
+                parsed.packageName = idPackage;
+            }
+        }
+
+        boolean password = false;
+        boolean username = false;
+        String[] hints = node.getAutofillHints();
+        if (hints != null) {
+            for (String hint : hints) {
+                if (hint == null) continue;
+                String h = hint.toLowerCase();
+                if (h.contains("password")) password = true;
+                if (h.contains("username") || h.contains("email") || h.contains("login")) username = true;
+            }
+        }
+        int variation = node.getInputType() & InputType.TYPE_MASK_VARIATION;
+        if (variation == InputType.TYPE_TEXT_VARIATION_PASSWORD
+                || variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
+                || variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD) {
+            password = true;
+        }
+
+        AutofillId id = node.getAutofillId();
+        if (id != null) {
+            if (password) addUnique(parsed.passwordIds, id);
+            else if (username) addUnique(parsed.usernameIds, id);
+        }
+
+        int children = node.getChildCount();
+        for (int i = 0; i < children; i++) traverse(node.getChildAt(i), parsed);
+    }
+
+    private void addUnique(List<AutofillId> list, AutofillId id) {
+        for (AutofillId existing : list) {
+            if (existing.equals(id)) return;
+        }
+        list.add(id);
+    }
+
+    private String firstValue(AssistStructure structure, List<AutofillId> ids) {
+        for (AutofillId id : ids) {
+            String value = findValue(structure, id);
+            if (value != null && !value.isEmpty()) return value;
+        }
+        return null;
+    }
+
+    private String findValue(AssistStructure structure, AutofillId target) {
+        for (int i = 0; i < structure.getWindowNodeCount(); i++) {
+            AssistStructure.WindowNode window = structure.getWindowNodeAt(i);
+            if (window == null) continue;
+            String value = findValue(window.getRootViewNode(), target);
+            if (value != null) return value;
+        }
+        return null;
+    }
+
+    private String findValue(AssistStructure.ViewNode node, AutofillId target) {
+        if (node == null) return null;
+        AutofillId id = node.getAutofillId();
+        if (id != null && id.equals(target)) {
+            AutofillValue value = node.getAutofillValue();
+            if (value != null && value.isText()) return value.getTextValue().toString();
+        }
+        int children = node.getChildCount();
+        for (int i = 0; i < children; i++) {
+            String value = findValue(node.getChildAt(i), target);
+            if (value != null) return value;
+        }
+        return null;
+    }
+
+    private List<Entry> loadEntries(String app) {
+        List<Entry> result = new ArrayList<>();
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        try {
+            JSONArray array = new JSONArray(prefs.getString(ENTRIES_KEY, "[]"));
+            for (int i = 0; i < array.length(); i++) {
+                JSONObject object = array.getJSONObject(i);
+                String site = object.optString("site", "");
+                String login = object.optString("login", "");
+                String password = object.optString("password", "");
+                if (password.isEmpty()) continue;
+                if (!app.isEmpty() && !matches(site, app)) continue;
+                Entry entry = new Entry();
+                entry.site = site.isEmpty() ? app : site;
+                entry.login = login;
+                entry.password = password;
+                result.add(entry);
+            }
+        } catch (Exception ignored) {
+        }
+        return result;
+    }
+
+    private boolean matches(String site, String app) {
+        String a = normalize(site);
+        String b = normalize(app);
+        if (a.isEmpty() || b.isEmpty()) return false;
+        if (a.equals(b)) return true;
+        for (String token : tokens(a)) {
+            if (b.contains(token)) return true;
+        }
+        for (String token : tokens(b)) {
+            if (a.contains(token)) return true;
+        }
+        return false;
+    }
+
+    private String normalize(String value) {
+        return value == null ? "" : value.toLowerCase()
+                .replace("https://", "")
+                .replace("http://", "")
+                .replace("www.", "");
+    }
+
+    private List<String> tokens(String value) {
+        List<String> result = new ArrayList<>();
+        String[] parts = value.split("[./:@?&=_-]+");
+        for (String part : parts) {
+            if (part.length() < 3) continue;
+            if (part.equals("com") || part.equals("org") || part.equals("net") || part.equals("edu")
+                    || part.equals("io") || part.equals("app") || part.equals("android")
+                    || part.equals("mobile") || part.equals("client")) continue;
+            result.add(part);
+        }
+        return result;
+    }
+
+    private void saveEntry(String site, String login, String password) {
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        try {
+            JSONArray array = new JSONArray(prefs.getString(ENTRIES_KEY, "[]"));
+            JSONObject existing = null;
+            for (int i = 0; i < array.length(); i++) {
+                JSONObject object = array.getJSONObject(i);
+                if (object.optString("site", "").equalsIgnoreCase(site)
+                        && object.optString("login", "").equalsIgnoreCase(login)) {
+                    existing = object;
+                    break;
+                }
+            }
+            long now = System.currentTimeMillis();
+            if (existing == null) {
+                JSONObject object = new JSONObject();
+                object.put("id", Long.toString(now, 36) + "-" + new SecureRandom().nextInt(1000000));
+                object.put("site", site);
+                object.put("login", login);
+                object.put("password", password);
+                object.put("createdAt", now);
+                object.put("updatedAt", now);
+                array.put(object);
+            } else {
+                existing.put("password", password);
+                existing.put("updatedAt", now);
+            }
+            prefs.edit().putString(ENTRIES_KEY, array.toString()).apply();
+        } catch (Exception ignored) {
+        }
+    }
+
+    private String generatePassword() {
+        SecureRandom random = new SecureRandom();
+        List<Character> chars = new ArrayList<>();
+        chars.add(pick(LOWER, random));
+        chars.add(pick(UPPER, random));
+        chars.add(pick(DIGITS, random));
+        chars.add(pick(SYMBOLS, random));
+        String pool = LOWER + UPPER + DIGITS + SYMBOLS;
+        while (chars.size() < LENGTH) chars.add(pick(pool, random));
+        Collections.shuffle(chars, random);
+        StringBuilder builder = new StringBuilder();
+        for (Character c : chars) builder.append(c.charValue());
+        return builder.toString();
+    }
+
+    private char pick(String source, SecureRandom random) {
+        return source.charAt(random.nextInt(source.length()));
+    }
+
+    private RemoteViews presentation(String label) {
+        RemoteViews views = new RemoteViews(getPackageName(), R.layout.autofill_dataset);
+        views.setTextViewText(R.id.autofill_label, label);
+        return views;
+    }
+}

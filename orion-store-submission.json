@@ -1,0 +1,28 @@
+[
+  {
+    "id": "paroli",
+    "name": "Пароли",
+    "description": "Private offline password generator and vault. Creates strong passwords that match site rules, stores them locally, and restores them when you sign up or log in. Android Autofill suggests generated or saved passwords in other apps. Includes 14 languages, Material You accent colors, and JSON backup/restore. No account, no cloud, no tracking.",
+    "icon": "https://raw.githubusercontent.com/yusibovismail803-glitch/paroli/main/orion/icon-512.png",
+    "version": "Latest",
+    "latestVersion": "Latest",
+    "downloadUrl": "https://github.com/yusibovismail803-glitch/paroli/releases/download/v1.0.0/paroli-v1.0.0.apk",
+    "repoUrl": "https://github.com/yusibovismail803-glitch/paroli",
+    "githubRepo": "yusibovismail803-glitch/paroli",
+    "gitlabRepo": "",
+    "gitlabDomain": "",
+    "codebergRepo": "",
+    "releaseKeyword": "apk",
+    "packageName": "com.hefesto.paroli",
+    "category": "Utility",
+    "platform": "Android",
+    "size": "76 KB",
+    "author": "yusibovismail803-glitch",
+    "officialSite": "",
+    "screenshots": [
+      "https://raw.githubusercontent.com/yusibovismail803-glitch/paroli/main/adjuntos/1000210610.png",
+      "https://raw.githubusercontent.com/yusibovismail803-glitch/paroli/main/adjuntos/1000210608.png",
+      "https://raw.githubusercontent.com/yusibovismail803-glitch/paroli/main/adjuntos/1000210606.png"
+    ]
+  }
+]

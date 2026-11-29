@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Паролі</string>
+  <string name="autofill_generate">Згенерувати пароль</string>
+  <string name="autofill_saved">Збережений пароль</string>
+</resources>

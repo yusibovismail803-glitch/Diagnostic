@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1d">
+<title>Пароли</title>
+<style>
+  :root{
+    --bg:#0b0f1d;
+    --surface:#131725;
+    --surface2:#1b2030;
+    --surface3:#23293b;
+    --outline:#2d3448;
+    --txt:#e6e9f2;
+    --muted:#a5acc2;
+    --accent:#6c8cff;
+    --accent2:#a78bfa;
+    --accentRgb:108,140,255;
+    --onAccent:#0b1020;
+    --radius:clamp(18px,5vw,24px);
+    --pad-x:clamp(12px,4vw,24px);
+    --pad-top:clamp(12px,3.5vw,20px);
+    --pad-bottom:clamp(40px,10vw,56px);
+    --safe-top:0px;
+    --safe-right:0px;
+    --safe-bottom:0px;
+    --safe-left:0px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+    background:radial-gradient(1000px 520px at 100% -10%,rgba(var(--accentRgb),.20) 0%,transparent 60%),
+               radial-gradient(800px 420px at -10% 12%,rgba(167,139,250,.10) 0%,transparent 55%),
+               var(--bg);
+    color:var(--txt);
+    min-height:100vh;
+    min-height:100dvh;
+    padding:calc(var(--pad-top) + var(--safe-top)) calc(var(--pad-x) + var(--safe-right)) calc(var(--pad-bottom) + var(--safe-bottom)) calc(var(--pad-x) + var(--safe-left));
+    overflow-wrap:break-word;
+  }
+  .wrap{width:100%;max-width:680px;margin:0 auto;min-width:0}
+  img,svg,canvas,video{max-width:100%;height:auto}
+  .topbar{display:flex;justify-content:flex-end;margin-bottom:clamp(6px,2vw,10px)}
+  .icon-btn{width:clamp(40px,11vw,44px);height:clamp(40px,11vw,44px);padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(1.05rem,3vw,1.15rem)}
+  header{text-align:center;margin-bottom:clamp(14px,4vw,20px)}
+  header h1{font-size:clamp(1.35rem,5vw,1.7rem);margin:0 0 6px;color:var(--txt);letter-spacing:.2px;font-weight:700}
+  header p{margin:0;color:var(--muted);font-size:clamp(.8rem,2.6vw,.88rem)}
+  .card{
+    background:linear-gradient(180deg,var(--surface),var(--surface2));
+    border:1px solid var(--outline);
+    border-radius:var(--radius);
+    padding:clamp(14px,4vw,20px);
+    margin-bottom:clamp(12px,3vw,16px);
+    box-shadow:0 12px 32px rgba(0,0,0,.22);
+  }
+  .card h2{font-size:clamp(.94rem,2.8vw,1rem);margin:0 0 clamp(12px,3.5vw,16px);color:var(--txt);display:flex;align-items:center;gap:10px;font-weight:650}
+  .card h2 .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px rgba(var(--accentRgb),.16)}
+  label{font-size:.84rem;color:var(--muted);display:block;margin-bottom:7px}
+  input[type=text],input[type=password],input[type=search],select{
+    width:100%;padding:clamp(11px,3vw,13px) clamp(12px,3.2vw,14px);border-radius:14px;border:1px solid var(--outline);
+    background:var(--surface3);color:var(--txt);font-size:clamp(.92rem,2.8vw,.98rem);outline:none;
+    transition:border-color .15s,box-shadow .15s;
+  }
+  input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accentRgb),.22)}
+  .field{margin-bottom:clamp(10px,3vw,14px)}
+  .row{display:flex;gap:clamp(8px,2.5vw,10px);flex-wrap:wrap}
+  .row>*{flex:1 1 0;min-width:0}
+  .out{display:flex;gap:8px;align-items:stretch;margin-top:4px;flex-wrap:wrap}
+  .out input{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:clamp(.98rem,3vw,1.05rem);letter-spacing:.5px;flex:1 1 120px;min-width:0}
+  .out button{flex:0 0 auto;white-space:nowrap}
+  button{
+    cursor:pointer;border:none;border-radius:20px;font-size:clamp(.84rem,2.5vw,.92rem);font-weight:650;
+    color:var(--onAccent);background:var(--accent);
+    padding:clamp(10px,2.8vw,12px) clamp(14px,4vw,17px);transition:transform .08s,filter .15s;
+    white-space:normal;overflow-wrap:anywhere;max-width:100%;
+  }
+  button:active{transform:scale(.97)}
+  button:hover{filter:brightness(1.08)}
+  button.ghost{background:rgba(var(--accentRgb),.14);color:var(--txt)}
+  button.ghost:hover{background:rgba(var(--accentRgb),.24)}
+  button.small{padding:clamp(8px,2.4vw,10px) clamp(10px,3vw,13px);font-size:clamp(.76rem,2.3vw,.82rem);border-radius:16px}
+  button.icon{padding:clamp(9px,2.6vw,11px) clamp(11px,3.2vw,13px);font-size:clamp(.92rem,2.8vw,1rem);line-height:1}
+  .controls{display:flex;flex-direction:column;gap:clamp(10px,3vw,14px);margin:clamp(12px,3.5vw,16px) 0}
+  .len-row{display:flex;align-items:center;gap:clamp(8px,2.5vw,12px);flex-wrap:wrap}
+  .len-row label{flex:0 0 auto}
+  .len-row input[type=range]{flex:1 1 100px;min-width:0;accent-color:var(--accent)}
+  .len-val{min-width:44px;flex:0 0 auto;text-align:center;font-weight:700;font-family:ui-monospace,monospace;background:var(--surface3);border:1px solid var(--outline);border-radius:12px;padding:7px 0}
+  .toggles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:clamp(7px,2vw,9px)}
+  .tog{display:flex;align-items:center;gap:clamp(8px,2.4vw,10px);padding:clamp(9px,2.5vw,11px) clamp(10px,2.8vw,12px);border-radius:16px;background:var(--surface3);border:1px solid var(--outline);cursor:pointer;font-size:clamp(.78rem,2.4vw,.84rem);user-select:none;min-width:0}
+  .tog input{appearance:none;-webkit-appearance:none;position:relative;width:38px;height:22px;flex:0 0 38px;border-radius:99px;background:var(--outline);margin:0;transition:background .2s;cursor:pointer}
+  .tog input::before{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--txt);transition:transform .2s,background .2s}
+  .tog input:checked{background:var(--accent)}
+  .tog input:checked::before{transform:translateX(16px);background:var(--onAccent)}
+  .tog span{color:var(--txt);min-width:0;overflow-wrap:anywhere}
+  .strength{margin-top:clamp(10px,3vw,14px)}
+  .bar{height:8px;border-radius:99px;background:var(--surface3);overflow:hidden;border:1px solid var(--outline)}
+  .bar>i{display:block;height:100%;width:0;border-radius:99px;transition:width .25s,background .25s}
+  .strength .meta{display:flex;justify-content:space-between;gap:8px;font-size:clamp(.72rem,2.2vw,.78rem);color:var(--muted);margin-top:7px}
+  .actions{display:flex;gap:clamp(7px,2vw,8px);margin-top:clamp(10px,3vw,14px);flex-wrap:wrap}
+  .actions button{flex:1 1 150px}
+  .vault-head{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap;min-width:0}
+  .vault-head input{flex:1 1 160px;min-width:0}
+  .count{font-size:.78rem;color:var(--muted);white-space:nowrap;background:var(--surface3);border:1px solid var(--outline);border-radius:99px;padding:7px 12px}
+  .empty{text-align:center;color:var(--muted);font-size:.86rem;padding:28px 10px;border:1px dashed var(--outline);border-radius:16px}
+  .entry{background:var(--surface3);border:1px solid var(--outline);border-radius:18px;padding:13px 14px;margin-bottom:10px}
+  .entry .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;min-width:0}
+  .entry .top>div{min-width:0}
+  .entry .site{font-weight:700;font-size:.95rem;word-break:break-word;overflow-wrap:anywhere}
+  .entry .login{color:var(--muted);font-size:.8rem;margin-top:3px;word-break:break-all;overflow-wrap:anywhere}
+  .entry .pass{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.95rem;margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--outline);word-break:break-all;overflow-wrap:anywhere;letter-spacing:.4px}
+  .entry .btns{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}
+  .entry .btns button{flex:1 1 90px}
+  .del{background:rgba(255,105,120,.14);color:#ff97a4}
+  .del:hover{background:rgba(255,105,120,.24)}
+  .hint{font-size:.78rem;color:#ffc46b;margin-top:9px;display:none}
+  .hint.show{display:block}
+  .hint a{color:var(--accent);text-decoration:none}
+  .settings-row{display:flex;gap:clamp(8px,2.5vw,10px);align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .card-h3{font-weight:650;font-size:clamp(.86rem,2.6vw,.9rem);margin-bottom:6px;color:var(--txt)}
+  .accent-row{display:flex;gap:clamp(8px,2.5vw,10px);flex-wrap:wrap}
+  .swatch{width:clamp(36px,10vw,42px);height:clamp(36px,10vw,42px);padding:0;border-radius:50%;border:3px solid transparent;background:var(--swatch);box-shadow:0 0 0 1px var(--outline) inset}
+  .swatch.active{border-color:var(--txt);box-shadow:0 0 0 3px rgba(var(--accentRgb),.28)}
+  .status-pill{font-size:.78rem;border-radius:99px;padding:7px 11px;border:1px solid var(--outline);background:var(--surface3);color:var(--muted);max-width:100%;overflow-wrap:anywhere}
+  .status-on{color:#8ef0b7;border-color:rgba(142,240,183,.35)}
+  .status-off{color:#ffbd80;border-color:rgba(255,189,128,.35)}
+  .muted{color:var(--muted);font-size:.82rem;line-height:1.5}
+  .smalltext{font-size:.76rem;margin-top:10px}
+  .toast{position:fixed;left:50%;bottom:calc(26px + var(--safe-bottom));transform:translate(-50%,20px);background:var(--surface3);border:1px solid var(--accent);color:var(--txt);padding:11px 18px;border-radius:16px;font-size:.86rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:calc(100vw - 28px - var(--safe-left) - var(--safe-right));text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .foot{display:flex;gap:clamp(7px,2vw,8px);margin-top:6px;flex-wrap:wrap}
+  .foot button{flex:1 1 130px}
+  .note{font-size:clamp(.7rem,2.2vw,.74rem);color:var(--muted);text-align:center;margin-top:clamp(10px,3vw,14px);line-height:1.5}
+  @media (max-height:520px) and (orientation:landscape){
+    :root{--pad-top:8px;--pad-bottom:24px}
+    .topbar{margin-bottom:4px}
+    header{margin-bottom:10px}
+    .card{margin-bottom:10px}
+    .card h2{margin-bottom:10px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <button class="icon ghost icon-btn" id="btnSettings" data-i18n-title="settingsTitle" title="Настройки" aria-label="Настройки">⚙</button>
+  </div>
+  <header>
+    <h1 data-i18n="title">Пароли</h1>
+    <p data-i18n="subtitle">Генератор по требованиям сайтов и личное хранилище</p>
+  </header>
+
+  <section class="card">
+    <h2><span class="dot"></span><span data-i18n="genTitle">Генератор</span></h2>
+
+    <div class="field">
+      <label for="genOut" data-i18n="passwordLabel">Пароль</label>
+      <div class="out">
+        <input id="genOut" type="text" readonly value="">
+        <button class="icon ghost" id="btnCopyGen" data-i18n-title="copy" title="Скопировать">⧉</button>
+        <button class="icon" id="btnRegen" data-i18n-title="regen" title="Сгенерировать">⟳</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="len-row">
+        <label style="margin:0;white-space:nowrap" data-i18n="length">Длина</label>
+        <input id="len" type="range" min="4" max="64" value="16">
+        <div class="len-val" id="lenVal">16</div>
+      </div>
+
+      <div class="toggles">
+        <label class="tog"><input type="checkbox" id="tLower" checked><span data-i18n="optLower">Строчные a-z</span></label>
+        <label class="tog"><input type="checkbox" id="tUpper" checked><span data-i18n="optUpper">Заглавные A-Z</span></label>
+        <label class="tog"><input type="checkbox" id="tDigits" checked><span data-i18n="optDigits">Цифры 0-9</span></label>
+        <label class="tog"><input type="checkbox" id="tSymbols" checked><span data-i18n="optSymbols">Символы !@#$</span></label>
+        <label class="tog" style="grid-column:1/-1"><input type="checkbox" id="tSimilar"><span data-i18n="optSimilar">Без похожих символов (O, 0, l, 1)</span></label>
+        <label class="tog" style="grid-column:1/-1"><input type="checkbox" id="tStrict" checked><span data-i18n="optStrict">Строго: по одному символу каждого типа</span></label>
+      </div>
+    </div>
+
+    <div class="strength">
+      <div class="bar"><i id="strengthBar"></i></div>
+      <div class="meta"><span id="strengthLabel">—</span><span id="entropyLabel"></span></div>
+    </div>
+
+    <div class="actions">
+      <button id="btnUse" data-i18n="useForSave">Использовать для сохранения</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="dot"></span><span data-i18n="saveTitle">Сохранить пароль</span></h2>
+
+    <div class="field">
+      <label for="saveSite" data-i18n="siteLabel">Сайт / приложение</label>
+      <input id="saveSite" type="text" data-i18n-ph="sitePh" placeholder="например, google.com" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="saveLogin" data-i18n="loginLabel">Аккаунт / логин / e-mail</label>
+      <input id="saveLogin" type="text" data-i18n-ph="loginPh" placeholder="например, ivan@mail.ru" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="savePass" data-i18n="passLabel">Пароль</label>
+      <div class="out">
+        <input id="savePass" type="password" data-i18n-ph="passPh" placeholder="вставьте или сгенерируйте" autocomplete="off">
+        <button class="icon ghost" id="btnToggleSavePass" data-i18n-title="show" title="Показать">◉</button>
+      </div>
+    </div>
+
+    <p class="hint" id="dupHint"></p>
+
+    <div class="actions">
+      <button id="btnSave" data-i18n="save">Сохранить</button>
+      <button class="ghost" id="btnClearForm" data-i18n="clear">Очистить</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="dot"></span><span data-i18n="vaultTitle">Хранилище</span></h2>
+    <div class="vault-head">
+      <input id="search" type="search" data-i18n-ph="searchPh" placeholder="Поиск по сайту или аккаунту…">
+      <span class="count" id="count">0</span>
+    </div>
+    <div id="list"></div>
+
+    <div class="foot" style="margin-top:14px">
+      <button class="ghost small" id="btnExport" data-i18n="export">Экспорт (JSON)</button>
+      <button class="ghost small" id="btnImport" data-i18n="import">Импорт (JSON)</button>
+      <input type="file" id="fileImport" accept="application/json,.json" style="display:none">
+    </div>
+  </section>
+
+  <section class="card" id="settings">
+    <h2><span class="dot"></span><span data-i18n="settingsTitle">Настройки</span></h2>
+    <div class="field">
+      <label for="lang" data-i18n="languageTitle">Язык</label>
+      <select id="lang"></select>
+    </div>
+    <div class="field">
+      <label data-i18n="accentTitle">Акцентный цвет</label>
+      <div class="accent-row" id="accentRow"></div>
+    </div>
+    <div class="autofill-block">
+      <div class="card-h3" data-i18n="autofillTitle">Автозаполнение</div>
+      <div class="muted" data-i18n="autofillDesc">Предлагать пароль при регистрации в других приложениях. Один раз включите сервис в системных настройках.</div>
+      <div class="settings-row" style="margin-top:12px">
+        <span class="status-pill" id="autofillStatus">—</span>
+        <button class="small" id="btnAutofill" data-i18n="autofillOpen">Открыть настройки Android</button>
+      </div>
+      <div class="muted smalltext" data-i18n="autoSuggestHint">Здесь при регистрации пароль подставляется автоматически, когда заполнены сайт и аккаунт.</div>
+    </div>
+  </section>
+
+  <p class="note" data-i18n="note">Данные хранятся только на этом устройстве, в памяти браузера. Это личное хранилище — не передавайте его никому.</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "vault.entries.v1";
+  var LANG_KEY = "vault.lang.v1";
+  var ACCENT_KEY = "vault.accent.v1";
+  var ACCENTS = [
+    ["system","#6c8cff","accentSystem"],
+    ["blue","#3b82f6","accentBlue"],
+    ["violet","#a855f7","accentViolet"],
+    ["green","#10b981","accentGreen"],
+    ["orange","#f59e0b","accentOrange"],
+    ["pink","#ec4899","accentPink"]
+  ];
+
+  var SETS = {
+    lower: "abcdefghijklmnopqrstuvwxyz",
+    upper: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+    digits: "0123456789",
+    symbols: "!@#$%^&*()-_=+[]{};:,.?/"
+  };
+  var SIMILAR = /[O0Il1|`'"]/g;
+
+  /* ======================= ЯЗЫКИ ======================= */
+  var LANGS = [
+    ["ru","Русский"],["en","English"],["es","Español"],["fr","Français"],
+    ["de","Deutsch"],["pt","Português"],["it","Italiano"],["uk","Українська"],
+    ["pl","Polski"],["tr","Türkçe"],["ar","العربية"],["zh","中文"],
+    ["ja","日本語"],["ko","한국어"]
+  ];
+
+  var I18N = {
+    ru: {
+      title:"Пароли", subtitle:"Генератор по требованиям сайтов и личное хранилище",
+      genTitle:"Генератор", passwordLabel:"Пароль", copy:"Скопировать", regen:"Сгенерировать",
+      length:"Длина", optLower:"Строчные a-z", optUpper:"Заглавные A-Z", optDigits:"Цифры 0-9",
+      optSymbols:"Символы !@#$", optSimilar:"Без похожих символов (O, 0, l, 1)",
+      optStrict:"Строго: по одному символу каждого типа",
+      strengthWeak:"Слабый", strengthMedium:"Средний", strengthStrong:"Надёжный", bits:"бит",
+      useForSave:"Использовать для сохранения", saveTitle:"Сохранить пароль",
+      siteLabel:"Сайт / приложение", sitePh:"например, google.com",
+      loginLabel:"Аккаунт / логин / e-mail", loginPh:"например, ivan@mail.ru",
+      passLabel:"Пароль", passPh:"вставьте или сгенерируйте",
+      save:"Сохранить", clear:"Очистить", vaultTitle:"Хранилище",
+      searchPh:"Поиск по сайту или аккаунту…",
+      emptyVault:"Пока пусто. Сгенерируйте пароль и сохраните его.",
+      emptySearch:"Ничего не найдено", show:"Показать", hide:"Скрыть",
+      copyBtn:"Копировать", delete:"Удалить", export:"Экспорт (JSON)", import:"Импорт (JSON)",
+      note:"Данные хранятся только на этом устройстве, в памяти браузера. Это личное хранилище — не передавайте его никому.",
+      toastStoreFail:"Не удалось сохранить: память переполнена", toastCopied:"Скопировано",
+      toastNothing:"Нечего копировать", toastManual:"Скопируйте вручную", toastDeleted:"Удалено",
+      toastGenFirst:"Сначала сгенерируйте пароль", toastMoved:"Пароль перенесён в форму",
+      toastLoaded:"Загружен сохранённый пароль", toastSiteReq:"Укажите сайт",
+      toastPassReq:"Введите пароль", toastUpdated:"Пароль обновлён", toastSaved:"Сохранено",
+      toastEmptyVault:"Хранилище пустое", toastFileSaved:"Файл сохранён",
+      toastSaveFailed:"Не удалось сохранить файл", toastImported:"Импортировано: {n}",
+      toastBadFile:"Не удалось прочитать файл",
+      confirmUpdate:"Запись для «{site}» уже есть. Обновить пароль?",
+      confirmDelete:"Удалить запись для «{site}»?",
+      dupExists:"Уже есть запись для этого сайта и аккаунта. ", dupLink:"Показать сохранённый пароль",
+      settingsTitle:"Настройки", languageTitle:"Язык", accentTitle:"Акцентный цвет",
+      accentSystem:"Системный", accentBlue:"Голубой", accentViolet:"Фиолетовый",
+      accentGreen:"Зелёный", accentOrange:"Оранжевый", accentPink:"Розовый",
+      autofillTitle:"Автозаполнение",
+      autofillDesc:"Предлагать пароль при регистрации в других приложениях. Один раз включите сервис в системных настройках.",
+      autofillOpen:"Открыть настройки Android", autofillOn:"Включено", autofillOff:"Выключено",
+      autoSuggestHint:"Здесь при регистрации пароль подставляется автоматически, когда заполнены сайт и аккаунт.",
+      toastAutoFilled:"Пароль подобран автоматически"
+    },
+    en: {
+      title:"Passwords", subtitle:"Generator for site rules and a personal vault",
+      genTitle:"Generator", passwordLabel:"Password", copy:"Copy", regen:"Generate",
+      length:"Length", optLower:"Lowercase a-z", optUpper:"Uppercase A-Z", optDigits:"Digits 0-9",
+      optSymbols:"Symbols !@#$", optSimilar:"No look-alike characters (O, 0, l, 1)",
+      optStrict:"Strict: one of each selected type",
+      strengthWeak:"Weak", strengthMedium:"Medium", strengthStrong:"Strong", bits:"bits",
+      useForSave:"Use for saving", saveTitle:"Save password",
+      siteLabel:"Site / app", sitePh:"e.g. google.com",
+      loginLabel:"Account / login / e-mail", loginPh:"e.g. ivan@mail.com",
+      passLabel:"Password", passPh:"paste or generate",
+      save:"Save", clear:"Clear", vaultTitle:"Vault",
+      searchPh:"Search by site or account…",
+      emptyVault:"Empty for now. Generate a password and save it.",
+      emptySearch:"Nothing found", show:"Show", hide:"Hide",
+      copyBtn:"Copy", delete:"Delete", export:"Export (JSON)", import:"Import (JSON)",
+      note:"Data is stored only on this device, in the browser memory. This is a private vault — don't share it with anyone.",
+      toastStoreFail:"Could not save: storage is full", toastCopied:"Copied",
+      toastNothing:"Nothing to copy", toastManual:"Copy it manually", toastDeleted:"Deleted",
+      toastGenFirst:"Generate a password first", toastMoved:"Password moved to the form",
+      toastLoaded:"Saved password loaded", toastSiteReq:"Enter a site",
+      toastPassReq:"Enter a password", toastUpdated:"Password updated", toastSaved:"Saved",
+      toastEmptyVault:"Vault is empty", toastFileSaved:"File saved",
+      toastSaveFailed:"Could not save the file", toastImported:"Imported: {n}",
+      toastBadFile:"Could not read the file",
+      confirmUpdate:"An entry for «{site}» already exists. Update the password?",
+      confirmDelete:"Delete the entry for «{site}»?",
+      dupExists:"An entry for this site and account already exists. ", dupLink:"Show saved password",
+      settingsTitle:"Settings", languageTitle:"Language", accentTitle:"Accent color",
+      accentSystem:"System", accentBlue:"Blue", accentViolet:"Violet",
+      accentGreen:"Green", accentOrange:"Orange", accentPink:"Pink",
+      autofillTitle:"Autofill",
+      autofillDesc:"Suggest a password when registering in other apps. Enable the service once in system settings.",
+      autofillOpen:"Open Android settings", autofillOn:"Enabled", autofillOff:"Disabled",
+      autoSuggestHint:"Here, a password is filled automatically when site and account are set.",
+      toastAutoFilled:"Password generated automatically"
+    },
+    es: {
+      title:"Contraseñas", subtitle:"Generador según los requisitos de cada sitio y almacén personal",
+      genTitle:"Generador", passwordLabel:"Contraseña", copy:"Copiar", regen:"Generar",
+      length:"Longitud", optLower:"Minúsculas a-z", optUpper:"Mayúsculas A-Z", optDigits:"Dígitos 0-9",
+      optSymbols:"Símbolos !@#$", optSimilar:"Sin caracteres parecidos (O, 0, l, 1)",
+      optStrict:"Estricto: uno de cada tipo",
+      strengthWeak:"Débil", strengthMedium:"Media", strengthStrong:"Fuerte", bits:"bits",
+      useForSave:"Usar para guardar", saveTitle:"Guardar contraseña",
+      siteLabel:"Sitio / aplicación", sitePh:"p. ej., google.com",
+      loginLabel:"Cuenta / usuario / correo", loginPh:"p. ej., ivan@mail.com",
+      passLabel:"Contraseña", passPh:"pega o genera",
+      save:"Guardar", clear:"Limpiar", vaultTitle:"Almacén",
+      searchPh:"Buscar por sitio o cuenta…",
+      emptyVault:"Aún está vacío. Genera una contraseña y guárdala.",
+      emptySearch:"No se encontró nada", show:"Mostrar", hide:"Ocultar",
+      copyBtn:"Copiar", delete:"Eliminar", export:"Exportar (JSON)", import:"Importar (JSON)",
+      note:"Los datos se guardan solo en este dispositivo, en la memoria del navegador. Es un almacén privado: no lo compartas con nadie.",
+      toastStoreFail:"No se pudo guardar: memoria llena", toastCopied:"Copiado",
+      toastNothing:"Nada que copiar", toastManual:"Cópialo manualmente", toastDeleted:"Eliminado",
+      toastGenFirst:"Primero genera una contraseña", toastMoved:"Contraseña movida al formulario",
+      toastLoaded:"Contraseña guardada cargada", toastSiteReq:"Indica el sitio",
+      toastPassReq:"Introduce una contraseña", toastUpdated:"Contraseña actualizada", toastSaved:"Guardado",
+      toastEmptyVault:"El almacén está vacío", toastFileSaved:"Archivo guardado",
+      toastSaveFailed:"No se pudo guardar el archivo", toastImported:"Importado: {n}",
+      toastBadFile:"No se pudo leer el archivo",
+      confirmUpdate:"Ya existe una entrada para «{site}». ¿Actualizar la contraseña?",
+      confirmDelete:"¿Eliminar la entrada de «{site}»?",
+      dupExists:"Ya existe una entrada para este sitio y cuenta. ", dupLink:"Mostrar contraseña guardada",
+      settingsTitle:"Ajustes", languageTitle:"Idioma", accentTitle:"Color de acento",
+      accentSystem:"Sistema", accentBlue:"Azul", accentViolet:"Violeta",
+      accentGreen:"Verde", accentOrange:"Naranja", accentPink:"Rosa",
+      autofillTitle:"Autocompletar",
+      autofillDesc:"Sugerir una contraseña al registrarse en otras apps. Activa el servicio una vez en los ajustes del sistema.",
+      autofillOpen:"Abrir ajustes de Android", autofillOn:"Activado", autofillOff:"Desactivado",
+      autoSuggestHint:"Aquí la contraseña se rellena automáticamente cuando el sitio y la cuenta están completos.",
+      toastAutoFilled:"Contraseña generada automáticamente"
+    },
+    fr: {
+      title:"Mots de passe", subtitle:"Générateur selon les règles des sites et coffre personnel",
+      genTitle:"Générateur", passwordLabel:"Mot de passe", copy:"Copier", regen:"Générer",
+      length:"Longueur", optLower:"Minuscules a-z", optUpper:"Majuscules A-Z", optDigits:"Chiffres 0-9",
+      optSymbols:"Symboles !@#$", optSimilar:"Sans caractères similaires (O, 0, l, 1)",
+      optStrict:"Strict : un de chaque type",
+      strengthWeak:"Faible", strengthMedium:"Moyen", strengthStrong:"Fort", bits:"bits",
+      useForSave:"Utiliser pour enregistrer", saveTitle:"Enregistrer le mot de passe",
+      siteLabel:"Site / application", sitePh:"p. ex. google.com",
+      loginLabel:"Compte / identifiant / e-mail", loginPh:"p. ex. ivan@mail.com",
+      passLabel:"Mot de passe", passPh:"collez ou générez",
+      save:"Enregistrer", clear:"Effacer", vaultTitle:"Coffre",
+      searchPh:"Rechercher par site ou compte…",
+      emptyVault:"Encore vide. Générez un mot de passe et enregistrez-le.",
+      emptySearch:"Aucun résultat", show:"Afficher", hide:"Masquer",
+      copyBtn:"Copier", delete:"Supprimer", export:"Exporter (JSON)", import:"Importer (JSON)",
+      note:"Les données sont stockées uniquement sur cet appareil, dans la mémoire du navigateur. C'est un coffre privé : ne le partagez avec personne.",
+      toastStoreFail:"Échec de l'enregistrement : mémoire pleine", toastCopied:"Copié",
+      toastNothing:"Rien à copier", toastManual:"Copiez-le manuellement", toastDeleted:"Supprimé",
+      toastGenFirst:"Générez d'abord un mot de passe", toastMoved:"Mot de passe transféré au formulaire",
+      toastLoaded:"Mot de passe enregistré chargé", toastSiteReq:"Indiquez le site",
+      toastPassReq:"Saisissez un mot de passe", toastUpdated:"Mot de passe mis à jour", toastSaved:"Enregistré",
+      toastEmptyVault:"Le coffre est vide", toastFileSaved:"Fichier enregistré",
+      toastSaveFailed:"Impossible d'enregistrer le fichier", toastImported:"Importé : {n}",
+      toastBadFile:"Impossible de lire le fichier",
+      confirmUpdate:"Une entrée pour «{site}» existe déjà. Mettre à jour le mot de passe ?",
+      confirmDelete:"Supprimer l'entrée pour «{site}» ?",
+      dupExists:"Une entrée existe déjà pour ce site et ce compte. ", dupLink:"Afficher le mot de passe enregistré",
+      settingsTitle:"Paramètres", languageTitle:"Langue", accentTitle:"Couleur d'accent",
+      accentSystem:"Système", accentBlue:"Bleu", accentViolet:"Violet",
+      accentGreen:"Vert", accentOrange:"Orange", accentPink:"Rose",
+      autofillTitle:"Remplissage auto",
+      autofillDesc:"Proposer un mot de passe lors de l'inscription dans d'autres applications. Activez le service une fois dans les paramètres système.",
+      autofillOpen:"Ouvrir les paramètres Android", autofillOn:"Activé", autofillOff:"Désactivé",
+      autoSuggestHint:"Ici, le mot de passe est rempli automatiquement lorsque le site et le compte sont renseignés.",
+      toastAutoFilled:"Mot de passe généré automatiquement"
+    },
+    de: {
+      title:"Passwörter", subtitle:"Generator nach Website-Regeln und persönlicher Tresor",
+      genTitle:"Generator", passwordLabel:"Passwort", copy:"Kopieren", regen:"Erzeugen",
+      length:"Länge", optLower:"Kleinbuchstaben a-z", optUpper:"Großbuchstaben A-Z", optDigits:"Ziffern 0-9",
+      optSymbols:"Symbole !@#$", optSimilar:"Keine ähnlichen Zeichen (O, 0, l, 1)",
+      optStrict:"Streng: je eines pro Typ",
+      strengthWeak:"Schwach", strengthMedium:"Mittel", strengthStrong:"Stark", bits:"Bit",
+      useForSave:"Zum Speichern verwenden", saveTitle:"Passwort speichern",
+      siteLabel:"Website / App", sitePh:"z. B. google.com",
+      loginLabel:"Konto / Login / E-Mail", loginPh:"z. B. ivan@mail.com",
+      passLabel:"Passwort", passPh:"einfügen oder erzeugen",
+      save:"Speichern", clear:"Leeren", vaultTitle:"Tresor",
+      searchPh:"Nach Website oder Konto suchen…",
+      emptyVault:"Noch leer. Erzeuge ein Passwort und speichere es.",
+      emptySearch:"Nichts gefunden", show:"Anzeigen", hide:"Verbergen",
+      copyBtn:"Kopieren", delete:"Löschen", export:"Export (JSON)", import:"Import (JSON)",
+      note:"Die Daten werden nur auf diesem Gerät im Browserspeicher abgelegt. Das ist ein privater Tresor – gib ihn an niemanden weiter.",
+      toastStoreFail:"Speichern fehlgeschlagen: Speicher voll", toastCopied:"Kopiert",
+      toastNothing:"Nichts zu kopieren", toastManual:"Bitte manuell kopieren", toastDeleted:"Gelöscht",
+      toastGenFirst:"Erzeuge zuerst ein Passwort", toastMoved:"Passwort ins Formular übernommen",
+      toastLoaded:"Gespeichertes Passwort geladen", toastSiteReq:"Website angeben",
+      toastPassReq:"Passwort eingeben", toastUpdated:"Passwort aktualisiert", toastSaved:"Gespeichert",
+      toastEmptyVault:"Der Tresor ist leer", toastFileSaved:"Datei gespeichert",
+      toastSaveFailed:"Datei konnte nicht gespeichert werden", toastImported:"Importiert: {n}",
+      toastBadFile:"Datei konnte nicht gelesen werden",
+      confirmUpdate:"Ein Eintrag für «{site}» existiert bereits. Passwort aktualisieren?",
+      confirmDelete:"Eintrag für «{site}» löschen?",
+      dupExists:"Für diese Website und dieses Konto existiert bereits ein Eintrag. ", dupLink:"Gespeichertes Passwort anzeigen",
+      settingsTitle:"Einstellungen", languageTitle:"Sprache", accentTitle:"Akzentfarbe",
+      accentSystem:"System", accentBlue:"Blau", accentViolet:"Violett",
+      accentGreen:"Grün", accentOrange:"Orange", accentPink:"Rosa",
+      autofillTitle:"Autofill",
+      autofillDesc:"Bei der Registrierung in anderen Apps ein Passwort vorschlagen. Aktiviere den Dienst einmal in den Systemeinstellungen.",
+      autofillOpen:"Android-Einstellungen öffnen", autofillOn:"Aktiviert", autofillOff:"Deaktiviert",
+      autoSuggestHint:"Hier wird das Passwort automatisch eingefügt, wenn Website und Konto ausgefüllt sind.",
+      toastAutoFilled:"Passwort automatisch erzeugt"
+    },
+    pt: {
+      title:"Senhas", subtitle:"Gerador conforme as regras dos sites e cofre pessoal",
+      genTitle:"Gerador", passwordLabel:"Senha", copy:"Copiar", regen:"Gerar",
+      length:"Comprimento", optLower:"Minúsculas a-z", optUpper:"Maiúsculas A-Z", optDigits:"Dígitos 0-9",
+      optSymbols:"Símbolos !@#$", optSimilar:"Sem caracteres parecidos (O, 0, l, 1)",
+      optStrict:"Rigoroso: um de cada tipo",
+      strengthWeak:"Fraca", strengthMedium:"Média", strengthStrong:"Forte", bits:"bits",
+      useForSave:"Usar para salvar", saveTitle:"Salvar senha",
+      siteLabel:"Site / aplicativo", sitePh:"ex.: google.com",
+      loginLabel:"Conta / login / e-mail", loginPh:"ex.: ivan@mail.com",
+      passLabel:"Senha", passPh:"cole ou gere",
+      save:"Salvar", clear:"Limpar", vaultTitle:"Cofre",
+      searchPh:"Buscar por site ou conta…",
+      emptyVault:"Ainda vazio. Gere uma senha e salve-a.",
+      emptySearch:"Nada encontrado", show:"Mostrar", hide:"Ocultar",
+      copyBtn:"Copiar", delete:"Excluir", export:"Exportar (JSON)", import:"Importar (JSON)",
+      note:"Os dados ficam apenas neste dispositivo, na memória do navegador. É um cofre privado — não compartilhe com ninguém.",
+      toastStoreFail:"Não foi possível salvar: memória cheia", toastCopied:"Copiado",
+      toastNothing:"Nada para copiar", toastManual:"Copie manualmente", toastDeleted:"Excluído",
+      toastGenFirst:"Gere uma senha primeiro", toastMoved:"Senha movida para o formulário",
+      toastLoaded:"Senha salva carregada", toastSiteReq:"Informe o site",
+      toastPassReq:"Digite uma senha", toastUpdated:"Senha atualizada", toastSaved:"Salvo",
+      toastEmptyVault:"O cofre está vazio", toastFileSaved:"Arquivo salvo",
+      toastSaveFailed:"Não foi possível salvar o arquivo", toastImported:"Importado: {n}",
+      toastBadFile:"Não foi possível ler o arquivo",
+      confirmUpdate:"Já existe um registro para «{site}». Atualizar a senha?",
+      confirmDelete:"Excluir o registro de «{site}»?",
+      dupExists:"Já existe um registro para este site e conta. ", dupLink:"Mostrar senha salva",
+      settingsTitle:"Configurações", languageTitle:"Idioma", accentTitle:"Cor de destaque",
+      accentSystem:"Sistema", accentBlue:"Azul", accentViolet:"Violeta",
+      accentGreen:"Verde", accentOrange:"Laranja", accentPink:"Rosa",
+      autofillTitle:"Preenchimento automático",
+      autofillDesc:"Sugerir uma senha ao se cadastrar em outros apps. Ative o serviço uma vez nas configurações do sistema.",
+      autofillOpen:"Abrir configurações do Android", autofillOn:"Ativado", autofillOff:"Desativado",
+      autoSuggestHint:"Aqui a senha é preenchida automaticamente quando o site e a conta estão informados.",
+      toastAutoFilled:"Senha gerada automaticamente"
+    },
+    it: {
+      title:"Password", subtitle:"Generatore secondo i requisiti dei siti e cassaforte personale",
+      genTitle:"Generatore", passwordLabel:"Password", copy:"Copia", regen:"Genera",
+      length:"Lunghezza", optLower:"Minuscole a-z", optUpper:"Maiuscole A-Z", optDigits:"Cifre 0-9",
+      optSymbols:"Simboli !@#$", optSimilar:"Senza caratteri simili (O, 0, l, 1)",
+      optStrict:"Rigoroso: uno per tipo",
+      strengthWeak:"Debole", strengthMedium:"Media", strengthStrong:"Forte", bits:"bit",
+      useForSave:"Usa per salvare", saveTitle:"Salva password",
+      siteLabel:"Sito / app", sitePh:"es. google.com",
+      loginLabel:"Account / login / e-mail", loginPh:"es. ivan@mail.com",
+      passLabel:"Password", passPh:"incolla o genera",
+      save:"Salva", clear:"Pulisci", vaultTitle:"Cassaforte",
+      searchPh:"Cerca per sito o account…",
+      emptyVault:"Ancora vuota. Genera una password e salvala.",
+      emptySearch:"Nessun risultato", show:"Mostra", hide:"Nascondi",
+      copyBtn:"Copia", delete:"Elimina", export:"Esporta (JSON)", import:"Importa (JSON)",
+      note:"I dati sono salvati solo su questo dispositivo, nella memoria del browser. È una cassaforte privata: non condividerla con nessuno.",
+      toastStoreFail:"Salvataggio non riuscito: memoria piena", toastCopied:"Copiato",
+      toastNothing:"Niente da copiare", toastManual:"Copiala manualmente", toastDeleted:"Eliminato",
+      toastGenFirst:"Prima genera una password", toastMoved:"Password spostata nel modulo",
+      toastLoaded:"Password salvata caricata", toastSiteReq:"Indica il sito",
+      toastPassReq:"Inserisci una password", toastUpdated:"Password aggiornata", toastSaved:"Salvato",
+      toastEmptyVault:"La cassaforte è vuota", toastFileSaved:"File salvato",
+      toastSaveFailed:"Impossibile salvare il file", toastImported:"Importato: {n}",
+      toastBadFile:"Impossibile leggere il file",
+      confirmUpdate:"Esiste già una voce per «{site}». Aggiornare la password?",
+      confirmDelete:"Eliminare la voce per «{site}»?",
+      dupExists:"Esiste già una voce per questo sito e account. ", dupLink:"Mostra password salvata",
+      settingsTitle:"Impostazioni", languageTitle:"Lingua", accentTitle:"Colore d'accento",
+      accentSystem:"Sistema", accentBlue:"Blu", accentViolet:"Viola",
+      accentGreen:"Verde", accentOrange:"Arancione", accentPink:"Rosa",
+      autofillTitle:"Compilazione automatica",
+      autofillDesc:"Suggerisci una password durante la registrazione in altre app. Attiva il servizio una volta nelle impostazioni di sistema.",
+      autofillOpen:"Apri impostazioni Android", autofillOn:"Attivato", autofillOff:"Disattivato",
+      autoSuggestHint:"Qui la password viene inserita automaticamente quando sito e account sono compilati.",
+      toastAutoFilled:"Password generata automaticamente"
+    },
+    uk: {
+      title:"Паролі", subtitle:"Генератор за вимогами сайтів і особисте сховище",
+      genTitle:"Генератор", passwordLabel:"Пароль", copy:"Копіювати", regen:"Згенерувати",
+      length:"Довжина", optLower:"Малі a-z", optUpper:"Великі A-Z", optDigits:"Цифри 0-9",
+      optSymbols:"Символи !@#$", optSimilar:"Без схожих символів (O, 0, l, 1)",
+      optStrict:"Суворо: по одному символу кожного типу",
+      strengthWeak:"Слабкий", strengthMedium:"Середній", strengthStrong:"Надійний", bits:"біт",
+      useForSave:"Використати для збереження", saveTitle:"Зберегти пароль",
+      siteLabel:"Сайт / застосунок", sitePh:"наприклад, google.com",
+      loginLabel:"Акаунт / логін / e-mail", loginPh:"наприклад, ivan@mail.com",
+      passLabel:"Пароль", passPh:"вставте або згенеруйте",
+      save:"Зберегти", clear:"Очистити", vaultTitle:"Сховище",
+      searchPh:"Пошук за сайтом або акаунтом…",
+      emptyVault:"Поки порожньо. Згенеруйте пароль і збережіть його.",
+      emptySearch:"Нічого не знайдено", show:"Показати", hide:"Приховати",
+      copyBtn:"Копіювати", delete:"Видалити", export:"Експорт (JSON)", import:"Імпорт (JSON)",
+      note:"Дані зберігаються лише на цьому пристрої, у пам'яті браузера. Це особисте сховище — не передавайте його нікому.",
+      toastStoreFail:"Не вдалося зберегти: пам'ять переповнена", toastCopied:"Скопійовано",
+      toastNothing:"Нічого копіювати", toastManual:"Скопіюйте вручну", toastDeleted:"Видалено",
+      toastGenFirst:"Спочатку згенеруйте пароль", toastMoved:"Пароль перенесено у форму",
+      toastLoaded:"Завантажено збережений пароль", toastSiteReq:"Вкажіть сайт",
+      toastPassReq:"Введіть пароль", toastUpdated:"Пароль оновлено", toastSaved:"Збережено",
+      toastEmptyVault:"Сховище порожнє", toastFileSaved:"Файл збережено",
+      toastSaveFailed:"Не вдалося зберегти файл", toastImported:"Імпортовано: {n}",
+      toastBadFile:"Не вдалося прочитати файл",
+      confirmUpdate:"Запис для «{site}» вже є. Оновити пароль?",
+      confirmDelete:"Видалити запис для «{site}»?",
+      dupExists:"Уже є запис для цього сайту й акаунта. ", dupLink:"Показати збережений пароль",
+      settingsTitle:"Налаштування", languageTitle:"Мова", accentTitle:"Акцентний колір",
+      accentSystem:"Системний", accentBlue:"Блакитний", accentViolet:"Фіолетовий",
+      accentGreen:"Зелений", accentOrange:"Оранжевий", accentPink:"Рожевий",
+      autofillTitle:"Автозаповнення",
+      autofillDesc:"Пропонувати пароль під час реєстрації в інших застосунках. Один раз увімкніть сервіс у системних налаштуваннях.",
+      autofillOpen:"Відкрити налаштування Android", autofillOn:"Увімкнено", autofillOff:"Вимкнено",
+      autoSuggestHint:"Тут пароль підставляється автоматично, коли заповнено сайт і акаунт.",
+      toastAutoFilled:"Пароль згенеровано автоматично"
+    },
+    pl: {
+      title:"Hasła", subtitle:"Generator według wymagań stron i osobisty sejf",
+      genTitle:"Generator", passwordLabel:"Hasło", copy:"Kopiuj", regen:"Generuj",
+      length:"Długość", optLower:"Małe litery a-z", optUpper:"Wielkie litery A-Z", optDigits:"Cyfry 0-9",
+      optSymbols:"Symbole !@#$", optSimilar:"Bez podobnych znaków (O, 0, l, 1)",
+      optStrict:"Ściśle: po jednym z każdego typu",
+      strengthWeak:"Słabe", strengthMedium:"Średnie", strengthStrong:"Silne", bits:"bit",
+      useForSave:"Użyj do zapisu", saveTitle:"Zapisz hasło",
+      siteLabel:"Strona / aplikacja", sitePh:"np. google.com",
+      loginLabel:"Konto / login / e-mail", loginPh:"np. ivan@mail.com",
+      passLabel:"Hasło", passPh:"wklej lub wygeneruj",
+      save:"Zapisz", clear:"Wyczyść", vaultTitle:"Sejf",
+      searchPh:"Szukaj po stronie lub koncie…",
+      emptyVault:"Na razie pusto. Wygeneruj hasło i zapisz je.",
+      emptySearch:"Nic nie znaleziono", show:"Pokaż", hide:"Ukryj",
+      copyBtn:"Kopiuj", delete:"Usuń", export:"Eksport (JSON)", import:"Import (JSON)",
+      note:"Dane są przechowywane tylko na tym urządzeniu, w pamięci przeglądarki. To prywatny sejf — nie udostępniaj go nikomu.",
+      toastStoreFail:"Nie udało się zapisać: pamięć pełna", toastCopied:"Skopiowano",
+      toastNothing:"Nie ma czego kopiować", toastManual:"Skopiuj ręcznie", toastDeleted:"Usunięto",
+      toastGenFirst:"Najpierw wygeneruj hasło", toastMoved:"Hasło przeniesione do formularza",
+      toastLoaded:"Wczytano zapisane hasło", toastSiteReq:"Podaj stronę",
+      toastPassReq:"Wpisz hasło", toastUpdated:"Hasło zaktualizowane", toastSaved:"Zapisano",
+      toastEmptyVault:"Sejf jest pusty", toastFileSaved:"Plik zapisany",
+      toastSaveFailed:"Nie udało się zapisać pliku", toastImported:"Zaimportowano: {n}",
+      toastBadFile:"Nie udało się odczytać pliku",
+      confirmUpdate:"Wpis dla „{site}” już istnieje. Zaktualizować hasło?",
+      confirmDelete:"Usunąć wpis dla „{site}”?",
+      dupExists:"Wpis dla tej strony i konta już istnieje. ", dupLink:"Pokaż zapisane hasło",
+      settingsTitle:"Ustawienia", languageTitle:"Język", accentTitle:"Kolor akcentu",
+      accentSystem:"Systemowy", accentBlue:"Niebieski", accentViolet:"Fioletowy",
+      accentGreen:"Zielony", accentOrange:"Pomarańczowy", accentPink:"Różowy",
+      autofillTitle:"Autouzupełnianie",
+      autofillDesc:"Proponuj hasło przy rejestracji w innych aplikacjach. Włącz usługę raz w ustawieniach systemu.",
+      autofillOpen:"Otwórz ustawienia Androida", autofillOn:"Włączone", autofillOff:"Wyłączone",
+      autoSuggestHint:"Tutaj hasło jest wpisywane automatycznie, gdy strona i konto są wypełnione.",
+      toastAutoFilled:"Hasło wygenerowane automatycznie"
+    },
+    tr: {
+      title:"Şifreler", subtitle:"Site kurallarına göre üretici ve kişisel kasa",
+      genTitle:"Üretici", passwordLabel:"Şifre", copy:"Kopyala", regen:"Üret",
+      length:"Uzunluk", optLower:"Küçük harf a-z", optUpper:"Büyük harf A-Z", optDigits:"Rakamlar 0-9",
+      optSymbols:"Semboller !@#$", optSimilar:"Benzer karakter yok (O, 0, l, 1)",
+      optStrict:"Katı: her türden bir tane",
+      strengthWeak:"Zayıf", strengthMedium:"Orta", strengthStrong:"Güçlü", bits:"bit",
+      useForSave:"Kaydetmek için kullan", saveTitle:"Şifreyi kaydet",
+      siteLabel:"Site / uygulama", sitePh:"örn. google.com",
+      loginLabel:"Hesap / giriş / e-posta", loginPh:"örn. ivan@mail.com",
+      passLabel:"Şifre", passPh:"yapıştır veya üret",
+      save:"Kaydet", clear:"Temizle", vaultTitle:"Kasa",
+      searchPh:"Site veya hesaba göre ara…",
+      emptyVault:"Henüz boş. Bir şifre üretip kaydedin.",
+      emptySearch:"Sonuç bulunamadı", show:"Göster", hide:"Gizle",
+      copyBtn:"Kopyala", delete:"Sil", export:"Dışa aktar (JSON)", import:"İçe aktar (JSON)",
+      note:"Veriler yalnızca bu cihazda, tarayıcı belleğinde saklanır. Bu kişisel bir kasadır — kimseyle paylaşmayın.",
+      toastStoreFail:"Kaydedilemedi: bellek dolu", toastCopied:"Kopyalandı",
+      toastNothing:"Kopyalanacak bir şey yok", toastManual:"Elle kopyalayın", toastDeleted:"Silindi",
+      toastGenFirst:"Önce bir şifre üretin", toastMoved:"Şifre forma taşındı",
+      toastLoaded:"Kayıtlı şifre yüklendi", toastSiteReq:"Siteyi girin",
+      toastPassReq:"Bir şifre girin", toastUpdated:"Şifre güncellendi", toastSaved:"Kaydedildi",
+      toastEmptyVault:"Kasa boş", toastFileSaved:"Dosya kaydedildi",
+      toastSaveFailed:"Dosya kaydedilemedi", toastImported:"İçe aktarıldı: {n}",
+      toastBadFile:"Dosya okunamadı",
+      confirmUpdate:"«{site}» için bir kayıt zaten var. Şifre güncellensin mi?",
+      confirmDelete:"«{site}» kaydı silinsin mi?",
+      dupExists:"Bu site ve hesap için zaten bir kayıt var. ", dupLink:"Kayıtlı şifreyi göster",
+      settingsTitle:"Ayarlar", languageTitle:"Dil", accentTitle:"Vurgu rengi",
+      accentSystem:"Sistem", accentBlue:"Mavi", accentViolet:"Mor",
+      accentGreen:"Yeşil", accentOrange:"Turuncu", accentPink:"Pembe",
+      autofillTitle:"Otomatik doldurma",
+      autofillDesc:"Diğer uygulamalarda kayıt olurken şifre öner. Hizmeti sistem ayarlarında bir kez etkinleştirin.",
+      autofillOpen:"Android ayarlarını aç", autofillOn:"Etkin", autofillOff:"Devre dışı",
+      autoSuggestHint:"Burada site ve hesap doldurulduğunda şifre otomatik girilir.",
+      toastAutoFilled:"Şifre otomatik oluşturuldu"
+    },
+    ar: {
+      title:"كلمات المرور", subtitle:"مولّد وفق شروط المواقع وخزنة شخصية",
+      genTitle:"المولّد", passwordLabel:"كلمة المرور", copy:"نسخ", regen:"توليد",
+      length:"الطول", optLower:"أحرف صغيرة a-z", optUpper:"أحرف كبيرة A-Z", optDigits:"أرقام 0-9",
+      optSymbols:"رموز !@#$", optSimilar:"بدون رموز متشابهة (O, 0, l, 1)",
+      optStrict:"صارم: واحد من كل نوع",
+      strengthWeak:"ضعيفة", strengthMedium:"متوسطة", strengthStrong:"قوية", bits:"بت",
+      useForSave:"استخدام للحفظ", saveTitle:"حفظ كلمة المرور",
+      siteLabel:"الموقع / التطبيق", sitePh:"مثل google.com",
+      loginLabel:"الحساب / اسم الدخول / البريد", loginPh:"مثل ivan@mail.com",
+      passLabel:"كلمة المرور", passPh:"الصق أو ولّد",
+      save:"حفظ", clear:"مسح", vaultTitle:"الخزنة",
+      searchPh:"ابحث بالموقع أو الحساب…",
+      emptyVault:"فارغة حاليًا. ولّد كلمة مرور واحفظها.",
+      emptySearch:"لا توجد نتائج", show:"إظهار", hide:"إخفاء",
+      copyBtn:"نسخ", delete:"حذف", export:"تصدير (JSON)", import:"استيراد (JSON)",
+      note:"تُحفظ البيانات على هذا الجهاز فقط، في ذاكرة المتصفح. هذه خزنة خاصة — لا تشاركها مع أحد.",
+      toastStoreFail:"تعذّر الحفظ: الذاكرة ممتلئة", toastCopied:"تم النسخ",
+      toastNothing:"لا شيء لنسخه", toastManual:"انسخه يدويًا", toastDeleted:"تم الحذف",
+      toastGenFirst:"ولّد كلمة مرور أولًا", toastMoved:"نُقلت كلمة المرور إلى النموذج",
+      toastLoaded:"تم تحميل كلمة المرور المحفوظة", toastSiteReq:"أدخل الموقع",
+      toastPassReq:"أدخل كلمة المرور", toastUpdated:"تم تحديث كلمة المرور", toastSaved:"تم الحفظ",
+      toastEmptyVault:"الخزنة فارغة", toastFileSaved:"تم حفظ الملف",
+      toastSaveFailed:"تعذّر حفظ الملف", toastImported:"تم الاستيراد: {n}",
+      toastBadFile:"تعذّرت قراءة الملف",
+      confirmUpdate:"يوجد سجل لـ «{site}» بالفعل. تحديث كلمة المرور؟",
+      confirmDelete:"حذف سجل «{site}»؟",
+      dupExists:"يوجد سجل لهذا الموقع والحساب بالفعل. ", dupLink:"إظهار كلمة المرور المحفوظة",
+      settingsTitle:"الإعدادات", languageTitle:"اللغة", accentTitle:"لون التمييز",
+      accentSystem:"النظام", accentBlue:"أزرق", accentViolet:"بنفسجي",
+      accentGreen:"أخضر", accentOrange:"برتقالي", accentPink:"وردي",
+      autofillTitle:"الإملاء التلقائي",
+      autofillDesc:"اقترح كلمة مرور عند التسجيل في تطبيقات أخرى. فعّل الخدمة مرة واحدة من إعدادات النظام.",
+      autofillOpen:"فتح إعدادات Android", autofillOn:"مُفعّل", autofillOff:"مُعطّل",
+      autoSuggestHint:"هنا تُملأ كلمة المرور تلقائيًا عند إدخال الموقع والحساب.",
+      toastAutoFilled:"تم توليد كلمة المرور تلقائيًا"
+    },
+    zh: {
+      title:"密码", subtitle:"按网站要求生成密码，并安全保存",
+      genTitle:"生成器", passwordLabel:"密码", copy:"复制", regen:"生成",
+      length:"长度", optLower:"小写字母 a-z", optUpper:"大写字母 A-Z", optDigits:"数字 0-9",
+      optSymbols:"符号 !@#$", optSimilar:"排除相似字符（O、0、l、1）",
+      optStrict:"严格：每种类型至少一个",
+      strengthWeak:"弱", strengthMedium:"中", strengthStrong:"强", bits:"位",
+      useForSave:"用于保存", saveTitle:"保存密码",
+      siteLabel:"网站 / 应用", sitePh:"例如 google.com",
+      loginLabel:"账户 / 登录名 / 邮箱", loginPh:"例如 ivan@mail.com",
+      passLabel:"密码", passPh:"粘贴或生成",
+      save:"保存", clear:"清空", vaultTitle:"密码库",
+      searchPh:"按网站或账户搜索…",
+      emptyVault:"还没有记录。生成一个密码并保存。",
+      emptySearch:"未找到", show:"显示", hide:"隐藏",
+      copyBtn:"复制", delete:"删除", export:"导出（JSON）", import:"导入（JSON）",
+      note:"数据只保存在本设备的浏览器内存中。这是私人密码库，请勿分享给他人。",
+      toastStoreFail:"保存失败：存储空间已满", toastCopied:"已复制",
+      toastNothing:"没有可复制的内容", toastManual:"请手动复制", toastDeleted:"已删除",
+      toastGenFirst:"请先生成密码", toastMoved:"密码已填入表单",
+      toastLoaded:"已加载保存的密码", toastSiteReq:"请输入网站",
+      toastPassReq:"请输入密码", toastUpdated:"密码已更新", toastSaved:"已保存",
+      toastEmptyVault:"密码库为空", toastFileSaved:"文件已保存",
+      toastSaveFailed:"无法保存文件", toastImported:"已导入：{n}",
+      toastBadFile:"无法读取文件",
+      confirmUpdate:"«{site}» 已有记录。要更新密码吗？",
+      confirmDelete:"删除 «{site}» 的记录吗？",
+      dupExists:"该网站和账户已有记录。", dupLink:"显示已保存的密码",
+      settingsTitle:"设置", languageTitle:"语言", accentTitle:"强调色",
+      accentSystem:"系统", accentBlue:"蓝色", accentViolet:"紫色",
+      accentGreen:"绿色", accentOrange:"橙色", accentPink:"粉色",
+      autofillTitle:"自动填充",
+      autofillDesc:"在其他应用注册时建议密码。只需在系统设置中启用一次服务。",
+      autofillOpen:"打开 Android 设置", autofillOn:"已启用", autofillOff:"已关闭",
+      autoSuggestHint:"此处填写网站和账户后会自动填入密码。",
+      toastAutoFilled:"密码已自动生成"
+    },
+    ja: {
+      title:"パスワード", subtitle:"サイトの条件に合わせた生成と個人用保管庫",
+      genTitle:"生成", passwordLabel:"パスワード", copy:"コピー", regen:"生成",
+      length:"長さ", optLower:"小文字 a-z", optUpper:"大文字 A-Z", optDigits:"数字 0-9",
+      optSymbols:"記号 !@#$", optSimilar:"似た文字を除外（O, 0, l, 1）",
+      optStrict:"厳格：各種類を1文字以上",
+      strengthWeak:"弱い", strengthMedium:"普通", strengthStrong:"強い", bits:"ビット",
+      useForSave:"保存に使う", saveTitle:"パスワードを保存",
+      siteLabel:"サイト / アプリ", sitePh:"例：google.com",
+      loginLabel:"アカウント / ログイン / メール", loginPh:"例：ivan@mail.com",
+      passLabel:"パスワード", passPh:"貼り付けまたは生成",
+      save:"保存", clear:"クリア", vaultTitle:"保管庫",
+      searchPh:"サイトやアカウントで検索…",
+      emptyVault:"まだ空です。パスワードを生成して保存してください。",
+      emptySearch:"見つかりません", show:"表示", hide:"隠す",
+      copyBtn:"コピー", delete:"削除", export:"エクスポート（JSON）", import:"インポート（JSON）",
+      note:"データはこの端末のブラウザ内にのみ保存されます。個人用の保管庫です。他人と共有しないでください。",
+      toastStoreFail:"保存できません：容量がいっぱいです", toastCopied:"コピーしました",
+      toastNothing:"コピーするものがありません", toastManual:"手動でコピーしてください", toastDeleted:"削除しました",
+      toastGenFirst:"先にパスワードを生成してください", toastMoved:"パスワードをフォームに移しました",
+      toastLoaded:"保存したパスワードを読み込みました", toastSiteReq:"サイトを入力してください",
+      toastPassReq:"パスワードを入力してください", toastUpdated:"パスワードを更新しました", toastSaved:"保存しました",
+      toastEmptyVault:"保管庫は空です", toastFileSaved:"ファイルを保存しました",
+      toastSaveFailed:"ファイルを保存できませんでした", toastImported:"インポート：{n}",
+      toastBadFile:"ファイルを読み込めませんでした",
+      confirmUpdate:"「{site}」の記録が既にあります。パスワードを更新しますか？",
+      confirmDelete:"「{site}」の記録を削除しますか？",
+      dupExists:"このサイトとアカウントの記録は既にあります。", dupLink:"保存したパスワードを表示",
+      settingsTitle:"設定", languageTitle:"言語", accentTitle:"アクセントカラー",
+      accentSystem:"システム", accentBlue:"青", accentViolet:"紫",
+      accentGreen:"緑", accentOrange:"オレンジ", accentPink:"ピンク",
+      autofillTitle:"自動入力",
+      autofillDesc:"他のアプリで登録するときにパスワードを提案します。システム設定で一度サービスを有効にしてください。",
+      autofillOpen:"Android 設定を開く", autofillOn:"有効", autofillOff:"無効",
+      autoSuggestHint:"ここではサイトとアカウントを入力するとパスワードが自動入力されます。",
+      toastAutoFilled:"パスワードを自動生成しました"
+    },
+    ko: {
+      title:"비밀번호", subtitle:"사이트 규칙에 맞춘 생성기와 개인 금고",
+      genTitle:"생성기", passwordLabel:"비밀번호", copy:"복사", regen:"생성",
+      length:"길이", optLower:"소문자 a-z", optUpper:"대문자 A-Z", optDigits:"숫자 0-9",
+      optSymbols:"기호 !@#$", optSimilar:"비슷한 문자 제외 (O, 0, l, 1)",
+      optStrict:"엄격: 각 유형 하나씩",
+      strengthWeak:"약함", strengthMedium:"보통", strengthStrong:"강함", bits:"비트",
+      useForSave:"저장에 사용", saveTitle:"비밀번호 저장",
+      siteLabel:"사이트 / 앱", sitePh:"예: google.com",
+      loginLabel:"계정 / 로그인 / 이메일", loginPh:"예: ivan@mail.com",
+      passLabel:"비밀번호", passPh:"붙여넣거나 생성",
+      save:"저장", clear:"지우기", vaultTitle:"금고",
+      searchPh:"사이트나 계정으로 검색…",
+      emptyVault:"아직 비어 있습니다. 비밀번호를 생성해 저장하세요.",
+      emptySearch:"결과 없음", show:"표시", hide:"숨기기",
+      copyBtn:"복사", delete:"삭제", export:"내보내기 (JSON)", import:"가져오기 (JSON)",
+      note:"데이터는 이 기기의 브라우저 메모리에만 저장됩니다. 개인 금고이므로 누구와도 공유하지 마세요.",
+      toastStoreFail:"저장 실패: 저장 공간이 가득 찼습니다", toastCopied:"복사됨",
+      toastNothing:"복사할 내용이 없습니다", toastManual:"직접 복사하세요", toastDeleted:"삭제됨",
+      toastGenFirst:"먼저 비밀번호를 생성하세요", toastMoved:"비밀번호를 양식으로 옮겼습니다",
+      toastLoaded:"저장된 비밀번호를 불러왔습니다", toastSiteReq:"사이트를 입력하세요",
+      toastPassReq:"비밀번호를 입력하세요", toastUpdated:"비밀번호가 업데이트되었습니다", toastSaved:"저장됨",
+      toastEmptyVault:"금고가 비어 있습니다", toastFileSaved:"파일이 저장되었습니다",
+      toastSaveFailed:"파일을 저장할 수 없습니다", toastImported:"가져옴: {n}",
+      toastBadFile:"파일을 읽을 수 없습니다",
+      confirmUpdate:"«{site}»에 대한 기록이 이미 있습니다. 비밀번호를 업데이트할까요?",
+      confirmDelete:"«{site}» 기록을 삭제할까요?",
+      dupExists:"이 사이트와 계정의 기록이 이미 있습니다.", dupLink:"저장된 비밀번호 표시",
+      settingsTitle:"설정", languageTitle:"언어", accentTitle:"강조 색상",
+      accentSystem:"시스템", accentBlue:"파랑", accentViolet:"보라",
+      accentGreen:"초록", accentOrange:"주황", accentPink:"분홍",
+      autofillTitle:"자동 완성",
+      autofillDesc:"다른 앱에서 가입할 때 비밀번호를 제안합니다. 시스템 설정에서 서비스를 한 번 켜세요.",
+      autofillOpen:"Android 설정 열기", autofillOn:"사용 중", autofillOff:"사용 안 함",
+      autoSuggestHint:"여기서는 사이트와 계정을 입력하면 비밀번호가 자동으로 채워집니다.",
+      toastAutoFilled:"비밀번호가 자동 생성됨"
+    }
+  };
+
+  var currentLang = "ru";
+  var currentAccent = "system";
+
+  function t(key, vars){
+    var dict = I18N[currentLang] || I18N.en;
+    var s = (dict[key] != null) ? dict[key] : (I18N.en[key] != null ? I18N.en[key] : key);
+    if (vars){
+      for (var k in vars){
+        s = s.replace("{" + k + "}", vars[k]);
+      }
+    }
+    return s;
+  }
+
+  function lsGet(key){
+    try {
+      if (window.Android && typeof window.Android.prefsGet === "function"){
+        var av = window.Android.prefsGet(key);
+        if (av !== null && av !== undefined) return av;
+      }
+    } catch(e){}
+    try {
+      var v = localStorage.getItem(key);
+      if (v !== null) return v;
+    } catch(e){}
+    return null;
+  }
+  function lsSet(key, value){
+    var ok = false;
+    try { localStorage.setItem(key, value); ok = true; } catch(e){}
+    try {
+      if (window.Android && typeof window.Android.prefsSet === "function"){
+        window.Android.prefsSet(key, value); ok = true;
+      }
+    } catch(e){}
+    return ok;
+  }
+  function rgbOf(hex){
+    var h = String(hex || "").replace("#","");
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) h = "6c8cff";
+    return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+  }
+  function hexOf(rgb){
+    return "#" + rgb.map(function(n){
+      var s = Math.max(0, Math.min(255, Math.round(n))).toString(16);
+      return s.length < 2 ? "0" + s : s;
+    }).join("");
+  }
+  function mixHex(a, b, amount){
+    var x = rgbOf(a), y = rgbOf(b);
+    return hexOf([
+      x[0] + (y[0] - x[0]) * amount,
+      x[1] + (y[1] - x[1]) * amount,
+      x[2] + (y[2] - x[2]) * amount
+    ]);
+  }
+  function contrastText(hex){
+    var c = rgbOf(hex);
+    return (c[0] * 299 + c[1] * 587 + c[2] * 114) / 1000 > 150 ? "#0b1020" : "#ffffff";
+  }
+  function systemAccent(){
+    try {
+      if (window.Android && typeof window.Android.systemAccent === "function"){
+        var c = window.Android.systemAccent();
+        if (/^#[0-9a-fA-F]{6}$/.test(c || "")) return c;
+      }
+    } catch(e){}
+    return "#6c8cff";
+  }
+  function accentHex(code){
+    for (var i = 0; i < ACCENTS.length; i++){
+      if (ACCENTS[i][0] === code) return ACCENTS[i][1];
+    }
+    return "#6c8cff";
+  }
+  function applyAccent(code, save){
+    var found = false;
+    for (var i = 0; i < ACCENTS.length; i++){
+      if (ACCENTS[i][0] === code) found = true;
+    }
+    if (!found) code = "system";
+    var base = code === "system" ? systemAccent() : accentHex(code);
+    var rgb = rgbOf(base);
+    var root = document.documentElement.style;
+    root.setProperty("--accent", base);
+    root.setProperty("--accent2", mixHex(base, "#ffffff", .28));
+    root.setProperty("--accentRgb", rgb.join(","));
+    root.setProperty("--onAccent", contrastText(base));
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", base);
+    if (save !== false) lsSet(ACCENT_KEY, code);
+    currentAccent = code;
+    try {
+      if (window.Android && typeof window.Android.setAccent === "function"){
+        window.Android.setAccent(base);
+      }
+    } catch(e){}
+    renderAccentButtons(code);
+  }
+
+  function detectLang(){
+    try {
+      var saved = lsGet(LANG_KEY);
+      if (saved && I18N[saved]) return saved;
+    } catch(e){}
+    var nav = (navigator.language || "ru").toLowerCase().split("-")[0];
+    return I18N[nav] ? nav : "ru";
+  }
+
+  var $ = function(id){ return document.getElementById(id); };
+  var lastPw = "";
+
+  function applyLang(code){
+    if (!I18N[code]) code = "en";
+    currentLang = code;
+    lsSet(LANG_KEY, code);
+    document.documentElement.lang = code;
+    document.documentElement.dir = (code === "ar") ? "rtl" : "ltr";
+    document.title = t("title");
+
+    var nodes = document.querySelectorAll("[data-i18n]");
+    for (var i = 0; i < nodes.length; i++){
+      nodes[i].textContent = t(nodes[i].getAttribute("data-i18n"));
+    }
+    var phs = document.querySelectorAll("[data-i18n-ph]");
+    for (var j = 0; j < phs.length; j++){
+      phs[j].setAttribute("placeholder", t(phs[j].getAttribute("data-i18n-ph")));
+    }
+    var tts = document.querySelectorAll("[data-i18n-title]");
+    for (var k = 0; k < tts.length; k++){
+      tts[k].setAttribute("title", t(tts[k].getAttribute("data-i18n-title")));
+    }
+    var sel = $("lang");
+    if (sel) sel.value = code;
+    renderStrength(lastPw);
+    renderList();
+    checkDup();
+    renderAccentButtons(currentAccent);
+    updateAutofillStatus();
+  }
+
+  function buildLangSelect(){
+    var sel = $("lang");
+    var html = "";
+    for (var i = 0; i < LANGS.length; i++){
+      html += '<option value="' + LANGS[i][0] + '">' + LANGS[i][1] + "</option>";
+    }
+    sel.innerHTML = html;
+    sel.addEventListener("change", function(){ applyLang(this.value); });
+  }
+
+  function buildAccentButtons(){
+    var row = $("accentRow");
+    row.innerHTML = ACCENTS.map(function(a){
+      return '<button class="swatch" data-accent="' + a[0] + '" style="--swatch:' + a[1] + '"></button>';
+    }).join("");
+    row.addEventListener("click", function(ev){
+      var btn = ev.target.closest("button[data-accent]");
+      if (!btn) return;
+      applyAccent(btn.getAttribute("data-accent"));
+      toast(t("toastSaved"));
+    });
+    renderAccentButtons(currentAccent);
+  }
+
+  function renderAccentButtons(selected){
+    var nodes = document.querySelectorAll("button[data-accent]");
+    for (var i = 0; i < nodes.length; i++){
+      var code = nodes[i].getAttribute("data-accent");
+      var key = "accentSystem";
+      for (var j = 0; j < ACCENTS.length; j++){
+        if (ACCENTS[j][0] === code) key = ACCENTS[j][2];
+      }
+      var label = t(key);
+      nodes[i].title = label;
+      nodes[i].setAttribute("aria-label", label);
+      if (code === selected) nodes[i].classList.add("active");
+      else nodes[i].classList.remove("active");
+    }
+  }
+
+  function updateAutofillStatus(){
+    var el = $("autofillStatus");
+    if (!el) return;
+    var on = false;
+    try {
+      if (window.Android && typeof window.Android.isAutofillEnabled === "function"){
+        on = !!window.Android.isAutofillEnabled();
+      }
+    } catch(e){}
+    el.textContent = t(on ? "autofillOn" : "autofillOff");
+    el.className = "status-pill " + (on ? "status-on" : "status-off");
+  }
+
+  $("btnAutofill").addEventListener("click", function(){
+    try {
+      if (window.Android && typeof window.Android.openAutofillSettings === "function"){
+        window.Android.openAutofillSettings();
+      }
+    } catch(e){}
+  });
+  $("btnSettings").addEventListener("click", function(){
+    var el = $("settings");
+    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  window.addEventListener("focus", updateAutofillStatus);
+
+  /* ======================= ГЕНЕРАТОР ======================= */
+  function randInt(max){
+    if (max <= 0) return 0;
+    var limit = Math.floor(0xFFFFFFFF / max) * max;
+    var buf = new Uint32Array(1);
+    var x;
+    do { crypto.getRandomValues(buf); x = buf[0]; } while (x >= limit);
+    return x % max;
+  }
+  function pick(str){ return str.charAt(randInt(str.length)); }
+  function shuffle(arr){
+    for (var i = arr.length - 1; i > 0; i--){
+      var j = randInt(i + 1);
+      var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr;
+  }
+  function currentSets(){
+    var list = [];
+    if ($("tLower").checked) list.push(SETS.lower);
+    if ($("tUpper").checked) list.push(SETS.upper);
+    if ($("tDigits").checked) list.push(SETS.digits);
+    if ($("tSymbols").checked) list.push(SETS.symbols);
+    var noSimilar = $("tSimilar").checked;
+    return list.map(function(s){ return noSimilar ? s.replace(SIMILAR, "") : s; })
+               .filter(function(s){ return s.length > 0; });
+  }
+  function generate(){
+    var sets = currentSets();
+    if (!sets.length) return "";
+    var len = parseInt($("len").value, 10);
+    var pool = sets.join("");
+    var chars = [];
+    if ($("tStrict").checked){
+      sets.forEach(function(s){ chars.push(pick(s)); });
+    }
+    while (chars.length < len){ chars.push(pick(pool)); }
+    chars = chars.slice(0, len);
+    return shuffle(chars).join("");
+  }
+  function evaluate(pw){
+    if (!pw) return { score: 0, bits: 0, key: "—", color: "#2e3462" };
+    var pool = 0;
+    if (/[a-z]/.test(pw)) pool += 26;
+    if (/[A-Z]/.test(pw)) pool += 26;
+    if (/[0-9]/.test(pw)) pool += 10;
+    if (/[^a-zA-Z0-9]/.test(pw)) pool += 22;
+    var bits = pool ? Math.round(pw.length * Math.log2(pool)) : 0;
+    var score, key, color;
+    if (bits < 40){ score = 33; key = "strengthWeak"; color = "#ff5c5c"; }
+    else if (bits < 70){ score = 66; key = "strengthMedium"; color = "#ffb020"; }
+    else { score = 100; key = "strengthStrong"; color = "#37d67a"; }
+    return { score: score, bits: bits, key: key, color: color };
+  }
+  function renderStrength(pw){
+    var e = evaluate(pw);
+    var bar = $("strengthBar");
+    if (!bar) return;
+    bar.style.width = e.score + "%";
+    bar.style.background = e.color;
+    $("strengthLabel").textContent = pw ? t(e.key) : "—";
+    $("entropyLabel").textContent = pw ? ("≈ " + e.bits + " " + t("bits")) : "";
+  }
+
+  /* ======================= ХРАНИЛИЩЕ ======================= */
+  function load(){
+    try {
+      var raw = lsGet(STORAGE_KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch(e){ return []; }
+  }
+  function persist(list){
+    if (!lsSet(STORAGE_KEY, JSON.stringify(list))) toast(t("toastStoreFail"));
+  }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function mask(pw){ return pw.replace(/./g, "•"); }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+    });
+  }
+
+  var entries = load();
+
+  function renderList(){
+    var q = $("search").value.trim().toLowerCase();
+    var list = entries.slice().sort(function(a,b){ return b.createdAt - a.createdAt; });
+    if (q){
+      list = list.filter(function(e){
+        return (e.site + " " + e.login).toLowerCase().indexOf(q) !== -1;
+      });
+    }
+    $("count").textContent = entries.length;
+
+    var box = $("list");
+    if (!list.length){
+      box.innerHTML = '<div class="empty">' +
+        (entries.length ? t("emptySearch") : t("emptyVault")) + "</div>";
+      return;
+    }
+    box.innerHTML = list.map(function(e){
+      return '' +
+        '<div class="entry" data-id="' + e.id + '">' +
+          '<div class="top"><div>' +
+            '<div class="site">' + escapeHtml(e.site) + '</div>' +
+            '<div class="login">' + escapeHtml(e.login || "—") + '</div>' +
+          '</div></div>' +
+          '<div class="pass" data-visible="0">' + mask(e.password) + '</div>' +
+          '<div class="btns">' +
+            '<button class="ghost small act-reveal">' + t("show") + '</button>' +
+            '<button class="small act-copy">' + t("copyBtn") + '</button>' +
+            '<button class="del small act-del">' + t("delete") + '</button>' +
+          '</div>' +
+        '</div>';
+    }).join("");
+  }
+
+  function findById(id){
+    for (var i = 0; i < entries.length; i++){
+      if (entries[i].id === id) return entries[i];
+    }
+    return null;
+  }
+
+  $("list").addEventListener("click", function(ev){
+    var btn = ev.target.closest("button");
+    if (!btn) return;
+    var card = ev.target.closest(".entry");
+    if (!card) return;
+    var entry = findById(card.getAttribute("data-id"));
+    if (!entry) return;
+
+    if (btn.classList.contains("act-reveal")){
+      var passEl = card.querySelector(".pass");
+      var visible = passEl.getAttribute("data-visible") === "1";
+      passEl.textContent = visible ? mask(entry.password) : entry.password;
+      passEl.setAttribute("data-visible", visible ? "0" : "1");
+      btn.textContent = visible ? t("show") : t("hide");
+    } else if (btn.classList.contains("act-copy")){
+      copyText(entry.password);
+    } else if (btn.classList.contains("act-del")){
+      if (confirm(t("confirmDelete", { site: entry.site }))){
+        entries = entries.filter(function(x){ return x.id !== entry.id; });
+        persist(entries);
+        renderList();
+        toast(t("toastDeleted"));
+      }
+    }
+  });
+
+  /* ======================= КОПИРОВАНИЕ ======================= */
+  function copyText(text){
+    if (!text){ toast(t("toastNothing")); return; }
+    function done(){ toast(t("toastCopied")); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+  function fallbackCopy(text, done){
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      done();
+    } catch(e){ toast(t("toastManual")); }
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 1800);
+  }
+
+  /* ======================= ГЕНЕРАТОР: СОБЫТИЯ ======================= */
+  function regen(){
+    lastPw = generate();
+    $("genOut").value = lastPw;
+    renderStrength(lastPw);
+  }
+  $("len").addEventListener("input", function(){
+    $("lenVal").textContent = this.value;
+    regen();
+  });
+  ["tLower","tUpper","tDigits","tSymbols","tSimilar","tStrict"].forEach(function(id){
+    $(id).addEventListener("change", regen);
+  });
+  $("btnRegen").addEventListener("click", regen);
+  $("btnCopyGen").addEventListener("click", function(){ copyText($("genOut").value); });
+  $("btnUse").addEventListener("click", function(){
+    var pw = $("genOut").value;
+    if (!pw){ toast(t("toastGenFirst")); return; }
+    $("savePass").value = pw;
+    $("saveSite").focus();
+    toast(t("toastMoved"));
+  });
+
+  $("btnToggleSavePass").addEventListener("click", function(){
+    var f = $("savePass");
+    f.type = f.type === "password" ? "text" : "password";
+  });
+
+  /* ======================= ДУБЛИКАТЫ ======================= */
+  function checkDup(){
+    var site = $("saveSite").value.trim().toLowerCase();
+    var login = $("saveLogin").value.trim().toLowerCase();
+    var hint = $("dupHint");
+    if (!site || !login){ hint.classList.remove("show"); hint.innerHTML = ""; return; }
+    var found = null;
+    for (var i = 0; i < entries.length; i++){
+      var e = entries[i];
+      if (e.site.trim().toLowerCase() === site && e.login.trim().toLowerCase() === login){
+        found = e; break;
+      }
+    }
+    if (found){
+      hint.innerHTML = escapeHtml(t("dupExists")) +
+        '<a href="#" id="loadDup">' + escapeHtml(t("dupLink")) + "</a>";
+      hint.classList.add("show");
+      var link = $("loadDup");
+      if (link){
+        link.addEventListener("click", function(ev){
+          ev.preventDefault();
+          $("savePass").value = found.password;
+          $("savePass").type = "text";
+          toast(t("toastLoaded"));
+        });
+      }
+    } else {
+      hint.classList.remove("show");
+      hint.innerHTML = "";
+    }
+  }
+
+  function maybeSuggestPassword(){
+    var site = $("saveSite").value.trim();
+    var login = $("saveLogin").value.trim();
+    var field = $("savePass");
+    if (field.value || !site || !login) return;
+    if ($("dupHint").classList.contains("show")) return;
+    var suggested = generate();
+    if (!suggested) return;
+    field.value = suggested;
+    field.type = "text";
+    lastPw = suggested;
+    renderStrength(suggested);
+    toast(t("toastAutoFilled"));
+  }
+
+  $("saveSite").addEventListener("input", function(){ checkDup(); maybeSuggestPassword(); });
+  $("saveLogin").addEventListener("input", function(){ checkDup(); maybeSuggestPassword(); });
+  $("savePass").addEventListener("focus", maybeSuggestPassword);
+
+  /* ======================= СОХРАНЕНИЕ ======================= */
+  $("btnSave").addEventListener("click", function(){
+    var site = $("saveSite").value.trim();
+    var login = $("saveLogin").value.trim();
+    var pass = $("savePass").value;
+
+    if (!site){ toast(t("toastSiteReq")); $("saveSite").focus(); return; }
+    if (!pass){ toast(t("toastPassReq")); $("savePass").focus(); return; }
+
+    var existing = null;
+    for (var i = 0; i < entries.length; i++){
+      var e = entries[i];
+      if (e.site.trim().toLowerCase() === site.toLowerCase() &&
+          e.login.trim().toLowerCase() === login.toLowerCase()){
+        existing = e; break;
+      }
+    }
+
+    if (existing){
+      if (!confirm(t("confirmUpdate", { site: site }))) return;
+      existing.password = pass;
+      existing.updatedAt = Date.now();
+    } else {
+      entries.push({
+        id: uid(), site: site, login: login, password: pass,
+        createdAt: Date.now(), updatedAt: Date.now()
+      });
+    }
+
+    persist(entries);
+    renderList();
+    toast(existing ? t("toastUpdated") : t("toastSaved"));
+    $("savePass").value = "";
+    $("savePass").type = "password";
+    checkDup();
+  });
+
+  $("btnClearForm").addEventListener("click", function(){
+    $("saveSite").value = "";
+    $("saveLogin").value = "";
+    $("savePass").value = "";
+    $("savePass").type = "password";
+    $("dupHint").classList.remove("show");
+    $("dupHint").innerHTML = "";
+  });
+
+  $("search").addEventListener("input", renderList);
+
+  /* ======================= ЭКСПОРТ / ИМПОРТ ======================= */
+  function doExport(){
+    if (!entries.length){ toast(t("toastEmptyVault")); return; }
+    var data = JSON.stringify(entries, null, 2);
+    try {
+      if (window.Android && typeof window.Android.saveBackup === "function"){
+        var ok = window.Android.saveBackup(data);
+        toast(ok ? t("toastFileSaved") : t("toastSaveFailed"));
+        return;
+      }
+    } catch(e){}
+    try {
+      var blob = new Blob([data], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "passwords-backup.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      toast(t("toastFileSaved"));
+    } catch(e){ toast(t("toastSaveFailed")); }
+  }
+  $("btnExport").addEventListener("click", doExport);
+  $("btnImport").addEventListener("click", function(){ $("fileImport").click(); });
+  $("fileImport").addEventListener("change", function(){
+    var file = this.files && this.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try {
+        var arr = JSON.parse(reader.result);
+        if (!Array.isArray(arr)) throw new Error("bad");
+        var added = 0;
+        arr.forEach(function(it){
+          if (!it || !it.site || !it.password) return;
+          entries.push({
+            id: it.id || uid(),
+            site: String(it.site),
+            login: String(it.login || ""),
+            password: String(it.password),
+            createdAt: it.createdAt || Date.now(),
+            updatedAt: it.updatedAt || Date.now()
+          });
+          added++;
+        });
+        persist(entries);
+        renderList();
+        toast(t("toastImported", { n: added }));
+      } catch(e){ toast(t("toastBadFile")); }
+      $("fileImport").value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  /* ======================= ЗАПУСК ======================= */
+  currentLang = detectLang();
+  buildLangSelect();
+  buildAccentButtons();
+  currentAccent = lsGet(ACCENT_KEY) || "system";
+  applyAccent(currentAccent, false);
+  regen();
+  applyLang(currentLang);
+  updateAutofillStatus();
+})();
+</script>
+</body>
+</html>

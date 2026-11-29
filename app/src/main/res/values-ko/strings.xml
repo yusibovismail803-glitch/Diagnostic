@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">비밀번호</string>
+  <string name="autofill_generate">비밀번호 생성</string>
+  <string name="autofill_saved">저장된 비밀번호</string>
+</resources>

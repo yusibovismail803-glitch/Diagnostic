@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Passwörter</string>
+  <string name="autofill_generate">Passwort erzeugen</string>
+  <string name="autofill_saved">Gespeichertes Passwort</string>
+</resources>

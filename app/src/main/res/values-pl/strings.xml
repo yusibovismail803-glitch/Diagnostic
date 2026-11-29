@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Hasła</string>
+  <string name="autofill_generate">Wygeneruj hasło</string>
+  <string name="autofill_saved">Zapisane hasło</string>
+</resources>

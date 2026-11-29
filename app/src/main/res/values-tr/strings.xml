@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Şifreler</string>
+  <string name="autofill_generate">Şifre üret</string>
+  <string name="autofill_saved">Kayıtlı şifre</string>
+</resources>

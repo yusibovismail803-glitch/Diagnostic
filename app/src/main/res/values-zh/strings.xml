@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">密码</string>
+  <string name="autofill_generate">生成密码</string>
+  <string name="autofill_saved">已保存的密码</string>
+</resources>
