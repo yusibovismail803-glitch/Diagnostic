@@ -6,7 +6,7 @@
     "icon": "https://raw.githubusercontent.com/yusibovismail803-glitch/paroli/main/orion/icon-512.png",
     "version": "Latest",
     "latestVersion": "Latest",
-    "downloadUrl": "https://github.com/yusibovismail803-glitch/paroli/releases/download/v1.0.0/paroli.apk",
+    "downloadUrl": "https://github.com/yusibovismail803-glitch/paroli/releases/download/v1.0.1/paroli.apk",
     "repoUrl": "https://github.com/yusibovismail803-glitch/paroli",
     "githubRepo": "yusibovismail803-glitch/paroli",
     "gitlabRepo": "",
@@ -16,7 +16,7 @@
     "packageName": "com.hefesto.paroli",
     "category": "Utility",
     "platform": "Android",
-    "size": "76 KB",
+    "size": "77 KB",
     "author": "yusibovismail803-glitch",
     "officialSite": "",
     "screenshots": [
