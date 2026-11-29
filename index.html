@@ -119,6 +119,10 @@
   .hint.show{display:block}
   .hint a{color:var(--accent);text-decoration:none}
   .settings-row{display:flex;gap:clamp(8px,2.5vw,10px);align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .autofill-row{display:flex;flex-direction:column;align-items:stretch;gap:9px;margin-top:12px}
+  .autofill-row .status-pill{align-self:flex-start}
+  .autofill-cta{width:100%;font-size:clamp(.9rem,2.8vw,1rem);padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 22px rgba(var(--accentRgb),.35);border:1px solid rgba(255,255,255,.35);letter-spacing:.2px}
+  .chrome-help{font-size:.8rem;line-height:1.45;font-weight:600;color:#ffd7a1;background:rgba(255,196,107,.12);border:1px solid rgba(255,196,107,.48);border-radius:14px;padding:11px 12px;margin-top:10px;overflow-wrap:anywhere}
   .card-h3{font-weight:650;font-size:clamp(.86rem,2.6vw,.9rem);margin-bottom:6px;color:var(--txt)}
   .accent-row{display:flex;gap:clamp(8px,2.5vw,10px);flex-wrap:wrap}
   .swatch{width:clamp(36px,10vw,42px);height:clamp(36px,10vw,42px);padding:0;border-radius:50%;border:3px solid transparent;background:var(--swatch);box-shadow:0 0 0 1px var(--outline) inset}
@@ -239,20 +243,20 @@
       <label for="lang" data-i18n="languageTitle">Язык</label>
       <select id="lang"></select>
     </div>
-    <div class="field">
-      <label data-i18n="accentTitle">Акцентный цвет</label>
-      <div class="accent-row" id="accentRow"></div>
-    </div>
     <div class="autofill-block">
       <div class="card-h3" data-i18n="autofillTitle">Автозаполнение</div>
       <div class="muted" data-i18n="autofillDesc">Включите сервис один раз здесь. После этого при регистрации в других приложениях будет появляться сгенерированный или сохранённый пароль.</div>
-      <div class="settings-row" style="margin-top:12px">
+      <div class="autofill-row">
+        <button class="small autofill-cta" id="btnAutofill" data-i18n="autofillOpen">Включить автозаполнение</button>
         <span class="status-pill" id="autofillStatus">—</span>
-        <button class="small" id="btnAutofill" data-i18n="autofillOpen">Включить автозаполнение</button>
       </div>
-      <div class="muted smalltext" data-i18n="autoSuggestHint">В настройках выберите «Пароли», не Google. После этого предложение появится в поле пароля другого приложения.</div>
-      <div class="muted smalltext" data-i18n="autoChromeHint">Если подсказка появляется в Chrome, откройте Chrome → Настройки → Службы автозаполнения → «Автозаполнение с использованием другой службы» → «Пароли» и перезапустите Chrome. Также выключите «Предлагать сохранять пароли и ключи доступа».</div>
+      <div class="muted smalltext" data-i18n="autoSuggestHint">В настройках Android выберите «Пароли», не Google. После этого предложение появится в поле пароля другого приложения.</div>
+      <div class="chrome-help" data-i18n="autoChromeHint">Если подсказка появляется в Google Chrome, откройте Chrome → Настройки → Службы автозаполнения → «Автозаполнение с использованием другой службы» → «Пароли» и перезапустите Chrome. Выключите «Предлагать сохранять пароли и ключи доступа», иначе подсказки будут только от Google.</div>
       <div class="muted smalltext" id="autofillServiceName"></div>
+    </div>
+    <div class="field">
+      <label data-i18n="accentTitle">Акцентный цвет</label>
+      <div class="accent-row" id="accentRow"></div>
     </div>
   </section>
 
@@ -328,8 +332,8 @@
       autofillTitle:"Автозаполнение",
       autofillDesc:"Включите сервис один раз здесь. После этого при регистрации в других приложениях будет появляться сгенерированный или сохранённый пароль.",
       autofillOpen:"Включить автозаполнение", autofillOn:"Включено", autofillOff:"Выключено",
-      autoSuggestHint:"В настройках выберите «Пароли», не Google. После этого предложение появится в поле пароля другого приложения.",
-      autoChromeHint:"Если подсказка появляется в Chrome, откройте Chrome → Настройки → Службы автозаполнения → «Автозаполнение с использованием другой службы» → «Пароли» и перезапустите Chrome. Также выключите «Предлагать сохранять пароли и ключи доступа».",
+      autoSuggestHint:"В настройках Android выберите «Пароли», не Google. После этого предложение появится в поле пароля другого приложения.",
+      autoChromeHint:"Если подсказка появляется в Google Chrome, откройте Chrome → Настройки → Службы автозаполнения → «Автозаполнение с использованием другой службы» → «Пароли» и перезапустите Chrome. Выключите «Предлагать сохранять пароли и ключи доступа», иначе подсказки будут только от Google.",
       autofillOther:"Другой сервис", autofillService:"Активный сервис: {name}", autofillNoService:"Сервис не выбран",
       toastAutoFilled:"Пароль подобран автоматически"
     },
@@ -368,7 +372,7 @@
       autofillDesc:"Enable the service once here. Then generated or saved passwords will be offered when you register in other apps.",
       autofillOpen:"Enable autofill", autofillOn:"Enabled", autofillOff:"Disabled",
       autoSuggestHint:"In Android settings choose Paroli, not Google. Then suggestions will appear in other apps' password fields.",
-      autoChromeHint:"If the prompt appears in Chrome, open Chrome → Settings → Autofill services → “Autofill using another service” → Paroli and restart Chrome. Also turn off “Offer to save passwords and passkeys”.",
+      autoChromeHint:"If the prompt appears in Google Chrome, open Chrome → Settings → Autofill services → “Autofill using another service” → Paroli and restart Chrome. Turn off “Offer to save passwords and passkeys”, otherwise only Google will suggest passwords.",
       autofillOther:"Other service", autofillService:"Active service: {name}", autofillNoService:"No service selected",
       toastAutoFilled:"Password generated automatically"
     },
@@ -405,8 +409,9 @@
       accentGreen:"Verde", accentOrange:"Naranja", accentPink:"Rosa",
       autofillTitle:"Autocompletar",
       autofillDesc:"Sugerir una contraseña al registrarse en otras apps. Activa el servicio una vez en los ajustes del sistema.",
-      autofillOpen:"Abrir ajustes de Android", autofillOn:"Activado", autofillOff:"Desactivado",
-      autoSuggestHint:"Aquí la contraseña se rellena automáticamente cuando el sitio y la cuenta están completos.",
+      autofillOpen:"Activar autocompletar", autofillOn:"Activado", autofillOff:"Desactivado",
+      autoSuggestHint:"En los ajustes de Android elige Paroli, no Google. Así las sugerencias aparecerán en los campos de contraseña de otras apps.",
+      autoChromeHint:"Si la sugerencia aparece en Chrome, abre Chrome → Ajustes → Servicios de autocompletado → «Autocompletar con otro servicio» → Paroli y reinicia Chrome. También desactiva «Ofrecer guardar contraseñas y claves de acceso».",
       toastAutoFilled:"Contraseña generada automáticamente"
     },
     fr: {
@@ -442,8 +447,9 @@
       accentGreen:"Vert", accentOrange:"Orange", accentPink:"Rose",
       autofillTitle:"Remplissage auto",
       autofillDesc:"Proposer un mot de passe lors de l'inscription dans d'autres applications. Activez le service une fois dans les paramètres système.",
-      autofillOpen:"Ouvrir les paramètres Android", autofillOn:"Activé", autofillOff:"Désactivé",
-      autoSuggestHint:"Ici, le mot de passe est rempli automatiquement lorsque le site et le compte sont renseignés.",
+      autofillOpen:"Activer le remplissage auto", autofillOn:"Activé", autofillOff:"Désactivé",
+      autoSuggestHint:"Dans les paramètres Android, choisissez Paroli, pas Google. Les suggestions apparaîtront alors dans les champs de mot de passe des autres applications.",
+      autoChromeHint:"Si la suggestion apparaît dans Chrome, ouvrez Chrome → Paramètres → Services de remplissage automatique → « Remplissage automatique avec un autre service » → Paroli, puis redémarrez Chrome. Désactivez aussi « Proposer d’enregistrer les mots de passe et les clés d’accès ».",
       toastAutoFilled:"Mot de passe généré automatiquement"
     },
     de: {
@@ -479,8 +485,9 @@
       accentGreen:"Grün", accentOrange:"Orange", accentPink:"Rosa",
       autofillTitle:"Autofill",
       autofillDesc:"Bei der Registrierung in anderen Apps ein Passwort vorschlagen. Aktiviere den Dienst einmal in den Systemeinstellungen.",
-      autofillOpen:"Android-Einstellungen öffnen", autofillOn:"Aktiviert", autofillOff:"Deaktiviert",
-      autoSuggestHint:"Hier wird das Passwort automatisch eingefügt, wenn Website und Konto ausgefüllt sind.",
+      autofillOpen:"Autofill aktivieren", autofillOn:"Aktiviert", autofillOff:"Deaktiviert",
+      autoSuggestHint:"Wähle in den Android-Einstellungen Paroli, nicht Google. Danach erscheinen Vorschläge in Passwortfeldern anderer Apps.",
+      autoChromeHint:"Wenn der Vorschlag in Chrome erscheint, öffne Chrome → Einstellungen → Autofill-Dienste → „Autofill mit einem anderen Dienst“ → Paroli und starte Chrome neu. Deaktiviere auch „Passwörter und Passkeys speichern anbieten“.",
       toastAutoFilled:"Passwort automatisch erzeugt"
     },
     pt: {
@@ -516,8 +523,9 @@
       accentGreen:"Verde", accentOrange:"Laranja", accentPink:"Rosa",
       autofillTitle:"Preenchimento automático",
       autofillDesc:"Sugerir uma senha ao se cadastrar em outros apps. Ative o serviço uma vez nas configurações do sistema.",
-      autofillOpen:"Abrir configurações do Android", autofillOn:"Ativado", autofillOff:"Desativado",
-      autoSuggestHint:"Aqui a senha é preenchida automaticamente quando o site e a conta estão informados.",
+      autofillOpen:"Ativar preenchimento automático", autofillOn:"Ativado", autofillOff:"Desativado",
+      autoSuggestHint:"Nas configurações do Android, escolha Paroli, não Google. Assim as sugestões aparecerão nos campos de senha de outros apps.",
+      autoChromeHint:"Se a sugestão aparecer no Chrome, abra Chrome → Configurações → Serviços de preenchimento automático → «Preenchimento automático com outro serviço» → Paroli e reinicie o Chrome. Também desative «Oferecer salvar senhas e chaves de acesso».",
       toastAutoFilled:"Senha gerada automaticamente"
     },
     it: {
@@ -553,8 +561,9 @@
       accentGreen:"Verde", accentOrange:"Arancione", accentPink:"Rosa",
       autofillTitle:"Compilazione automatica",
       autofillDesc:"Suggerisci una password durante la registrazione in altre app. Attiva il servizio una volta nelle impostazioni di sistema.",
-      autofillOpen:"Apri impostazioni Android", autofillOn:"Attivato", autofillOff:"Disattivato",
-      autoSuggestHint:"Qui la password viene inserita automaticamente quando sito e account sono compilati.",
+      autofillOpen:"Attiva compilazione automatica", autofillOn:"Attivato", autofillOff:"Disattivato",
+      autoSuggestHint:"Nelle impostazioni Android scegli Paroli, non Google. Così i suggerimenti compariranno nei campi password delle altre app.",
+      autoChromeHint:"Se il suggerimento compare in Chrome, apri Chrome → Impostazioni → Servizi di compilazione automatica → «Compilazione automatica con un altro servizio» → Paroli e riavvia Chrome. Disattiva anche «Offri di salvare password e chiavi di accesso».",
       toastAutoFilled:"Password generata automaticamente"
     },
     uk: {
@@ -590,8 +599,9 @@
       accentGreen:"Зелений", accentOrange:"Оранжевий", accentPink:"Рожевий",
       autofillTitle:"Автозаповнення",
       autofillDesc:"Пропонувати пароль під час реєстрації в інших застосунках. Один раз увімкніть сервіс у системних налаштуваннях.",
-      autofillOpen:"Відкрити налаштування Android", autofillOn:"Увімкнено", autofillOff:"Вимкнено",
-      autoSuggestHint:"Тут пароль підставляється автоматично, коли заповнено сайт і акаунт.",
+      autofillOpen:"Увімкнути автозаповнення", autofillOn:"Увімкнено", autofillOff:"Вимкнено",
+      autoSuggestHint:"У налаштуваннях Android виберіть «Паролі», не Google. Після цього підказки з'являться у полях пароля інших застосунків.",
+      autoChromeHint:"Якщо підказка з'являється у Chrome, відкрийте Chrome → Налаштування → Служби автозаповнення → «Автозаповнення через інший сервіс» → «Паролі» і перезапустіть Chrome. Також вимкніть «Пропонувати зберігати паролі та ключі доступу».",
       toastAutoFilled:"Пароль згенеровано автоматично"
     },
     pl: {
@@ -627,8 +637,9 @@
       accentGreen:"Zielony", accentOrange:"Pomarańczowy", accentPink:"Różowy",
       autofillTitle:"Autouzupełnianie",
       autofillDesc:"Proponuj hasło przy rejestracji w innych aplikacjach. Włącz usługę raz w ustawieniach systemu.",
-      autofillOpen:"Otwórz ustawienia Androida", autofillOn:"Włączone", autofillOff:"Wyłączone",
-      autoSuggestHint:"Tutaj hasło jest wpisywane automatycznie, gdy strona i konto są wypełnione.",
+      autofillOpen:"Włącz autouzupełnianie", autofillOn:"Włączone", autofillOff:"Wyłączone",
+      autoSuggestHint:"W ustawieniach Androida wybierz Paroli, nie Google. Wtedy podpowiedzi pojawią się w polach hasła innych aplikacji.",
+      autoChromeHint:"Jeśli podpowiedź pojawia się w Chrome, otwórz Chrome → Ustawienia → Usługi autouzupełniania → «Autouzupełnianie z inną usługą» → Paroli i zrestartuj Chrome. Wyłącz też «Oferuj zapisywanie haseł i kluczy dostępu».",
       toastAutoFilled:"Hasło wygenerowane automatycznie"
     },
     tr: {
@@ -664,8 +675,9 @@
       accentGreen:"Yeşil", accentOrange:"Turuncu", accentPink:"Pembe",
       autofillTitle:"Otomatik doldurma",
       autofillDesc:"Diğer uygulamalarda kayıt olurken şifre öner. Hizmeti sistem ayarlarında bir kez etkinleştirin.",
-      autofillOpen:"Android ayarlarını aç", autofillOn:"Etkin", autofillOff:"Devre dışı",
-      autoSuggestHint:"Burada site ve hesap doldurulduğunda şifre otomatik girilir.",
+      autofillOpen:"Otomatik doldurmayı aç", autofillOn:"Etkin", autofillOff:"Devre dışı",
+      autoSuggestHint:"Android ayarlarında Google yerine Paroli'yi seçin. Böylece öneriler diğer uygulamaların şifre alanlarında görünür.",
+      autoChromeHint:"Öneri Chrome'da görünüyorsa Chrome → Ayarlar → Otomatik doldurma hizmetleri → «Başka bir hizmetle otomatik doldurma» → Paroli yolunu izleyip Chrome'u yeniden başlatın. Ayrıca «Şifreleri ve erişim anahtarlarını kaydetmeyi öner» seçeneğini kapatın.",
       toastAutoFilled:"Şifre otomatik oluşturuldu"
     },
     ar: {
@@ -701,8 +713,9 @@
       accentGreen:"أخضر", accentOrange:"برتقالي", accentPink:"وردي",
       autofillTitle:"الإملاء التلقائي",
       autofillDesc:"اقترح كلمة مرور عند التسجيل في تطبيقات أخرى. فعّل الخدمة مرة واحدة من إعدادات النظام.",
-      autofillOpen:"فتح إعدادات Android", autofillOn:"مُفعّل", autofillOff:"مُعطّل",
-      autoSuggestHint:"هنا تُملأ كلمة المرور تلقائيًا عند إدخال الموقع والحساب.",
+      autofillOpen:"تفعيل الإملاء التلقائي", autofillOn:"مُفعّل", autofillOff:"مُعطّل",
+      autoSuggestHint:"في إعدادات Android اختر Paroli وليس Google. بعدها ستظهر الاقتراحات في حقول كلمات المرور بالتطبيقات الأخرى.",
+      autoChromeHint:"إذا ظهر الاقتراح في Chrome، افتح Chrome ← الإعدادات ← خدمات الإملاء التلقائي ← «الإملاء التلقائي باستخدام خدمة أخرى» ← Paroli ثم أعد تشغيل Chrome. وأطفئ أيضًا «اقتراح حفظ كلمات المرور ومفاتيح الوصول».",
       toastAutoFilled:"تم توليد كلمة المرور تلقائيًا"
     },
     zh: {
@@ -738,8 +751,9 @@
       accentGreen:"绿色", accentOrange:"橙色", accentPink:"粉色",
       autofillTitle:"自动填充",
       autofillDesc:"在其他应用注册时建议密码。只需在系统设置中启用一次服务。",
-      autofillOpen:"打开 Android 设置", autofillOn:"已启用", autofillOff:"已关闭",
-      autoSuggestHint:"此处填写网站和账户后会自动填入密码。",
+      autofillOpen:"启用自动填充", autofillOn:"已启用", autofillOff:"已关闭",
+      autoSuggestHint:"在 Android 设置中选择 Paroli，而不是 Google。之后其他应用的密码框就会出现建议。",
+      autoChromeHint:"如果建议出现在 Chrome 中，请打开 Chrome → 设置 → 自动填充服务 → “使用其他服务自动填充” → Paroli，然后重启 Chrome。同时关闭“提供保存密码和通行密钥”。",
       toastAutoFilled:"密码已自动生成"
     },
     ja: {
@@ -775,8 +789,9 @@
       accentGreen:"緑", accentOrange:"オレンジ", accentPink:"ピンク",
       autofillTitle:"自動入力",
       autofillDesc:"他のアプリで登録するときにパスワードを提案します。システム設定で一度サービスを有効にしてください。",
-      autofillOpen:"Android 設定を開く", autofillOn:"有効", autofillOff:"無効",
-      autoSuggestHint:"ここではサイトとアカウントを入力するとパスワードが自動入力されます。",
+      autofillOpen:"自動入力を有効にする", autofillOn:"有効", autofillOff:"無効",
+      autoSuggestHint:"Android の設定で Google ではなく Paroli を選んでください。すると他のアプリのパスワード欄に候補が表示されます。",
+      autoChromeHint:"候補が Chrome に表示される場合は、Chrome → 設定 → 自動入力サービス → 「別のサービスによる自動入力」 → Paroli を選び、Chrome を再起動してください。また「パスワードとパスキーの保存を提案する」もオフにしてください。",
       toastAutoFilled:"パスワードを自動生成しました"
     },
     ko: {
@@ -812,8 +827,9 @@
       accentGreen:"초록", accentOrange:"주황", accentPink:"분홍",
       autofillTitle:"자동 완성",
       autofillDesc:"다른 앱에서 가입할 때 비밀번호를 제안합니다. 시스템 설정에서 서비스를 한 번 켜세요.",
-      autofillOpen:"Android 설정 열기", autofillOn:"사용 중", autofillOff:"사용 안 함",
-      autoSuggestHint:"여기서는 사이트와 계정을 입력하면 비밀번호가 자동으로 채워집니다.",
+      autofillOpen:"자동 완성 켜기", autofillOn:"사용 중", autofillOff:"사용 안 함",
+      autoSuggestHint:"Android 설정에서 Google 대신 Paroli를 선택하세요. 그러면 다른 앱의 비밀번호 입력란에 추천이 표시됩니다.",
+      autoChromeHint:"추천이 Chrome에 표시되면 Chrome → 설정 → 자동 완성 서비스 → “다른 서비스를 사용한 자동 완성” → Paroli를 선택하고 Chrome을 다시 시작하세요. 또한 “비밀번호와 패스키 저장 제안”도 끄세요.",
       toastAutoFilled:"비밀번호가 자동 생성됨"
     }
   };
