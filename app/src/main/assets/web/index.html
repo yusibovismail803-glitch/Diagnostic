@@ -250,7 +250,9 @@
         <span class="status-pill" id="autofillStatus">—</span>
         <button class="small" id="btnAutofill" data-i18n="autofillOpen">Включить автозаполнение</button>
       </div>
-      <div class="muted smalltext" data-i18n="autoSuggestHint">После включения предложение пароля появится в поле пароля другого приложения.</div>
+      <div class="muted smalltext" data-i18n="autoSuggestHint">В настройках выберите «Пароли», не Google. После этого предложение появится в поле пароля другого приложения.</div>
+      <div class="muted smalltext" data-i18n="autoChromeHint">Если подсказка появляется в Chrome, откройте Chrome → Настройки → Службы автозаполнения → «Автозаполнение с использованием другой службы» → «Пароли» и перезапустите Chrome. Также выключите «Предлагать сохранять пароли и ключи доступа».</div>
+      <div class="muted smalltext" id="autofillServiceName"></div>
     </div>
   </section>
 
@@ -326,7 +328,9 @@
       autofillTitle:"Автозаполнение",
       autofillDesc:"Включите сервис один раз здесь. После этого при регистрации в других приложениях будет появляться сгенерированный или сохранённый пароль.",
       autofillOpen:"Включить автозаполнение", autofillOn:"Включено", autofillOff:"Выключено",
-      autoSuggestHint:"После включения предложение пароля появится в поле пароля другого приложения.",
+      autoSuggestHint:"В настройках выберите «Пароли», не Google. После этого предложение появится в поле пароля другого приложения.",
+      autoChromeHint:"Если подсказка появляется в Chrome, откройте Chrome → Настройки → Службы автозаполнения → «Автозаполнение с использованием другой службы» → «Пароли» и перезапустите Chrome. Также выключите «Предлагать сохранять пароли и ключи доступа».",
+      autofillOther:"Другой сервис", autofillService:"Активный сервис: {name}", autofillNoService:"Сервис не выбран",
       toastAutoFilled:"Пароль подобран автоматически"
     },
     en: {
@@ -363,7 +367,9 @@
       autofillTitle:"Autofill",
       autofillDesc:"Enable the service once here. Then generated or saved passwords will be offered when you register in other apps.",
       autofillOpen:"Enable autofill", autofillOn:"Enabled", autofillOff:"Disabled",
-      autoSuggestHint:"After enabling, password suggestions will appear in other apps' password fields.",
+      autoSuggestHint:"In Android settings choose Paroli, not Google. Then suggestions will appear in other apps' password fields.",
+      autoChromeHint:"If the prompt appears in Chrome, open Chrome → Settings → Autofill services → “Autofill using another service” → Paroli and restart Chrome. Also turn off “Offer to save passwords and passkeys”.",
+      autofillOther:"Other service", autofillService:"Active service: {name}", autofillNoService:"No service selected",
       toastAutoFilled:"Password generated automatically"
     },
     es: {
@@ -993,17 +999,37 @@
     }
   }
 
+  function shortAutofillService(service){
+    if (!service) return "";
+    var pkg = service.split("/")[0];
+    if (pkg === "com.hefesto.paroli") return currentLang === "en" ? "Paroli" : "Пароли";
+    if (pkg.indexOf("google") >= 0) return "Google";
+    return pkg;
+  }
+
   function updateAutofillStatus(){
     var el = $("autofillStatus");
+    var detail = $("autofillServiceName");
     if (!el) return;
     var on = false;
+    var service = "";
     try {
       if (window.Android && typeof window.Android.isAutofillEnabled === "function"){
         on = !!window.Android.isAutofillEnabled();
       }
+      if (window.Android && typeof window.Android.autofillServiceName === "function"){
+        service = window.Android.autofillServiceName() || "";
+      }
     } catch(e){}
-    el.textContent = t(on ? "autofillOn" : "autofillOff");
+    var label = on ? "autofillOn" : (service ? "autofillOther" : "autofillOff");
+    el.textContent = t(label);
     el.className = "status-pill " + (on ? "status-on" : "status-off");
+    if (detail) {
+      detail.textContent = service
+        ? t("autofillService", {name: shortAutofillService(service)})
+        : t("autofillNoService");
+      detail.title = service;
+    }
   }
   window.updateAutofillStatus = updateAutofillStatus;
 

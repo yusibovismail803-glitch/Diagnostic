@@ -1,6 +1,7 @@
 package com.hefesto.paroli;
 
 import android.app.Activity;
+import android.content.ComponentName;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
@@ -294,6 +295,21 @@ public class MainActivity extends Activity {
                 } catch (Exception ignored) {
                     return false;
                 }
+            }
+        }
+
+        @JavascriptInterface
+        public String autofillServiceName() {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    AutofillManager manager = getSystemService(AutofillManager.class);
+                    ComponentName component = manager != null ? manager.getAutofillServiceComponentName() : null;
+                    if (component != null) return component.flattenToString();
+                }
+                String service = Settings.Secure.getString(getContentResolver(), "autofill_service");
+                return service == null ? "" : service;
+            } catch (Exception e) {
+                return "";
             }
         }
 
