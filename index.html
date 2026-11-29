@@ -245,12 +245,12 @@
     </div>
     <div class="autofill-block">
       <div class="card-h3" data-i18n="autofillTitle">Автозаполнение</div>
-      <div class="muted" data-i18n="autofillDesc">Предлагать пароль при регистрации в других приложениях. Один раз включите сервис в системных настройках.</div>
+      <div class="muted" data-i18n="autofillDesc">Включите сервис один раз здесь. После этого при регистрации в других приложениях будет появляться сгенерированный или сохранённый пароль.</div>
       <div class="settings-row" style="margin-top:12px">
         <span class="status-pill" id="autofillStatus">—</span>
-        <button class="small" id="btnAutofill" data-i18n="autofillOpen">Открыть настройки Android</button>
+        <button class="small" id="btnAutofill" data-i18n="autofillOpen">Включить автозаполнение</button>
       </div>
-      <div class="muted smalltext" data-i18n="autoSuggestHint">Здесь при регистрации пароль подставляется автоматически, когда заполнены сайт и аккаунт.</div>
+      <div class="muted smalltext" data-i18n="autoSuggestHint">После включения предложение пароля появится в поле пароля другого приложения.</div>
     </div>
   </section>
 
@@ -324,9 +324,9 @@
       accentSystem:"Системный", accentBlue:"Голубой", accentViolet:"Фиолетовый",
       accentGreen:"Зелёный", accentOrange:"Оранжевый", accentPink:"Розовый",
       autofillTitle:"Автозаполнение",
-      autofillDesc:"Предлагать пароль при регистрации в других приложениях. Один раз включите сервис в системных настройках.",
-      autofillOpen:"Открыть настройки Android", autofillOn:"Включено", autofillOff:"Выключено",
-      autoSuggestHint:"Здесь при регистрации пароль подставляется автоматически, когда заполнены сайт и аккаунт.",
+      autofillDesc:"Включите сервис один раз здесь. После этого при регистрации в других приложениях будет появляться сгенерированный или сохранённый пароль.",
+      autofillOpen:"Включить автозаполнение", autofillOn:"Включено", autofillOff:"Выключено",
+      autoSuggestHint:"После включения предложение пароля появится в поле пароля другого приложения.",
       toastAutoFilled:"Пароль подобран автоматически"
     },
     en: {
@@ -361,9 +361,9 @@
       accentSystem:"System", accentBlue:"Blue", accentViolet:"Violet",
       accentGreen:"Green", accentOrange:"Orange", accentPink:"Pink",
       autofillTitle:"Autofill",
-      autofillDesc:"Suggest a password when registering in other apps. Enable the service once in system settings.",
-      autofillOpen:"Open Android settings", autofillOn:"Enabled", autofillOff:"Disabled",
-      autoSuggestHint:"Here, a password is filled automatically when site and account are set.",
+      autofillDesc:"Enable the service once here. Then generated or saved passwords will be offered when you register in other apps.",
+      autofillOpen:"Enable autofill", autofillOn:"Enabled", autofillOff:"Disabled",
+      autoSuggestHint:"After enabling, password suggestions will appear in other apps' password fields.",
       toastAutoFilled:"Password generated automatically"
     },
     es: {
@@ -1005,11 +1005,13 @@
     el.textContent = t(on ? "autofillOn" : "autofillOff");
     el.className = "status-pill " + (on ? "status-on" : "status-off");
   }
+  window.updateAutofillStatus = updateAutofillStatus;
 
   $("btnAutofill").addEventListener("click", function(){
     try {
       if (window.Android && typeof window.Android.openAutofillSettings === "function"){
         window.Android.openAutofillSettings();
+        setTimeout(updateAutofillStatus, 700);
       }
     } catch(e){}
   });

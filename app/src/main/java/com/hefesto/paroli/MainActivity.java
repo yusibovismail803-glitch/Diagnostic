@@ -16,12 +16,14 @@ import android.view.DisplayCutout;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
+import android.view.autofill.AutofillManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -32,6 +34,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> filePathCallback;
     private static final int FILE_CHOOSER_REQ = 1001;
+    private static final int AUTOFILL_REQ = 1002;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -138,8 +141,22 @@ public class MainActivity extends Activity {
             }
             filePathCallback.onReceiveValue(results);
             filePathCallback = null;
+        } else if (requestCode == AUTOFILL_REQ) {
+            refreshAutofillStatus();
         } else {
             super.onActivityResult(requestCode, resultCode, data);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshAutofillStatus();
+    }
+
+    private void refreshAutofillStatus() {
+        if (web != null) {
+            web.evaluateJavascript("if (typeof window.updateAutofillStatus === 'function') window.updateAutofillStatus();", null);
         }
     }
 
@@ -268,9 +285,15 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean isAutofillEnabled() {
             try {
-                return Settings.Secure.getString(getContentResolver(), "autofill_service") != null;
+                AutofillManager manager = getSystemService(AutofillManager.class);
+                return manager != null && manager.hasEnabledAutofillServices();
             } catch (Exception e) {
-                return false;
+                try {
+                    String service = Settings.Secure.getString(getContentResolver(), "autofill_service");
+                    return service != null && service.contains(getPackageName());
+                } catch (Exception ignored) {
+                    return false;
+                }
             }
         }
 
@@ -279,10 +302,28 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
+                    Intent request = new Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE);
+                    request.setData(Uri.parse("package:" + getPackageName()));
                     try {
-                        startActivity(new Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE));
+                        startActivityForResult(request, AUTOFILL_REQ);
+                        return;
                     } catch (Exception ignored) {
                     }
+
+                    Intent[] fallbacks = new Intent[]{
+                            new Intent("android.settings.AUTOFILL_SETTINGS"),
+                            new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                    .setData(Uri.parse("package:" + getPackageName())),
+                            new Intent(Settings.ACTION_SETTINGS)
+                    };
+                    for (Intent fallback : fallbacks) {
+                        try {
+                            startActivity(fallback);
+                            return;
+                        } catch (Exception ignored) {
+                        }
+                    }
+                    Toast.makeText(MainActivity.this, R.string.autofill_settings_error, Toast.LENGTH_LONG).show();
                 }
             });
         }

@@ -36,6 +36,7 @@ public class PasswordAutofillService extends AutofillService {
 
     private static class Parsed {
         String packageName;
+        String webDomain;
         final List<AutofillId> passwordIds = new ArrayList<>();
         final List<AutofillId> usernameIds = new ArrayList<>();
     }
@@ -70,7 +71,8 @@ public class PasswordAutofillService extends AutofillService {
             }
 
             String app = parsed.packageName != null ? parsed.packageName : "";
-            List<Entry> entries = loadEntries(app);
+            String domain = parsed.webDomain != null ? parsed.webDomain : "";
+            List<Entry> entries = loadEntries(app, domain);
             for (Entry entry : entries) {
                 for (AutofillId passwordId : parsed.passwordIds) {
                     Dataset.Builder dataset = new Dataset.Builder();
@@ -135,6 +137,12 @@ public class PasswordAutofillService extends AutofillService {
             String idPackage = node.getIdPackage();
             if (idPackage != null && idPackage.length() > 0 && !idPackage.startsWith("android")) {
                 parsed.packageName = idPackage;
+            }
+        }
+        if (parsed.webDomain == null || parsed.webDomain.isEmpty()) {
+            String domain = node.getWebDomain();
+            if (domain != null && !domain.isEmpty()) {
+                parsed.webDomain = domain;
             }
         }
 
@@ -206,7 +214,7 @@ public class PasswordAutofillService extends AutofillService {
         return null;
     }
 
-    private List<Entry> loadEntries(String app) {
+    private List<Entry> loadEntries(String app, String domain) {
         List<Entry> result = new ArrayList<>();
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         try {
@@ -217,9 +225,11 @@ public class PasswordAutofillService extends AutofillService {
                 String login = object.optString("login", "");
                 String password = object.optString("password", "");
                 if (password.isEmpty()) continue;
-                if (!app.isEmpty() && !matches(site, app)) continue;
+                boolean match = (!domain.isEmpty() && matches(site, domain))
+                        || (!app.isEmpty() && matches(site, app));
+                if (!match) continue;
                 Entry entry = new Entry();
-                entry.site = site.isEmpty() ? app : site;
+                entry.site = site.isEmpty() ? (!domain.isEmpty() ? domain : app) : site;
                 entry.login = login;
                 entry.password = password;
                 result.add(entry);
