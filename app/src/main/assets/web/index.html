@@ -338,7 +338,7 @@
       toastAutoFilled:"Пароль подобран автоматически"
     },
     en: {
-      title:"Passwords", subtitle:"Generator for site rules and a personal vault",
+      title:"parols", subtitle:"Generator for site rules and a personal vault",
       genTitle:"Generator", passwordLabel:"Password", copy:"Copy", regen:"Generate",
       length:"Length", optLower:"Lowercase a-z", optUpper:"Uppercase A-Z", optDigits:"Digits 0-9",
       optSymbols:"Symbols !@#$", optSimilar:"No look-alike characters (O, 0, l, 1)",
@@ -371,8 +371,8 @@
       autofillTitle:"Autofill",
       autofillDesc:"Enable the service once here. Then generated or saved passwords will be offered when you register in other apps.",
       autofillOpen:"Enable autofill", autofillOn:"Enabled", autofillOff:"Disabled",
-      autoSuggestHint:"In Android settings choose Paroli, not Google. Then suggestions will appear in other apps' password fields.",
-      autoChromeHint:"If the prompt appears in Google Chrome, open Chrome → Settings → Autofill services → “Autofill using another service” → Paroli and restart Chrome. Turn off “Offer to save passwords and passkeys”, otherwise only Google will suggest passwords.",
+      autoSuggestHint:"In Android settings choose parols, not Google. Then suggestions will appear in other apps' password fields.",
+      autoChromeHint:"If the prompt appears in Google Chrome, open Chrome → Settings → Autofill services → “Autofill using another service” → parols and restart Chrome. Turn off “Offer to save passwords and passkeys”, otherwise only Google will suggest passwords.",
       autofillOther:"Other service", autofillService:"Active service: {name}", autofillNoService:"No service selected",
       toastAutoFilled:"Password generated automatically"
     },
@@ -1018,7 +1018,7 @@
   function shortAutofillService(service){
     if (!service) return "";
     var pkg = service.split("/")[0];
-    if (pkg === "com.hefesto.paroli") return currentLang === "en" ? "Paroli" : "Пароли";
+    if (pkg === "com.hefesto.paroli") return currentLang === "en" ? "parols" : "Пароли";
     if (pkg.indexOf("google") >= 0) return "Google";
     return pkg;
   }

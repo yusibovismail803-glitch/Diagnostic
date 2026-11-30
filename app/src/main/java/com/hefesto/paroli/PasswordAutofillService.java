@@ -1,7 +1,9 @@
 package com.hefesto.paroli;
 
 import android.app.assist.AssistStructure;
+import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.os.CancellationSignal;
 import android.service.autofill.AutofillService;
 import android.service.autofill.Dataset;
@@ -24,10 +26,12 @@ import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 public class PasswordAutofillService extends AutofillService {
     private static final String PREFS = "vault";
     private static final String ENTRIES_KEY = "vault.entries.v1";
+    private static final String LANG_KEY = "vault.lang.v1";
     private static final String LOWER = "abcdefghijklmnopqrstuvwxyz";
     private static final String UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
     private static final String DIGITS = "0123456789";
@@ -66,7 +70,7 @@ public class PasswordAutofillService extends AutofillService {
             for (AutofillId passwordId : parsed.passwordIds) {
                 Dataset.Builder dataset = new Dataset.Builder();
                 dataset.setValue(passwordId, AutofillValue.forText(generatePassword()),
-                        presentation(getString(R.string.autofill_generate)));
+                        presentation(localized(R.string.autofill_generate)));
                 response.addDataset(dataset.build());
             }
 
@@ -322,6 +326,20 @@ public class PasswordAutofillService extends AutofillService {
 
     private char pick(String source, SecureRandom random) {
         return source.charAt(random.nextInt(source.length()));
+    }
+
+    private String localized(int resId) {
+        String lang = getSharedPreferences(PREFS, MODE_PRIVATE).getString(LANG_KEY, "");
+        if (lang == null || lang.isEmpty()) return getString(resId);
+        try {
+            Locale locale = new Locale(lang);
+            Configuration config = new Configuration(getResources().getConfiguration());
+            config.setLocale(locale);
+            Context context = createConfigurationContext(config);
+            return context.getString(resId);
+        } catch (Exception e) {
+            return getString(resId);
+        }
     }
 
     private RemoteViews presentation(String label) {

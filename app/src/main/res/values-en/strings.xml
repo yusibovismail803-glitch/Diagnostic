@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">Passwords</string>
+  <string name="app_name">parols</string>
   <string name="autofill_generate">Generate password</string>
   <string name="autofill_saved">Saved password</string>
   <string name="autofill_settings_error">Could not open autofill settings</string>
