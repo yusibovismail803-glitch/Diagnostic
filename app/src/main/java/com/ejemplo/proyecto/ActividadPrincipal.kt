@@ -13,12 +13,15 @@ import android.hardware.camera2.CameraManager
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.app.ActivityManager
 import android.view.Display
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -60,14 +63,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -263,42 +272,27 @@ private fun generatedScheme(seed: Color, dark: Boolean): ColorScheme = if (dark)
 class ActividadPrincipal : ComponentActivity(), SensorEventListener {
     private val battery = mutableStateOf(BatteryInfo())
     private val sensorValues = mutableStateOf(SensorInfo())
+    private val cpuTemperatures = mutableStateListOf<Float>()
+    private val batteryTemperatures = mutableStateListOf<Float>()
+    private val batteryLevels = mutableStateListOf<Float>()
+    private val historyHandler = Handler(Looper.getMainLooper())
     private lateinit var sensorManager: SensorManager
     private lateinit var batteryManager: BatteryManager
     private var lightSensors: List<Sensor> = emptyList()
     private var accelerometer: Sensor? = null
     private var designCapacityMah = 0
 
+    private val historyRefresh = object : Runnable {
+        override fun run() {
+            sampleHistory()
+            historyHandler.postDelayed(this, 3000)
+        }
+    }
+
     private val batteryReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             intent ?: return
-            val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, 0)
-            val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
-            val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN)
-            val plugged = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL ||
-                intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
-            val voltage = intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0)
-            val temperature = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10f
-            val healthCode = intent.getIntExtra(BatteryManager.EXTRA_HEALTH, BatteryManager.BATTERY_HEALTH_UNKNOWN)
-            val technology = intent.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY).orEmpty()
-            val percent = (level * 100 / scale).coerceIn(0, 100)
-            val chargeCounter = runCatching {
-                batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
-            }.getOrDefault(0)
-            val capacityMah = if (designCapacityMah in 500..30000) designCapacityMah
-            else if (percent in 1..100 && chargeCounter > 0) {
-                (chargeCounter / 1000.0 * 100.0 / percent).roundToInt()
-            } else 0
-            val previous = battery.value
-            battery.value = BatteryInfo(
-                level = percent,
-                temperature = temperature,
-                voltage = voltage,
-                plugged = plugged,
-                capacityMah = if (capacityMah in 500..30000) capacityMah else previous.capacityMah,
-                healthName = batteryHealthName(healthCode),
-                technology = technology
-            )
+            battery.value = readBattery(intent)
         }
     }
 
@@ -311,23 +305,83 @@ class ActividadPrincipal : ComponentActivity(), SensorEventListener {
         accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         enableEdgeToEdge()
-        setContent { DiagnosticApp(battery.value, sensorValues.value, availableSensors()) }
+        setContent {
+            DiagnosticApp(
+                battery = battery.value,
+                sensors = sensorValues.value,
+                availableSensors = availableSensors(),
+                cpuTemperatures = cpuTemperatures,
+                batteryTemperatures = batteryTemperatures,
+                batteryLevels = batteryLevels
+            )
+        }
     }
 
     override fun onResume() {
         super.onResume()
         lightSensors.forEach { sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL) }
         accelerometer?.let { sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI) }
+        historyHandler.removeCallbacks(historyRefresh)
+        historyHandler.post(historyRefresh)
     }
 
     override fun onPause() {
+        historyHandler.removeCallbacks(historyRefresh)
         sensorManager.unregisterListener(this)
         super.onPause()
     }
 
     override fun onDestroy() {
+        historyHandler.removeCallbacks(historyRefresh)
         unregisterReceiver(batteryReceiver)
         super.onDestroy()
+    }
+
+    private fun readBattery(intent: Intent): BatteryInfo {
+        val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, 0)
+        val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
+        val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN)
+        val plugged = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL ||
+            intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+        val voltage = intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0)
+        val temperature = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10f
+        val healthCode = intent.getIntExtra(BatteryManager.EXTRA_HEALTH, BatteryManager.BATTERY_HEALTH_UNKNOWN)
+        val technology = intent.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY).orEmpty()
+        val percent = (level * 100 / scale).coerceIn(0, 100)
+        val chargeCounter = runCatching {
+            batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
+        }.getOrDefault(0)
+        val capacityMah = if (designCapacityMah in 500..30000) designCapacityMah
+        else if (percent in 1..100 && chargeCounter > 0) {
+            (chargeCounter / 1000.0 * 100.0 / percent).roundToInt()
+        } else 0
+        val previous = battery.value
+        return BatteryInfo(
+            level = percent,
+            temperature = temperature,
+            voltage = voltage,
+            plugged = plugged,
+            capacityMah = if (capacityMah in 500..30000) capacityMah else previous.capacityMah,
+            healthName = batteryHealthName(healthCode),
+            technology = technology
+        )
+    }
+
+    private fun sampleHistory() {
+        val sticky = runCatching { registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) }.getOrNull()
+        if (sticky != null) {
+            val current = readBattery(sticky)
+            battery.value = current
+            appendSample(batteryTemperatures, current.temperature.takeIf { it in 1f..80f })
+            appendSample(batteryLevels, current.level.toFloat())
+        }
+        appendSample(cpuTemperatures, readCpuTemperature())
+    }
+
+    private fun appendSample(history: MutableList<Float>, value: Float?) {
+        if (value == null || !value.isFinite()) return
+        history.add(value)
+        while (history.size > 40) history.removeAt(0)
     }
 
     override fun onSensorChanged(event: SensorEvent) {
@@ -347,7 +401,14 @@ class ActividadPrincipal : ComponentActivity(), SensorEventListener {
 }
 
 @Composable
-private fun DiagnosticApp(battery: BatteryInfo, sensors: SensorInfo, availableSensors: List<Sensor>) {
+private fun DiagnosticApp(
+    battery: BatteryInfo,
+    sensors: SensorInfo,
+    availableSensors: List<Sensor>,
+    cpuTemperatures: List<Float>,
+    batteryTemperatures: List<Float>,
+    batteryLevels: List<Float>
+) {
     val context = LocalContext.current
     var memory by remember { mutableStateOf(ActivityManager.MemoryInfo()) }
     DisposableEffect(Unit) {
@@ -465,6 +526,10 @@ private fun DiagnosticApp(battery: BatteryInfo, sensors: SensorInfo, availableSe
                     if (battery.capacityMah > 0) DataRow("Ёмкость батареи", "≈ ${battery.capacityMah} мА·ч")
                     DataRow("Состояние", battery.healthName)
                     if (battery.technology.isNotBlank()) DataRow("Тип батареи", battery.technology)
+                    Spacer(Modifier.height(12.dp))
+                    TrendChart("Нагрев батареи", batteryTemperatures, "°C", Color(0xFFB46000), 0f..60f)
+                    Spacer(Modifier.height(10.dp))
+                    TrendChart("Заряд батареи", batteryLevels, "%", Color(0xFF18794E), 0f..100f)
                 }
                 SectionCard("Экран", "Размер, чёткость и плавность") {
                     DataRow("Разрешение", if (screen.width > 0 && screen.height > 0) "${screen.width} × ${screen.height} точек" else "Нет данных")
@@ -486,6 +551,13 @@ private fun DiagnosticApp(battery: BatteryInfo, sensors: SensorInfo, availableSe
                     cpu.maxFreq?.let { DataRow("Максимальная частота", it) }
                     DataRow("Платформа", cpu.hardware)
                     DataRow("Модель платы", cpu.board)
+                    Spacer(Modifier.height(12.dp))
+                    TrendChart("Температура процессора", cpuTemperatures, "°C", Color(0xFF6750A4), 0f..100f)
+                    Text(
+                        "Если данных нет, система не сообщает температуру процессора",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
                 SectionCard("Камера", "Мегапиксели и характеристики") {
                     if (camera.count == 0) {
@@ -637,6 +709,65 @@ private fun HealthBanner(health: Health) {
             Spacer(Modifier.height(6.dp))
             Text(health.label, fontSize = 36.sp, lineHeight = 40.sp, fontWeight = FontWeight.ExtraBold, color = health.color)
             Text("По состоянию батареи и свободной памяти", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun TrendChart(
+    title: String,
+    values: List<Float>,
+    unit: String,
+    color: Color,
+    range: ClosedFloatingPointRange<Float>
+) {
+    val outline = MaterialTheme.colorScheme.outlineVariant
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val min = range.start
+    val span = (range.endInclusive - min).coerceAtLeast(1f)
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(
+                values.lastOrNull()?.let { "${format(it)}$unit" } ?: "Нет данных",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = color
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        if (values.size < 2) {
+            Text("Измерения каждые 3 секунды — пока мало точек", style = MaterialTheme.typography.bodySmall, color = muted)
+        } else {
+            Canvas(
+                Modifier
+                    .fillMaxWidth()
+                    .height(96.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainer)
+            ) {
+                for (i in 0..3) {
+                    val y = size.height * i / 3f
+                    drawLine(outline.copy(alpha = 0.45f), Offset(0f, y), Offset(size.width, y), 1f)
+                }
+                val step = size.width / (values.size - 1)
+                val points = values.mapIndexed { index, value ->
+                    val y = size.height - (((value - min) / span).coerceIn(0f, 1f) * size.height * 0.84f + size.height * 0.08f)
+                    Offset(index * step, y)
+                }
+                val path = Path()
+                points.forEachIndexed { index, point ->
+                    if (index == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
+                }
+                drawPath(path, color, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                drawCircle(color, radius = 4.dp.toPx(), center = points.last())
+            }
+            Spacer(Modifier.height(4.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("${format(min)}$unit", style = MaterialTheme.typography.labelSmall, color = muted)
+                Text("${values.size} точек · 3 с", style = MaterialTheme.typography.labelSmall, color = muted)
+                Text("${format(range.endInclusive)}$unit", style = MaterialTheme.typography.labelSmall, color = muted)
+            }
         }
     }
 }
@@ -810,6 +941,29 @@ private fun readCpuInfo(): CpuInfo {
 private fun readCpuFreq(index: Int, file: String): Long? = runCatching {
     java.io.File("/sys/devices/system/cpu/cpu$index/cpufreq/$file").readText().trim().toLong()
 }.getOrNull()
+
+private fun readCpuTemperature(): Float? {
+    val zones = runCatching { java.io.File("/sys/class/thermal").listFiles().orEmpty() }.getOrDefault(emptyArray<java.io.File>())
+    val readings = zones.mapNotNull { zone ->
+        runCatching {
+            val type = runCatching { java.io.File(zone, "type").readText().trim().lowercase(Locale.getDefault()) }.getOrDefault("")
+            val raw = java.io.File(zone, "temp").readText().trim().toFloatOrNull() ?: return@runCatching null
+            val celsius = when {
+                raw > 2000f -> raw / 1000f
+                raw in 200f..1000f -> raw / 10f
+                else -> raw
+            }
+            if (celsius in 0f..120f) type to celsius else null
+        }.getOrNull()
+    }
+    val candidates = listOf(
+        readings.filter { it.first.contains("cpu") },
+        readings.filter { it.first.contains("soc") },
+        readings.filter { it.first.contains("tsens") },
+        readings
+    ).firstOrNull { it.isNotEmpty() }
+    return candidates?.maxByOrNull { it.second }?.second
+}
 
 private fun formatGhz(khz: Long): String = String.format(Locale.getDefault(), "%.2f ГГц", khz / 1_000_000.0)
 
