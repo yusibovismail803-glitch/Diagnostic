@@ -52,9 +52,10 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.material3.Text as MaterialText
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -80,7 +81,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
@@ -504,7 +507,7 @@ private fun DiagnosticApp(
                         Text("Как дела у телефона", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                     }
                     IconButton(onClick = { showSettings = true }) {
-                        Icon(Icons.Default.Settings, contentDescription = "Настройки")
+                        Icon(Icons.Default.Settings, contentDescription = tr("Настройки"))
                     }
                 }
                 HealthBanner(overall)
@@ -520,10 +523,10 @@ private fun DiagnosticApp(
                         Text("⚠ ${batteryHealth.warning}", color = batteryHealth.color, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(8.dp))
                     }
-                    Text("${battery.level}% заряда  ·  ${format(battery.temperature)} °C  ·  ${volts(battery.voltage)}", style = MaterialTheme.typography.bodyMedium)
+                    Text(trFormat("battery_summary", battery.level, format(battery.temperature), volts(battery.voltage)), style = MaterialTheme.typography.bodyMedium)
                     Text(if (battery.plugged) "Сейчас заряжается" else "Сейчас разряжается", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(8.dp))
-                    if (battery.capacityMah > 0) DataRow("Ёмкость батареи", "≈ ${battery.capacityMah} мА·ч")
+                    if (battery.capacityMah > 0) DataRow("Ёмкость батареи", trFormat("capacity_mah", battery.capacityMah))
                     DataRow("Состояние", battery.healthName)
                     if (battery.technology.isNotBlank()) DataRow("Тип батареи", battery.technology)
                     Spacer(Modifier.height(12.dp))
@@ -532,12 +535,12 @@ private fun DiagnosticApp(
                     TrendChart("Заряд батареи", batteryLevels, "%", Color(0xFF18794E), 0f..100f)
                 }
                 SectionCard("Экран", "Размер, чёткость и плавность") {
-                    DataRow("Разрешение", if (screen.width > 0 && screen.height > 0) "${screen.width} × ${screen.height} точек" else "Нет данных")
+                    DataRow("Разрешение", if (screen.width > 0 && screen.height > 0) trFormat("resolution_points", screen.width, screen.height) else "Нет данных")
                     if (screen.aspectRatio.isNotBlank()) DataRow("Соотношение сторон", screen.aspectRatio)
                     if (screen.diagonalInches > 0f) DataRow("Диагональ", String.format(Locale.getDefault(), "%.2f″", screen.diagonalInches))
-                    if (screen.currentHz > 0f) DataRow("Обновление сейчас", "${format(screen.currentHz)} Гц")
-                    DataRow("Максимальное обновление", if (screen.maxHz > 0f) "${format(screen.maxHz)} Гц" else "Нет данных")
-                    DataRow("Чёткость", if (screen.densityDpi > 0) "${screen.densityDpi} точек/дюйм" else "Нет данных")
+                    if (screen.currentHz > 0f) DataRow("Обновление сейчас", trFormat("hz", format(screen.currentHz)))
+                    DataRow("Максимальное обновление", if (screen.maxHz > 0f) trFormat("hz", format(screen.maxHz)) else "Нет данных")
+                    DataRow("Чёткость", if (screen.densityDpi > 0) trFormat("dpi", screen.densityDpi) else "Нет данных")
                     DataRow("Яркие цвета (HDR)", screen.hdr)
                 }
                 SectionCard("Процессор", "Мощность и частота") {
@@ -583,14 +586,14 @@ private fun DiagnosticApp(
                     DataRow("Занято", gib(usedRam))
                     DataRow("Свободно", gib(freeRam))
                 }
-                SectionCard("Датчики", "Что телефон умеет измерять (найдено: ${availableSensors.size})") {
+                SectionCard("Датчики", trFormat("sensors_subtitle", availableSensors.size)) {
                     if (availableSensors.isEmpty()) Text("Датчики не обнаружены", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     else availableSensors.forEach { sensor ->
                         Text("• ${friendlySensorName(sensor)}", style = MaterialTheme.typography.bodyMedium)
                     }
                     Spacer(Modifier.height(10.dp))
                     Text("Текущие показания", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                    DataRow("Освещённость", sensors.light?.let { "${format(it)} лк" } ?: missingSensor(availableSensors, Sensor.TYPE_LIGHT))
+                    DataRow("Освещённость", sensors.light?.let { trFormat("lux", format(it)) } ?: missingSensor(availableSensors, Sensor.TYPE_LIGHT))
                     DataRow("Движение вбок", sensors.x?.let { format(it) } ?: missingSensor(availableSensors, Sensor.TYPE_ACCELEROMETER))
                     DataRow("Движение вперёд-назад", sensors.y?.let { format(it) } ?: missingSensor(availableSensors, Sensor.TYPE_ACCELEROMETER))
                     DataRow("Движение вверх-вниз", sensors.z?.let { format(it) } ?: missingSensor(availableSensors, Sensor.TYPE_ACCELEROMETER))
@@ -600,6 +603,27 @@ private fun DiagnosticApp(
             }
         }
     }
+}
+
+@Composable
+private fun Text(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontSize: TextUnit = TextUnit.Unspecified,
+    fontWeight: FontWeight? = null,
+    lineHeight: TextUnit = TextUnit.Unspecified,
+    style: TextStyle = LocalTextStyle.current
+) {
+    MaterialText(
+        text = tr(text),
+        modifier = modifier,
+        color = color,
+        fontSize = fontSize,
+        fontWeight = fontWeight,
+        lineHeight = lineHeight,
+        style = style
+    )
 }
 
 @Composable
@@ -623,7 +647,7 @@ private fun SettingsScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Назад"))
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text("НАСТРОЙКИ", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
@@ -765,7 +789,7 @@ private fun TrendChart(
             Spacer(Modifier.height(4.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("${format(min)}$unit", style = MaterialTheme.typography.labelSmall, color = muted)
-                Text("${values.size} точек · 3 с", style = MaterialTheme.typography.labelSmall, color = muted)
+                Text(trFormat("points_3s", values.size), style = MaterialTheme.typography.labelSmall, color = muted)
                 Text("${format(range.endInclusive)}$unit", style = MaterialTheme.typography.labelSmall, color = muted)
             }
         }
@@ -800,9 +824,9 @@ private fun DataRow(label: String, value: String) {
 private fun CameraRows(camera: CameraDetail) {
     DataRow("Разрешение", megapixels(camera.megapixels))
     camera.aperture?.let { DataRow("Светосила", "f/${format(it)}") }
-    camera.focalLength?.let { DataRow("Фокусное расстояние", "${format(it)} мм") }
+    camera.focalLength?.let { DataRow("Фокусное расстояние", trFormat("mm", format(it))) }
     if (camera.sensorWidth != null && camera.sensorHeight != null) {
-        DataRow("Размер матрицы", "${format(camera.sensorWidth)} × ${format(camera.sensorHeight)} мм")
+        DataRow("Размер матрицы", trFormat("sensor_size_mm", format(camera.sensorWidth), format(camera.sensorHeight)))
     }
     DataRow("Вспышка", if (camera.flash) "Есть" else "Нет")
     DataRow("Стабилизация", if (camera.ois) "Есть" else "Нет")
@@ -965,7 +989,7 @@ private fun readCpuTemperature(): Float? {
     return candidates?.maxByOrNull { it.second }?.second
 }
 
-private fun formatGhz(khz: Long): String = String.format(Locale.getDefault(), "%.2f ГГц", khz / 1_000_000.0)
+private fun formatGhz(khz: Long): String = trFormat("ghz", khz / 1_000_000.0)
 
 private fun readDesignCapacityMah(context: Context): Int {
     val powerProfile = runCatching {
@@ -1004,34 +1028,38 @@ private fun readDesignCapacityMah(context: Context): Int {
 private fun batteryHealth(battery: BatteryInfo): Health = when {
     battery.temperature > 45f || battery.voltage in 1..3299 ->
         Health(
-            "Худшее",
+            tr("Худшее"),
             Color(0xFFB42318),
-            when {
-                battery.temperature > 45f && battery.voltage in 1..3299 -> "Критическая температура и глубокий разряд"
-                battery.temperature > 45f -> "Критическая температура батареи"
-                else -> "Глубокий разряд батареи"
-            },
+            tr(
+                when {
+                    battery.temperature > 45f && battery.voltage in 1..3299 -> "Критическая температура и глубокий разряд"
+                    battery.temperature > 45f -> "Критическая температура батареи"
+                    else -> "Глубокий разряд батареи"
+                }
+            ),
             3
         )
-    battery.temperature > 40f -> Health("Плохое", Color(0xFFC2410C), "Температура батареи высокая", 2)
-    battery.temperature > 35f -> Health("Нормально", Color(0xFF9A6700), rank = 1)
+    battery.temperature > 40f -> Health(tr("Плохое"), Color(0xFFC2410C), tr("Температура батареи высокая"), 2)
+    battery.temperature > 35f -> Health(tr("Нормально"), Color(0xFF9A6700), rank = 1)
     battery.level < 20 && !battery.plugged ->
-        Health("Нормально", Color(0xFF9A6700), "Низкий заряд, требуется зарядка", 1)
-    else -> Health("Хорошее", Color(0xFF18794E), rank = 0)
+        Health(tr("Нормально"), Color(0xFF9A6700), tr("Низкий заряд, требуется зарядка"), 1)
+    else -> Health(tr("Хорошее"), Color(0xFF18794E), rank = 0)
 }
 
-private fun batteryHealthName(code: Int): String = when (code) {
-    BatteryManager.BATTERY_HEALTH_GOOD -> "Хорошее"
-    BatteryManager.BATTERY_HEALTH_OVERHEAT -> "Перегрев"
-    BatteryManager.BATTERY_HEALTH_DEAD -> "Изношена"
-    BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> "Перенапряжение"
-    BatteryManager.BATTERY_HEALTH_COLD -> "Переохлаждение"
-    BatteryManager.BATTERY_HEALTH_UNSPECIFIED_FAILURE -> "Сбой"
-    else -> "Неизвестно"
-}
+private fun batteryHealthName(code: Int): String = tr(
+    when (code) {
+        BatteryManager.BATTERY_HEALTH_GOOD -> "Хорошее"
+        BatteryManager.BATTERY_HEALTH_OVERHEAT -> "Перегрев"
+        BatteryManager.BATTERY_HEALTH_DEAD -> "Изношена"
+        BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> "Перенапряжение"
+        BatteryManager.BATTERY_HEALTH_COLD -> "Переохлаждение"
+        BatteryManager.BATTERY_HEALTH_UNSPECIFIED_FAILURE -> "Сбой"
+        else -> "Неизвестно"
+    }
+)
 
 private fun prettyVendor(value: String): String = when {
-    value.isBlank() -> "Неизвестно"
+    value.isBlank() -> tr("Неизвестно")
     else -> value.lowercase(Locale.getDefault()).replaceFirstChar { it.titlecase(Locale.getDefault()) }
 }
 
@@ -1066,9 +1094,10 @@ private fun friendlySensorName(sensor: Sensor): String {
         Sensor.TYPE_HINGE_ANGLE -> "Угол сгиба (складной телефон)"
         Sensor.TYPE_HEAD_TRACKER -> "Положение головы"
         Sensor.TYPE_ORIENTATION -> "Наклон и поворот телефона"
-        else -> "Датчик типа ${sensor.type}"
+        else -> null
     }
-    return name
+    if (name != null) return name
+    return if (appLanguage() == "ru") trFormat("sensor_type", sensor.type) else sensor.name
 }
 
 private fun isLightSensor(sensor: Sensor): Boolean =
@@ -1076,11 +1105,11 @@ private fun isLightSensor(sensor: Sensor): Boolean =
 
 private fun missingSensor(sensors: List<Sensor>, type: Int): String {
     val present = if (type == Sensor.TYPE_LIGHT) sensors.any { isLightSensor(it) } else sensors.any { it.type == type }
-    return if (present) "Ожидание данных" else "Нет датчика"
+    return tr(if (present) "Ожидание данных" else "Нет датчика")
 }
 
-private fun megapixels(mp: Double): String = String.format(Locale.getDefault(), "%.1f Мп", mp)
+private fun megapixels(mp: Double): String = trFormat("mp", mp)
 private fun volts(millivolts: Int): String =
-    if (millivolts > 0) String.format(Locale.getDefault(), "%.2f В", millivolts / 1000f) else "—"
-private fun gib(bytes: Long): String = String.format(Locale.getDefault(), "%.2f ГБ", bytes / (1024.0 * 1024.0 * 1024.0))
+    if (millivolts > 0) trFormat("volts", millivolts / 1000f) else "—"
+private fun gib(bytes: Long): String = trFormat("gb", bytes / (1024.0 * 1024.0 * 1024.0))
 private fun format(value: Float): String = String.format(Locale.getDefault(), "%.1f", value)
