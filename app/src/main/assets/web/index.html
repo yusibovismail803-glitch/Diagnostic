@@ -123,6 +123,12 @@
   .autofill-row .status-pill{align-self:flex-start}
   .autofill-cta{width:100%;font-size:clamp(.9rem,2.8vw,1rem);padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 22px rgba(var(--accentRgb),.35);border:1px solid rgba(255,255,255,.35);letter-spacing:.2px}
   .chrome-help{font-size:.8rem;line-height:1.45;font-weight:600;color:#ffd7a1;background:rgba(255,196,107,.12);border:1px solid rgba(255,196,107,.48);border-radius:14px;padding:11px 12px;margin-top:10px;overflow-wrap:anywhere}
+  .autofill-help{margin-top:10px;border:1px solid var(--outline);border-radius:14px;padding:9px 11px;background:var(--surface3)}
+  .autofill-help summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;color:var(--muted)}
+  .autofill-help summary::-webkit-details-marker{display:none}
+  .autofill-help summary::before{content:"▸";font-size:.95rem;color:var(--accent);transition:transform .15s}
+  .autofill-help[open] summary::before{transform:rotate(90deg)}
+  .autofill-help .chrome-help{margin-top:8px}
   .card-h3{font-weight:650;font-size:clamp(.86rem,2.6vw,.9rem);margin-bottom:6px;color:var(--txt)}
   .accent-row{display:flex;gap:clamp(8px,2.5vw,10px);flex-wrap:wrap}
   .swatch{width:clamp(36px,10vw,42px);height:clamp(36px,10vw,42px);padding:0;border-radius:50%;border:3px solid transparent;background:var(--swatch);box-shadow:0 0 0 1px var(--outline) inset}
@@ -175,22 +181,25 @@
       </div>
     </div>
 
-    <div class="controls">
-      <div class="len-row">
-        <label style="margin:0;white-space:nowrap" data-i18n="length">Длина</label>
-        <input id="len" type="range" min="4" max="64" value="16">
-        <div class="len-val" id="lenVal">16</div>
-      </div>
+    <details class="autofill-help">
+      <summary data-i18n="passwordRules">Правила пароля</summary>
+      <div class="controls" style="margin-bottom:0">
+        <div class="len-row">
+          <label style="margin:0;white-space:nowrap" data-i18n="length">Длина</label>
+          <input id="len" type="range" min="4" max="64" value="16">
+          <div class="len-val" id="lenVal">16</div>
+        </div>
 
-      <div class="toggles">
-        <label class="tog"><input type="checkbox" id="tLower" checked><span data-i18n="optLower">Строчные a-z</span></label>
-        <label class="tog"><input type="checkbox" id="tUpper" checked><span data-i18n="optUpper">Заглавные A-Z</span></label>
-        <label class="tog"><input type="checkbox" id="tDigits" checked><span data-i18n="optDigits">Цифры 0-9</span></label>
-        <label class="tog"><input type="checkbox" id="tSymbols" checked><span data-i18n="optSymbols">Символы !@#$</span></label>
-        <label class="tog" style="grid-column:1/-1"><input type="checkbox" id="tSimilar"><span data-i18n="optSimilar">Без похожих символов (O, 0, l, 1)</span></label>
-        <label class="tog" style="grid-column:1/-1"><input type="checkbox" id="tStrict" checked><span data-i18n="optStrict">Строго: по одному символу каждого типа</span></label>
+        <div class="toggles">
+          <label class="tog"><input type="checkbox" id="tLower" checked><span data-i18n="optLower">Строчные a-z</span></label>
+          <label class="tog"><input type="checkbox" id="tUpper" checked><span data-i18n="optUpper">Заглавные A-Z</span></label>
+          <label class="tog"><input type="checkbox" id="tDigits" checked><span data-i18n="optDigits">Цифры 0-9</span></label>
+          <label class="tog"><input type="checkbox" id="tSymbols" checked><span data-i18n="optSymbols">Символы !@#$</span></label>
+          <label class="tog" style="grid-column:1/-1"><input type="checkbox" id="tSimilar"><span data-i18n="optSimilar">Без похожих символов (O, 0, l, 1)</span></label>
+          <label class="tog" style="grid-column:1/-1"><input type="checkbox" id="tStrict" checked><span data-i18n="optStrict">Строго: по одному символу каждого типа</span></label>
+        </div>
       </div>
-    </div>
+    </details>
 
     <div class="strength">
       <div class="bar"><i id="strengthBar"></i></div>
@@ -203,16 +212,7 @@
   </section>
 
   <section class="card">
-    <h2><span class="dot"></span><span data-i18n="generatedTitle">Сгенерированные пароли</span> <span class="count" id="generatedCount">0</span></h2>
-    <div class="muted smalltext" data-i18n="generatedDesc">Новые пароли сохраняются здесь автоматически. Нажмите на пароль, чтобы скопировать или удалить.</div>
-    <div id="generatedList" style="margin-top:12px"></div>
-    <div class="foot" style="margin-top:12px">
-      <button class="ghost small" id="btnClearGenerated" data-i18n="generatedClear">Очистить историю</button>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2><span class="dot"></span><span data-i18n="saveTitle">Сохранить пароль</span></h2>
+    <h2><span class="dot"></span><span data-i18n="vaultTitle">Хранилище</span></h2>
 
     <div class="field">
       <label for="saveSite" data-i18n="siteLabel">Сайт / приложение</label>
@@ -236,11 +236,8 @@
       <button id="btnSave" data-i18n="save">Сохранить</button>
       <button class="ghost" id="btnClearForm" data-i18n="clear">Очистить</button>
     </div>
-  </section>
 
-  <section class="card">
-    <h2><span class="dot"></span><span data-i18n="vaultTitle">Хранилище</span></h2>
-    <div class="vault-head">
+    <div class="vault-head" style="margin-top:18px">
       <input id="search" type="search" data-i18n-ph="searchPh" placeholder="Поиск по сайту или аккаунту…">
       <span class="count" id="count">0</span>
     </div>
@@ -266,16 +263,19 @@
     </div>
     <div class="autofill-block">
       <div class="card-h3" data-i18n="autofillTitle">Автозаполнение</div>
-      <div class="muted" data-i18n="autofillDesc">Включите сервис один раз здесь. После этого при регистрации в других приложениях будет появляться сгенерированный или сохранённый пароль.</div>
+      <div class="muted" data-i18n="autofillDesc">Подставляйте пароли и почту в других приложениях.</div>
       <div class="autofill-row">
         <button class="small autofill-cta" id="btnAutofill" data-i18n="autofillOpen">Включить автозаполнение</button>
         <span class="status-pill" id="autofillStatus">—</span>
       </div>
-      <div class="muted smalltext" data-i18n="autoSuggestHint">В настройках Android выберите «Пароли», не Google. После этого предложение появится в поле пароля другого приложения.</div>
-      <div class="chrome-help" data-i18n="autoChromeHint">Если подсказка появляется в Google Chrome, откройте Chrome → Настройки → Службы автозаполнения → «Автозаполнение с использованием другой службы» → «Пароли» и перезапустите Chrome. Выключите «Предлагать сохранять пароли и ключи доступа», иначе подсказки будут только от Google.</div>
-      <div class="autofill-row" style="margin-top:10px">
-        <button class="small ghost" id="btnChrome" data-i18n="chromeOpen">Открыть настройки Chrome</button>
-      </div>
+      <details class="autofill-help">
+        <summary data-i18n="autofillHelp">Подсказки по автозаполнению</summary>
+        <div class="muted smalltext" data-i18n="autoSuggestHint">В настройках Android выберите «Пароли», не Google. После этого предложение появится в поле пароля другого приложения.</div>
+        <div class="chrome-help" data-i18n="autoChromeHint">Если подсказка появляется в Google Chrome, откройте Chrome → Настройки → Службы автозаполнения → «Автозаполнение с использованием другой службы» → «Пароли» и перезапустите Chrome. Выключите «Предлагать сохранять пароли и ключи доступа», иначе подсказки будут только от Google.</div>
+        <div class="autofill-row" style="margin-top:10px">
+          <button class="small ghost" id="btnChrome" data-i18n="chromeOpen">Открыть настройки Chrome</button>
+        </div>
+      </details>
       <div class="muted smalltext" id="autofillServiceName"></div>
     </div>
     <div class="settings-row" style="margin-bottom:12px">
@@ -310,7 +310,6 @@
   "use strict";
 
   var STORAGE_KEY = "vault.entries.v1";
-  var GENERATED_KEY = "vault.generated.v1";
   var EMAIL_KEY = "vault.email.v1";
   var EMAIL_LABEL_PREFIX = "vault.email.label.";
   var LANG_KEY = "vault.lang.v1";
@@ -344,7 +343,7 @@
   var I18N = {
     ru: {
       title:"Пароли", subtitle:"Генератор по требованиям сайтов и личное хранилище",
-      genTitle:"Генератор", passwordLabel:"Пароль", copy:"Скопировать", regen:"Сгенерировать",
+      genTitle:"Генератор", passwordRules:"Правила пароля", passwordLabel:"Пароль", copy:"Скопировать", regen:"Сгенерировать",
       length:"Длина", optLower:"Строчные a-z", optUpper:"Заглавные A-Z", optDigits:"Цифры 0-9",
       optSymbols:"Символы !@#$", optSimilar:"Без похожих символов (O, 0, l, 1)",
       optStrict:"Строго: по одному символу каждого типа",
@@ -374,7 +373,10 @@
       accentSystem:"Системный", accentBlue:"Голубой", accentViolet:"Фиолетовый",
       accentGreen:"Зелёный", accentOrange:"Оранжевый", accentPink:"Розовый",
       autofillTitle:"Автозаполнение",
-      autofillDesc:"Включите сервис один раз здесь. После этого при регистрации в других приложениях будет появляться сгенерированный или сохранённый пароль.",
+      autofillDesc:"Подставляйте пароли и почту в других приложениях.",
+      passwordModeTitle:"Что предлагать в паролях", passwordModeAuto:"Автоматически",
+      passwordModeGenerate:"Новый пароль", passwordModeAccount:"Пароль аккаунта",
+      passwordModeDesc:"Авто: новый пароль для регистрации, сохранённый — для входа.",
       autofillOpen:"Включить автозаполнение", autofillOn:"Включено", autofillOff:"Выключено",
       autoSuggestHint:"В настройках Android выберите «Пароли», не Google. После этого предложение появится в поле пароля другого приложения.",
       autoChromeHint:"Если подсказка появляется в Google Chrome, откройте Chrome → Настройки → Службы автозаполнения → «Автозаполнение с использованием другой службы» → «Пароли» и перезапустите Chrome. Выключите «Предлагать сохранять пароли и ключи доступа», иначе подсказки будут только от Google.",
@@ -392,13 +394,14 @@
       emailDesc:"Будет предлагаться в полях e-mail при автозаполнении.",
       emailPh:"например, ivan@mail.ru",
       autoEmailLabel:"Ваша почта",
+      autofillHelp:"Подсказки по автозаполнению",
       lockTitle:"Блокировка приложения", lockDesc:"Запрашивать пароль устройства, отпечаток или Face ID при открытии.",
       lockEnable:"Включить", lockDisable:"Выключить", lockUnsupported:"На устройстве не настроен пароль или биометрия",
       unlock:"Разблокировать", unlockFail:"Не удалось разблокировать", toastUnlocked:"Приложение разблокировано"
     },
     en: {
       title:"Parols", subtitle:"Generator for site rules and a personal vault",
-      genTitle:"Generator", passwordLabel:"Password", copy:"Copy", regen:"Generate",
+      genTitle:"Generator", passwordRules:"Password rules", passwordLabel:"Password", copy:"Copy", regen:"Generate",
       length:"Length", optLower:"Lowercase a-z", optUpper:"Uppercase A-Z", optDigits:"Digits 0-9",
       optSymbols:"Symbols !@#$", optSimilar:"No look-alike characters (O, 0, l, 1)",
       optStrict:"Strict: one of each selected type",
@@ -428,7 +431,10 @@
       accentSystem:"System", accentBlue:"Blue", accentViolet:"Violet",
       accentGreen:"Green", accentOrange:"Orange", accentPink:"Pink",
       autofillTitle:"Autofill",
-      autofillDesc:"Enable the service once here. Then generated or saved passwords will be offered when you register in other apps.",
+      autofillDesc:"Fill passwords and email in other apps.",
+      passwordModeTitle:"What to suggest", passwordModeAuto:"Automatically",
+      passwordModeGenerate:"New password", passwordModeAccount:"Account password",
+      passwordModeDesc:"Auto: a new password for sign-up, a saved one for sign-in.",
       autofillOpen:"Enable autofill", autofillOn:"Enabled", autofillOff:"Disabled",
       autoSuggestHint:"In Android settings choose Parols, not Google. Then suggestions will appear in other apps' password fields.",
       autoChromeHint:"If the prompt appears in Google Chrome, open Chrome → Settings → Autofill services → “Autofill using another service” → Parols and restart Chrome. Turn off “Offer to save passwords and passkeys”, otherwise only Google will suggest passwords.",
@@ -446,13 +452,14 @@
       emailDesc:"Offered in e-mail fields when autofilling.",
       emailPh:"e.g. ivan@mail.com",
       autoEmailLabel:"Your email",
+      autofillHelp:"Autofill hints",
       lockTitle:"App lock", lockDesc:"Require device password, fingerprint or face unlock when opening.",
       lockEnable:"Enable", lockDisable:"Disable", lockUnsupported:"No device password or biometrics configured",
       unlock:"Unlock", unlockFail:"Could not unlock", toastUnlocked:"App unlocked"
     },
     es: {
       title:"Contraseñas", subtitle:"Generador según los requisitos de cada sitio y almacén personal",
-      genTitle:"Generador", passwordLabel:"Contraseña", copy:"Copiar", regen:"Generar",
+      genTitle:"Generador", passwordRules:"Reglas de la contraseña", passwordLabel:"Contraseña", copy:"Copiar", regen:"Generar",
       length:"Longitud", optLower:"Minúsculas a-z", optUpper:"Mayúsculas A-Z", optDigits:"Dígitos 0-9",
       optSymbols:"Símbolos !@#$", optSimilar:"Sin caracteres parecidos (O, 0, l, 1)",
       optStrict:"Estricto: uno de cada tipo",
@@ -482,8 +489,12 @@
       accentSystem:"Sistema", accentBlue:"Azul", accentViolet:"Violeta",
       accentGreen:"Verde", accentOrange:"Naranja", accentPink:"Rosa",
       autofillTitle:"Autocompletar",
-      autofillDesc:"Sugerir una contraseña al registrarse en otras apps. Activa el servicio una vez en los ajustes del sistema.",
+      autofillDesc:"Rellena contraseñas y correo en otras apps.",
+      passwordModeTitle:"Qué sugerir", passwordModeAuto:"Automático",
+      passwordModeGenerate:"Contraseña nueva", passwordModeAccount:"Contraseña de cuenta",
+      passwordModeDesc:"Auto: contraseña nueva al registrarse y guardada al iniciar sesión.",
       autofillOpen:"Activar autocompletar", autofillOn:"Activado", autofillOff:"Desactivado",
+      autofillOther:"Otro servicio", autofillService:"Servicio activo: {name}", autofillNoService:"Ningún servicio seleccionado",
       autoSuggestHint:"En los ajustes de Android elige Paroli, no Google. Así las sugerencias aparecerán en los campos de contraseña de otras apps.",
       autoChromeHint:"Si la sugerencia aparece en Chrome, abre Chrome → Ajustes → Servicios de autocompletado → «Autocompletar con otro servicio» → Paroli y reinicia Chrome. También desactiva «Ofrecer guardar contraseñas y claves de acceso».",
       toastAutoFilled:"Contraseña generada automáticamente",
@@ -499,13 +510,14 @@
       emailDesc:"Se ofrecerá en los campos de correo al autocompletar.",
       emailPh:"p. ej., ivan@mail.com",
       autoEmailLabel:"Tu correo",
+      autofillHelp:"Consejos de autocompletado",
       lockTitle:"Bloqueo de la app", lockDesc:"Pedir contraseña del dispositivo, huella o Face ID al abrir.",
       lockEnable:"Activar", lockDisable:"Desactivar", lockUnsupported:"El dispositivo no tiene contraseña ni biometría",
       unlock:"Desbloquear", unlockFail:"No se pudo desbloquear", toastUnlocked:"App desbloqueada"
     },
     fr: {
       title:"Mots de passe", subtitle:"Générateur selon les règles des sites et coffre personnel",
-      genTitle:"Générateur", passwordLabel:"Mot de passe", copy:"Copier", regen:"Générer",
+      genTitle:"Générateur", passwordRules:"Règles du mot de passe", passwordLabel:"Mot de passe", copy:"Copier", regen:"Générer",
       length:"Longueur", optLower:"Minuscules a-z", optUpper:"Majuscules A-Z", optDigits:"Chiffres 0-9",
       optSymbols:"Symboles !@#$", optSimilar:"Sans caractères similaires (O, 0, l, 1)",
       optStrict:"Strict : un de chaque type",
@@ -535,8 +547,12 @@
       accentSystem:"Système", accentBlue:"Bleu", accentViolet:"Violet",
       accentGreen:"Vert", accentOrange:"Orange", accentPink:"Rose",
       autofillTitle:"Remplissage auto",
-      autofillDesc:"Proposer un mot de passe lors de l'inscription dans d'autres applications. Activez le service une fois dans les paramètres système.",
+      autofillDesc:"Remplit les mots de passe et l’e-mail dans les autres apps.",
+      passwordModeTitle:"Que proposer", passwordModeAuto:"Automatique",
+      passwordModeGenerate:"Nouveau mot de passe", passwordModeAccount:"Mot de passe du compte",
+      passwordModeDesc:"Auto : un nouveau mot de passe à l’inscription, un enregistré à la connexion.",
       autofillOpen:"Activer le remplissage auto", autofillOn:"Activé", autofillOff:"Désactivé",
+      autofillOther:"Autre service", autofillService:"Service actif : {name}", autofillNoService:"Aucun service sélectionné",
       autoSuggestHint:"Dans les paramètres Android, choisissez Paroli, pas Google. Les suggestions apparaîtront alors dans les champs de mot de passe des autres applications.",
       autoChromeHint:"Si la suggestion apparaît dans Chrome, ouvrez Chrome → Paramètres → Services de remplissage automatique → « Remplissage automatique avec un autre service » → Paroli, puis redémarrez Chrome. Désactivez aussi « Proposer d’enregistrer les mots de passe et les clés d’accès ».",
       toastAutoFilled:"Mot de passe généré automatiquement",
@@ -552,13 +568,14 @@
       emailDesc:"Proposé dans les champs e-mail lors du remplissage automatique.",
       emailPh:"p. ex. ivan@mail.com",
       autoEmailLabel:"Votre e-mail",
+      autofillHelp:"Astuces de remplissage auto",
       lockTitle:"Verrouillage de l'app", lockDesc:"Demander le mot de passe de l'appareil, l'empreinte ou Face ID à l'ouverture.",
       lockEnable:"Activer", lockDisable:"Désactiver", lockUnsupported:"Aucun mot de passe ou biométrie configuré",
       unlock:"Déverrouiller", unlockFail:"Impossible de déverrouiller", toastUnlocked:"App déverrouillée"
     },
     de: {
       title:"Passwörter", subtitle:"Generator nach Website-Regeln und persönlicher Tresor",
-      genTitle:"Generator", passwordLabel:"Passwort", copy:"Kopieren", regen:"Erzeugen",
+      genTitle:"Generator", passwordRules:"Passwortregeln", passwordLabel:"Passwort", copy:"Kopieren", regen:"Erzeugen",
       length:"Länge", optLower:"Kleinbuchstaben a-z", optUpper:"Großbuchstaben A-Z", optDigits:"Ziffern 0-9",
       optSymbols:"Symbole !@#$", optSimilar:"Keine ähnlichen Zeichen (O, 0, l, 1)",
       optStrict:"Streng: je eines pro Typ",
@@ -588,8 +605,12 @@
       accentSystem:"System", accentBlue:"Blau", accentViolet:"Violett",
       accentGreen:"Grün", accentOrange:"Orange", accentPink:"Rosa",
       autofillTitle:"Autofill",
-      autofillDesc:"Bei der Registrierung in anderen Apps ein Passwort vorschlagen. Aktiviere den Dienst einmal in den Systemeinstellungen.",
+      autofillDesc:"Passwörter und E-Mail in anderen Apps ausfüllen.",
+      passwordModeTitle:"Was vorschlagen", passwordModeAuto:"Automatisch",
+      passwordModeGenerate:"Neues Passwort", passwordModeAccount:"Konto-Passwort",
+      passwordModeDesc:"Auto: neues Passwort bei der Registrierung, gespeichertes beim Anmelden.",
       autofillOpen:"Autofill aktivieren", autofillOn:"Aktiviert", autofillOff:"Deaktiviert",
+      autofillOther:"Anderer Dienst", autofillService:"Aktiver Dienst: {name}", autofillNoService:"Kein Dienst ausgewählt",
       autoSuggestHint:"Wähle in den Android-Einstellungen Paroli, nicht Google. Danach erscheinen Vorschläge in Passwortfeldern anderer Apps.",
       autoChromeHint:"Wenn der Vorschlag in Chrome erscheint, öffne Chrome → Einstellungen → Autofill-Dienste → „Autofill mit einem anderen Dienst“ → Paroli und starte Chrome neu. Deaktiviere auch „Passwörter und Passkeys speichern anbieten“.",
       toastAutoFilled:"Passwort automatisch erzeugt",
@@ -605,13 +626,14 @@
       emailDesc:"Wird bei der Autovervollständigung in E-Mail-Feldern angeboten.",
       emailPh:"z. B. ivan@mail.com",
       autoEmailLabel:"Ihre E-Mail",
+      autofillHelp:"Hinweise zur Autovervollständigung",
       lockTitle:"App-Sperre", lockDesc:"Beim Öffnen Geräte-Passwort, Fingerabdruck oder Gesicht verlangen.",
       lockEnable:"Aktivieren", lockDisable:"Deaktivieren", lockUnsupported:"Kein Geräte-Passwort oder Biometrie eingerichtet",
       unlock:"Entsperren", unlockFail:"Entsperren fehlgeschlagen", toastUnlocked:"App entsperrt"
     },
     pt: {
       title:"Senhas", subtitle:"Gerador conforme as regras dos sites e cofre pessoal",
-      genTitle:"Gerador", passwordLabel:"Senha", copy:"Copiar", regen:"Gerar",
+      genTitle:"Gerador", passwordRules:"Regras da senha", passwordLabel:"Senha", copy:"Copiar", regen:"Gerar",
       length:"Comprimento", optLower:"Minúsculas a-z", optUpper:"Maiúsculas A-Z", optDigits:"Dígitos 0-9",
       optSymbols:"Símbolos !@#$", optSimilar:"Sem caracteres parecidos (O, 0, l, 1)",
       optStrict:"Rigoroso: um de cada tipo",
@@ -641,8 +663,12 @@
       accentSystem:"Sistema", accentBlue:"Azul", accentViolet:"Violeta",
       accentGreen:"Verde", accentOrange:"Laranja", accentPink:"Rosa",
       autofillTitle:"Preenchimento automático",
-      autofillDesc:"Sugerir uma senha ao se cadastrar em outros apps. Ative o serviço uma vez nas configurações do sistema.",
+      autofillDesc:"Preenche senhas e e-mail em outros apps.",
+      passwordModeTitle:"O que sugerir", passwordModeAuto:"Automático",
+      passwordModeGenerate:"Nova senha", passwordModeAccount:"Senha da conta",
+      passwordModeDesc:"Auto: nova senha no cadastro e senha salva no login.",
       autofillOpen:"Ativar preenchimento automático", autofillOn:"Ativado", autofillOff:"Desativado",
+      autofillOther:"Outro serviço", autofillService:"Serviço ativo: {name}", autofillNoService:"Nenhum serviço selecionado",
       autoSuggestHint:"Nas configurações do Android, escolha Paroli, não Google. Assim as sugestões aparecerão nos campos de senha de outros apps.",
       autoChromeHint:"Se a sugestão aparecer no Chrome, abra Chrome → Configurações → Serviços de preenchimento automático → «Preenchimento automático com outro serviço» → Paroli e reinicie o Chrome. Também desative «Oferecer salvar senhas e chaves de acesso».",
       toastAutoFilled:"Senha gerada automaticamente",
@@ -658,13 +684,14 @@
       emailDesc:"Será oferecida em campos de e-mail ao preencher automaticamente.",
       emailPh:"ex.: ivan@mail.com",
       autoEmailLabel:"Seu e-mail",
+      autofillHelp:"Dicas de preenchimento automático",
       lockTitle:"Bloqueio do app", lockDesc:"Pedir senha do dispositivo, impressão digital ou Face ID ao abrir.",
       lockEnable:"Ativar", lockDisable:"Desativar", lockUnsupported:"Sem senha ou biometria configurada",
       unlock:"Desbloquear", unlockFail:"Não foi possível desbloquear", toastUnlocked:"App desbloqueada"
     },
     it: {
       title:"Password", subtitle:"Generatore secondo i requisiti dei siti e cassaforte personale",
-      genTitle:"Generatore", passwordLabel:"Password", copy:"Copia", regen:"Genera",
+      genTitle:"Generatore", passwordRules:"Regole password", passwordLabel:"Password", copy:"Copia", regen:"Genera",
       length:"Lunghezza", optLower:"Minuscole a-z", optUpper:"Maiuscole A-Z", optDigits:"Cifre 0-9",
       optSymbols:"Simboli !@#$", optSimilar:"Senza caratteri simili (O, 0, l, 1)",
       optStrict:"Rigoroso: uno per tipo",
@@ -694,8 +721,12 @@
       accentSystem:"Sistema", accentBlue:"Blu", accentViolet:"Viola",
       accentGreen:"Verde", accentOrange:"Arancione", accentPink:"Rosa",
       autofillTitle:"Compilazione automatica",
-      autofillDesc:"Suggerisci una password durante la registrazione in altre app. Attiva il servizio una volta nelle impostazioni di sistema.",
+      autofillDesc:"Compila password ed e-mail in altre app.",
+      passwordModeTitle:"Cosa suggerire", passwordModeAuto:"Automatico",
+      passwordModeGenerate:"Nuova password", passwordModeAccount:"Password dell’account",
+      passwordModeDesc:"Auto: nuova password alla registrazione, salvata all’accesso.",
       autofillOpen:"Attiva compilazione automatica", autofillOn:"Attivato", autofillOff:"Disattivato",
+      autofillOther:"Altro servizio", autofillService:"Servizio attivo: {name}", autofillNoService:"Nessun servizio selezionato",
       autoSuggestHint:"Nelle impostazioni Android scegli Paroli, non Google. Così i suggerimenti compariranno nei campi password delle altre app.",
       autoChromeHint:"Se il suggerimento compare in Chrome, apri Chrome → Impostazioni → Servizi di compilazione automatica → «Compilazione automatica con un altro servizio» → Paroli e riavvia Chrome. Disattiva anche «Offri di salvare password e chiavi di accesso».",
       toastAutoFilled:"Password generata automaticamente",
@@ -711,13 +742,14 @@
       emailDesc:"Verrà proposta nei campi e-mail durante la compilazione automatica.",
       emailPh:"es. ivan@mail.com",
       autoEmailLabel:"La tua e-mail",
+      autofillHelp:"Suggerimenti per la compilazione automatica",
       lockTitle:"Blocco app", lockDesc:"Richiedi password del dispositivo, impronta o Face ID all'apertura.",
       lockEnable:"Attiva", lockDisable:"Disattiva", lockUnsupported:"Nessuna password o biometria configurata",
       unlock:"Sblocca", unlockFail:"Impossibile sbloccare", toastUnlocked:"App sbloccata"
     },
     uk: {
       title:"Паролі", subtitle:"Генератор за вимогами сайтів і особисте сховище",
-      genTitle:"Генератор", passwordLabel:"Пароль", copy:"Копіювати", regen:"Згенерувати",
+      genTitle:"Генератор", passwordRules:"Правила пароля", passwordLabel:"Пароль", copy:"Копіювати", regen:"Згенерувати",
       length:"Довжина", optLower:"Малі a-z", optUpper:"Великі A-Z", optDigits:"Цифри 0-9",
       optSymbols:"Символи !@#$", optSimilar:"Без схожих символів (O, 0, l, 1)",
       optStrict:"Суворо: по одному символу кожного типу",
@@ -747,8 +779,12 @@
       accentSystem:"Системний", accentBlue:"Блакитний", accentViolet:"Фіолетовий",
       accentGreen:"Зелений", accentOrange:"Оранжевий", accentPink:"Рожевий",
       autofillTitle:"Автозаповнення",
-      autofillDesc:"Пропонувати пароль під час реєстрації в інших застосунках. Один раз увімкніть сервіс у системних налаштуваннях.",
+      autofillDesc:"Підставляйте паролі та пошту в інших застосунках.",
+      passwordModeTitle:"Що пропонувати", passwordModeAuto:"Автоматично",
+      passwordModeGenerate:"Новий пароль", passwordModeAccount:"Пароль акаунта",
+      passwordModeDesc:"Авто: новий пароль для реєстрації, збережений — для входу.",
       autofillOpen:"Увімкнути автозаповнення", autofillOn:"Увімкнено", autofillOff:"Вимкнено",
+      autofillOther:"Інший сервіс", autofillService:"Активний сервіс: {name}", autofillNoService:"Сервіс не вибрано",
       autoSuggestHint:"У налаштуваннях Android виберіть «Паролі», не Google. Після цього підказки з'являться у полях пароля інших застосунків.",
       autoChromeHint:"Якщо підказка з'являється у Chrome, відкрийте Chrome → Налаштування → Служби автозаповнення → «Автозаповнення через інший сервіс» → «Паролі» і перезапустіть Chrome. Також вимкніть «Пропонувати зберігати паролі та ключі доступу».",
       toastAutoFilled:"Пароль згенеровано автоматично",
@@ -764,13 +800,14 @@
       emailDesc:"Буде пропонуватися у полях e-mail під час автозаповнення.",
       emailPh:"наприклад, ivan@mail.com",
       autoEmailLabel:"Ваша пошта",
+      autofillHelp:"Підказки автозаповнення",
       lockTitle:"Блокування застосунку", lockDesc:"Запитувати пароль пристрою, відбиток або Face ID при відкритті.",
       lockEnable:"Увімкнути", lockDisable:"Вимкнути", lockUnsupported:"На пристрої не налаштовано пароль або біометрію",
       unlock:"Розблокувати", unlockFail:"Не вдалося розблокувати", toastUnlocked:"Застосунок розблоковано"
     },
     pl: {
       title:"Hasła", subtitle:"Generator według wymagań stron i osobisty sejf",
-      genTitle:"Generator", passwordLabel:"Hasło", copy:"Kopiuj", regen:"Generuj",
+      genTitle:"Generator", passwordRules:"Zasady hasła", passwordLabel:"Hasło", copy:"Kopiuj", regen:"Generuj",
       length:"Długość", optLower:"Małe litery a-z", optUpper:"Wielkie litery A-Z", optDigits:"Cyfry 0-9",
       optSymbols:"Symbole !@#$", optSimilar:"Bez podobnych znaków (O, 0, l, 1)",
       optStrict:"Ściśle: po jednym z każdego typu",
@@ -800,8 +837,12 @@
       accentSystem:"Systemowy", accentBlue:"Niebieski", accentViolet:"Fioletowy",
       accentGreen:"Zielony", accentOrange:"Pomarańczowy", accentPink:"Różowy",
       autofillTitle:"Autouzupełnianie",
-      autofillDesc:"Proponuj hasło przy rejestracji w innych aplikacjach. Włącz usługę raz w ustawieniach systemu.",
+      autofillDesc:"Wypełniaj hasła i e-mail w innych aplikacjach.",
+      passwordModeTitle:"Co proponować", passwordModeAuto:"Automatycznie",
+      passwordModeGenerate:"Nowe hasło", passwordModeAccount:"Hasło konta",
+      passwordModeDesc:"Auto: nowe hasło przy rejestracji, zapisane przy logowaniu.",
       autofillOpen:"Włącz autouzupełnianie", autofillOn:"Włączone", autofillOff:"Wyłączone",
+      autofillOther:"Inna usługa", autofillService:"Aktywna usługa: {name}", autofillNoService:"Nie wybrano usługi",
       autoSuggestHint:"W ustawieniach Androida wybierz Paroli, nie Google. Wtedy podpowiedzi pojawią się w polach hasła innych aplikacji.",
       autoChromeHint:"Jeśli podpowiedź pojawia się w Chrome, otwórz Chrome → Ustawienia → Usługi autouzupełniania → «Autouzupełnianie z inną usługą» → Paroli i zrestartuj Chrome. Wyłącz też «Oferuj zapisywanie haseł i kluczy dostępu».",
       toastAutoFilled:"Hasło wygenerowane automatycznie",
@@ -817,13 +858,14 @@
       emailDesc:"Będzie proponowane w polach e-mail podczas autouzupełniania.",
       emailPh:"np. ivan@mail.com",
       autoEmailLabel:"Twój e-mail",
+      autofillHelp:"Wskazówki dotyczące autouzupełniania",
       lockTitle:"Blokada aplikacji", lockDesc:"Wymagaj hasła urządzenia, odcisku palca lub Face ID przy otwarciu.",
       lockEnable:"Włącz", lockDisable:"Wyłącz", lockUnsupported:"Urządzenie nie ma hasła ani biometrii",
       unlock:"Odblokuj", unlockFail:"Nie udało się odblokować", toastUnlocked:"Aplikacja odblokowana"
     },
     tr: {
       title:"Şifreler", subtitle:"Site kurallarına göre üretici ve kişisel kasa",
-      genTitle:"Üretici", passwordLabel:"Şifre", copy:"Kopyala", regen:"Üret",
+      genTitle:"Üretici", passwordRules:"Şifre kuralları", passwordLabel:"Şifre", copy:"Kopyala", regen:"Üret",
       length:"Uzunluk", optLower:"Küçük harf a-z", optUpper:"Büyük harf A-Z", optDigits:"Rakamlar 0-9",
       optSymbols:"Semboller !@#$", optSimilar:"Benzer karakter yok (O, 0, l, 1)",
       optStrict:"Katı: her türden bir tane",
@@ -853,8 +895,12 @@
       accentSystem:"Sistem", accentBlue:"Mavi", accentViolet:"Mor",
       accentGreen:"Yeşil", accentOrange:"Turuncu", accentPink:"Pembe",
       autofillTitle:"Otomatik doldurma",
-      autofillDesc:"Diğer uygulamalarda kayıt olurken şifre öner. Hizmeti sistem ayarlarında bir kez etkinleştirin.",
+      autofillDesc:"Diğer uygulamalarda şifre ve e-postayı doldurun.",
+      passwordModeTitle:"Ne önerilsin", passwordModeAuto:"Otomatik",
+      passwordModeGenerate:"Yeni şifre", passwordModeAccount:"Hesap şifresi",
+      passwordModeDesc:"Otomatik: kayıtta yeni, girişte kayıtlı şifre.",
       autofillOpen:"Otomatik doldurmayı aç", autofillOn:"Etkin", autofillOff:"Devre dışı",
+      autofillOther:"Başka hizmet", autofillService:"Etkin hizmet: {name}", autofillNoService:"Hizmet seçilmedi",
       autoSuggestHint:"Android ayarlarında Google yerine Paroli'yi seçin. Böylece öneriler diğer uygulamaların şifre alanlarında görünür.",
       autoChromeHint:"Öneri Chrome'da görünüyorsa Chrome → Ayarlar → Otomatik doldurma hizmetleri → «Başka bir hizmetle otomatik doldurma» → Paroli yolunu izleyip Chrome'u yeniden başlatın. Ayrıca «Şifreleri ve erişim anahtarlarını kaydetmeyi öner» seçeneğini kapatın.",
       toastAutoFilled:"Şifre otomatik oluşturuldu",
@@ -870,13 +916,14 @@
       emailDesc:"Otomatik doldurmada e-posta alanlarında önerilir.",
       emailPh:"örn. ivan@mail.com",
       autoEmailLabel:"E-postanız",
+      autofillHelp:"Otomatik doldurma ipuçları",
       lockTitle:"Uygulama kilidi", lockDesc:"Açılırken cihaz şifresi, parmak izi veya Face ID iste.",
       lockEnable:"Aç", lockDisable:"Kapat", lockUnsupported:"Cihazda şifre veya biyometri yok",
       unlock:"Kilidi aç", unlockFail:"Kilit açılamadı", toastUnlocked:"Uygulama açıldı"
     },
     ar: {
       title:"كلمات المرور", subtitle:"مولّد وفق شروط المواقع وخزنة شخصية",
-      genTitle:"المولّد", passwordLabel:"كلمة المرور", copy:"نسخ", regen:"توليد",
+      genTitle:"المولّد", passwordRules:"قواعد كلمة المرور", passwordLabel:"كلمة المرور", copy:"نسخ", regen:"توليد",
       length:"الطول", optLower:"أحرف صغيرة a-z", optUpper:"أحرف كبيرة A-Z", optDigits:"أرقام 0-9",
       optSymbols:"رموز !@#$", optSimilar:"بدون رموز متشابهة (O, 0, l, 1)",
       optStrict:"صارم: واحد من كل نوع",
@@ -906,8 +953,12 @@
       accentSystem:"النظام", accentBlue:"أزرق", accentViolet:"بنفسجي",
       accentGreen:"أخضر", accentOrange:"برتقالي", accentPink:"وردي",
       autofillTitle:"الإملاء التلقائي",
-      autofillDesc:"اقترح كلمة مرور عند التسجيل في تطبيقات أخرى. فعّل الخدمة مرة واحدة من إعدادات النظام.",
+      autofillDesc:"املأ كلمات المرور والبريد في التطبيقات الأخرى.",
+      passwordModeTitle:"ما الذي يُقترح", passwordModeAuto:"تلقائيًا",
+      passwordModeGenerate:"كلمة مرور جديدة", passwordModeAccount:"كلمة مرور الحساب",
+      passwordModeDesc:"تلقائيًا: كلمة جديدة عند التسجيل، ومحفوظة عند تسجيل الدخول.",
       autofillOpen:"تفعيل الإملاء التلقائي", autofillOn:"مُفعّل", autofillOff:"مُعطّل",
+      autofillOther:"خدمة أخرى", autofillService:"الخدمة النشطة: {name}", autofillNoService:"لم يتم اختيار خدمة",
       autoSuggestHint:"في إعدادات Android اختر Paroli وليس Google. بعدها ستظهر الاقتراحات في حقول كلمات المرور بالتطبيقات الأخرى.",
       autoChromeHint:"إذا ظهر الاقتراح في Chrome، افتح Chrome ← الإعدادات ← خدمات الإملاء التلقائي ← «الإملاء التلقائي باستخدام خدمة أخرى» ← Paroli ثم أعد تشغيل Chrome. وأطفئ أيضًا «اقتراح حفظ كلمات المرور ومفاتيح الوصول».",
       toastAutoFilled:"تم توليد كلمة المرور تلقائيًا",
@@ -923,13 +974,14 @@
       emailDesc:"سيُقترح في حقول البريد الإلكتروني عند الإملاء التلقائي.",
       emailPh:"مثل ivan@mail.com",
       autoEmailLabel:"بريدك الإلكتروني",
+      autofillHelp:"تلميحات الإملاء التلقائي",
       lockTitle:"قفل التطبيق", lockDesc:"اطلب كلمة مرور الجهاز أو بصمة الإصبع أو Face ID عند الفتح.",
       lockEnable:"تفعيل", lockDisable:"إيقاف", lockUnsupported:"لم يتم إعداد كلمة مرور أو بصمة على الجهاز",
       unlock:"فتح القفل", unlockFail:"تعذر فتح القفل", toastUnlocked:"تم فتح التطبيق"
     },
     zh: {
       title:"密码", subtitle:"按网站要求生成密码，并安全保存",
-      genTitle:"生成器", passwordLabel:"密码", copy:"复制", regen:"生成",
+      genTitle:"生成器", passwordRules:"密码规则", passwordLabel:"密码", copy:"复制", regen:"生成",
       length:"长度", optLower:"小写字母 a-z", optUpper:"大写字母 A-Z", optDigits:"数字 0-9",
       optSymbols:"符号 !@#$", optSimilar:"排除相似字符（O、0、l、1）",
       optStrict:"严格：每种类型至少一个",
@@ -959,8 +1011,12 @@
       accentSystem:"系统", accentBlue:"蓝色", accentViolet:"紫色",
       accentGreen:"绿色", accentOrange:"橙色", accentPink:"粉色",
       autofillTitle:"自动填充",
-      autofillDesc:"在其他应用注册时建议密码。只需在系统设置中启用一次服务。",
+      autofillDesc:"在其他应用中填充密码和邮箱。",
+      passwordModeTitle:"建议哪种密码", passwordModeAuto:"自动",
+      passwordModeGenerate:"新密码", passwordModeAccount:"账户密码",
+      passwordModeDesc:"自动：注册时用新密码，登录时用已保存密码。",
       autofillOpen:"启用自动填充", autofillOn:"已启用", autofillOff:"已关闭",
+      autofillOther:"其他服务", autofillService:"当前服务：{name}", autofillNoService:"未选择服务",
       autoSuggestHint:"在 Android 设置中选择 Paroli，而不是 Google。之后其他应用的密码框就会出现建议。",
       autoChromeHint:"如果建议出现在 Chrome 中，请打开 Chrome → 设置 → 自动填充服务 → “使用其他服务自动填充” → Paroli，然后重启 Chrome。同时关闭“提供保存密码和通行密钥”。",
       toastAutoFilled:"密码已自动生成",
@@ -976,13 +1032,14 @@
       emailDesc:"自动填充时会在邮箱字段中提供。",
       emailPh:"例如 ivan@mail.com",
       autoEmailLabel:"你的邮箱",
+      autofillHelp:"自动填充提示",
       lockTitle:"应用锁", lockDesc:"打开时要求设备密码、指纹或面容 ID。",
       lockEnable:"开启", lockDisable:"关闭", lockUnsupported:"设备未设置密码或生物识别",
       unlock:"解锁", unlockFail:"无法解锁", toastUnlocked:"应用已解锁"
     },
     ja: {
       title:"パスワード", subtitle:"サイトの条件に合わせた生成と個人用保管庫",
-      genTitle:"生成", passwordLabel:"パスワード", copy:"コピー", regen:"生成",
+      genTitle:"生成", passwordRules:"パスワードのルール", passwordLabel:"パスワード", copy:"コピー", regen:"生成",
       length:"長さ", optLower:"小文字 a-z", optUpper:"大文字 A-Z", optDigits:"数字 0-9",
       optSymbols:"記号 !@#$", optSimilar:"似た文字を除外（O, 0, l, 1）",
       optStrict:"厳格：各種類を1文字以上",
@@ -1012,8 +1069,12 @@
       accentSystem:"システム", accentBlue:"青", accentViolet:"紫",
       accentGreen:"緑", accentOrange:"オレンジ", accentPink:"ピンク",
       autofillTitle:"自動入力",
-      autofillDesc:"他のアプリで登録するときにパスワードを提案します。システム設定で一度サービスを有効にしてください。",
+      autofillDesc:"他のアプリでパスワードとメールを入力します。",
+      passwordModeTitle:"提案するパスワード", passwordModeAuto:"自動",
+      passwordModeGenerate:"新しいパスワード", passwordModeAccount:"アカウントのパスワード",
+      passwordModeDesc:"自動：登録時は新しいパスワード、ログイン時は保存済みを使用。",
       autofillOpen:"自動入力を有効にする", autofillOn:"有効", autofillOff:"無効",
+      autofillOther:"他のサービス", autofillService:"使用中のサービス：{name}", autofillNoService:"サービスが選択されていません",
       autoSuggestHint:"Android の設定で Google ではなく Paroli を選んでください。すると他のアプリのパスワード欄に候補が表示されます。",
       autoChromeHint:"候補が Chrome に表示される場合は、Chrome → 設定 → 自動入力サービス → 「別のサービスによる自動入力」 → Paroli を選び、Chrome を再起動してください。また「パスワードとパスキーの保存を提案する」もオフにしてください。",
       toastAutoFilled:"パスワードを自動生成しました",
@@ -1029,13 +1090,14 @@
       emailDesc:"自動入力時にメール欄に提案されます。",
       emailPh:"例：ivan@mail.com",
       autoEmailLabel:"あなたのメール",
+      autofillHelp:"自動入力のヒント",
       lockTitle:"アプリロック", lockDesc:"開くときに端末のパスワード、指紋、Face ID を要求します。",
       lockEnable:"有効にする", lockDisable:"無効にする", lockUnsupported:"端末にパスワードや生体認証が設定されていません",
       unlock:"ロック解除", unlockFail:"解除できませんでした", toastUnlocked:"アプリのロックを解除しました"
     },
     ko: {
       title:"비밀번호", subtitle:"사이트 규칙에 맞춘 생성기와 개인 금고",
-      genTitle:"생성기", passwordLabel:"비밀번호", copy:"복사", regen:"생성",
+      genTitle:"생성기", passwordRules:"비밀번호 규칙", passwordLabel:"비밀번호", copy:"복사", regen:"생성",
       length:"길이", optLower:"소문자 a-z", optUpper:"대문자 A-Z", optDigits:"숫자 0-9",
       optSymbols:"기호 !@#$", optSimilar:"비슷한 문자 제외 (O, 0, l, 1)",
       optStrict:"엄격: 각 유형 하나씩",
@@ -1065,8 +1127,12 @@
       accentSystem:"시스템", accentBlue:"파랑", accentViolet:"보라",
       accentGreen:"초록", accentOrange:"주황", accentPink:"분홍",
       autofillTitle:"자동 완성",
-      autofillDesc:"다른 앱에서 가입할 때 비밀번호를 제안합니다. 시스템 설정에서 서비스를 한 번 켜세요.",
+      autofillDesc:"다른 앱에서 비밀번호와 이메일을 채웁니다.",
+      passwordModeTitle:"추천할 비밀번호", passwordModeAuto:"자동",
+      passwordModeGenerate:"새 비밀번호", passwordModeAccount:"계정 비밀번호",
+      passwordModeDesc:"자동: 가입 시 새 비밀번호, 로그인 시 저장된 비밀번호.",
       autofillOpen:"자동 완성 켜기", autofillOn:"사용 중", autofillOff:"사용 안 함",
+      autofillOther:"다른 서비스", autofillService:"활성 서비스: {name}", autofillNoService:"선택된 서비스 없음",
       autoSuggestHint:"Android 설정에서 Google 대신 Paroli를 선택하세요. 그러면 다른 앱의 비밀번호 입력란에 추천이 표시됩니다.",
       autoChromeHint:"추천이 Chrome에 표시되면 Chrome → 설정 → 자동 완성 서비스 → “다른 서비스를 사용한 자동 완성” → Paroli를 선택하고 Chrome을 다시 시작하세요. 또한 “비밀번호와 패스키 저장 제안”도 끄세요.",
       toastAutoFilled:"비밀번호가 자동 생성됨",
@@ -1082,6 +1148,7 @@
       emailDesc:"자동 완성 시 이메일 필드에 제안됩니다.",
       emailPh:"예: ivan@mail.com",
       autoEmailLabel:"내 이메일",
+      autofillHelp:"자동 완성 팁",
       lockTitle:"앱 잠금", lockDesc:"열 때 기기 비밀번호, 지문 또는 Face ID를 요구합니다.",
       lockEnable:"사용", lockDisable:"사용 안 함", lockUnsupported:"기기에 비밀번호나 생체 인증이 없습니다",
       unlock:"잠금 해제", unlockFail:"잠금 해제 실패", toastUnlocked:"앱 잠금 해제됨"
@@ -1228,7 +1295,6 @@
     renderAccentButtons(currentAccent);
     updateAutofillStatus();
     updateLockStatus();
-    renderGeneratedList();
     syncEmailLabel();
   }
 
@@ -1358,15 +1424,8 @@
       lsSet(LOCK_KEY, next ? "1" : "0");
     }
     updateLockStatus();
-    if (next){
-      showLock(true);
-      try {
-        if (window.Android && typeof window.Android.unlock === "function") window.Android.unlock();
-      } catch(e){}
-    } else {
-      showLock(false);
-      toast(t("toastUnlocked"));
-    }
+    showLock(false);
+    toast(t("toastSaved"));
   });
 
   $("btnUnlock").addEventListener("click", function(){
@@ -1486,100 +1545,6 @@
 
   var entries = load();
 
-  /* ======================= СГЕНЕРИРОВАННЫЕ ======================= */
-  function loadGenerated(){
-    try {
-      var raw = lsGet(GENERATED_KEY);
-      if (!raw) return [];
-      var arr = JSON.parse(raw);
-      return Array.isArray(arr) ? arr : [];
-    } catch(e){ return []; }
-  }
-  function persistGenerated(list){
-    if (!lsSet(GENERATED_KEY, JSON.stringify(list))) toast(t("toastStoreFail"));
-  }
-  var generated = loadGenerated();
-
-  function rememberGenerated(pw){
-    if (!pw) return;
-    for (var i = 0; i < generated.length; i++){
-      if (generated[i].password === pw) return;
-    }
-    generated.unshift({ id: uid(), password: pw, createdAt: Date.now() });
-    if (generated.length > 50) generated = generated.slice(0, 50);
-    persistGenerated(generated);
-    renderGeneratedList();
-  }
-
-  function renderGeneratedList(){
-    var box = $("generatedList");
-    if (!box) return;
-    var count = $("generatedCount");
-    if (count) count.textContent = generated.length;
-    if (!generated.length){
-      box.innerHTML = '<div class="empty">' + t("generatedEmpty") + "</div>";
-      return;
-    }
-    box.innerHTML = generated.map(function(e){
-      return '' +
-        '<div class="entry" data-id="' + e.id + '">' +
-          '<div class="top"><div>' +
-            '<div class="site">' + t("generatedTitle") + '</div>' +
-            '<div class="login">' + escapeHtml(new Date(e.createdAt).toLocaleString(currentLang)) + '</div>' +
-          '</div></div>' +
-          '<div class="pass" data-visible="0">' + mask(e.password) + '</div>' +
-          '<div class="btns">' +
-            '<button class="ghost small act-reveal">' + t("show") + '</button>' +
-            '<button class="small act-copy">' + t("copyBtn") + '</button>' +
-            '<button class="del small act-del">' + t("delete") + '</button>' +
-          '</div>' +
-        '</div>';
-    }).join("");
-  }
-
-  function findGeneratedById(id){
-    for (var i = 0; i < generated.length; i++){
-      if (generated[i].id === id) return generated[i];
-    }
-    return null;
-  }
-
-  $("generatedList").addEventListener("click", function(ev){
-    var btn = ev.target.closest("button");
-    if (!btn) return;
-    var card = ev.target.closest(".entry");
-    if (!card) return;
-    var item = findGeneratedById(card.getAttribute("data-id"));
-    if (!item) return;
-
-    if (btn.classList.contains("act-reveal")){
-      var passEl = card.querySelector(".pass");
-      var visible = passEl.getAttribute("data-visible") === "1";
-      passEl.textContent = visible ? mask(item.password) : item.password;
-      passEl.setAttribute("data-visible", visible ? "0" : "1");
-      btn.textContent = visible ? t("show") : t("hide");
-    } else if (btn.classList.contains("act-copy")){
-      copyText(item.password);
-    } else if (btn.classList.contains("act-del")){
-      if (confirm(t("confirmGeneratedDelete"))){
-        generated = generated.filter(function(x){ return x.id !== item.id; });
-        persistGenerated(generated);
-        renderGeneratedList();
-        toast(t("toastGeneratedRemoved"));
-      }
-    }
-  });
-
-  $("btnClearGenerated").addEventListener("click", function(){
-    if (!generated.length){ toast(t("generatedEmpty")); return; }
-    if (confirm(t("generatedClear"))){
-      generated = [];
-      persistGenerated(generated);
-      renderGeneratedList();
-      toast(t("toastGeneratedCleared"));
-    }
-  });
-
   function syncEmail(){
     var value = $("emailInput").value.trim();
     if (!lsSet(EMAIL_KEY, value)) toast(t("toastStoreFail"));
@@ -1696,7 +1661,6 @@
     lastPw = generate();
     $("genOut").value = lastPw;
     renderStrength(lastPw);
-    rememberGenerated(lastPw);
   }
   $("len").addEventListener("input", function(){
     $("lenVal").textContent = this.value;
@@ -1752,25 +1716,8 @@
     }
   }
 
-  function maybeSuggestPassword(){
-    var site = $("saveSite").value.trim();
-    var login = $("saveLogin").value.trim();
-    var field = $("savePass");
-    if (field.value || !site || !login) return;
-    if ($("dupHint").classList.contains("show")) return;
-    var suggested = generate();
-    if (!suggested) return;
-    field.value = suggested;
-    field.type = "text";
-    lastPw = suggested;
-    renderStrength(suggested);
-    rememberGenerated(suggested);
-    toast(t("toastAutoFilled"));
-  }
-
-  $("saveSite").addEventListener("input", function(){ checkDup(); maybeSuggestPassword(); });
-  $("saveLogin").addEventListener("input", function(){ checkDup(); maybeSuggestPassword(); });
-  $("savePass").addEventListener("focus", maybeSuggestPassword);
+  $("saveSite").addEventListener("input", checkDup);
+  $("saveLogin").addEventListener("input", checkDup);
 
   /* ======================= СОХРАНЕНИЕ ======================= */
   $("btnSave").addEventListener("click", function(){

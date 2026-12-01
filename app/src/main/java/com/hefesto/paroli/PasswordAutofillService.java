@@ -15,6 +15,8 @@ import android.service.autofill.SaveCallback;
 import android.service.autofill.SaveInfo;
 import android.service.autofill.SaveRequest;
 import android.text.InputType;
+import android.util.Pair;
+import android.view.ViewStructure;
 import android.view.autofill.AutofillId;
 import android.view.autofill.AutofillValue;
 import android.widget.RemoteViews;
@@ -44,6 +46,9 @@ public class PasswordAutofillService extends AutofillService {
         String packageName;
         String webDomain;
         final List<AutofillId> passwordIds = new ArrayList<>();
+        final List<AutofillId> newPasswordIds = new ArrayList<>();
+        final List<AutofillId> currentPasswordIds = new ArrayList<>();
+        final List<AutofillId> unknownPasswordIds = new ArrayList<>();
         final List<AutofillId> usernameIds = new ArrayList<>();
         final List<AutofillId> emailIds = new ArrayList<>();
     }
@@ -81,10 +86,34 @@ public class PasswordAutofillService extends AutofillService {
             }
 
             if (!parsed.passwordIds.isEmpty()) {
-                for (AutofillId passwordId : parsed.passwordIds) {
+                boolean hasNew = !parsed.newPasswordIds.isEmpty();
+                boolean hasCurrent = !parsed.currentPasswordIds.isEmpty();
+                boolean suggestGenerated = hasNew || !hasCurrent;
+                boolean suggestAccount = hasCurrent || !hasNew;
+
+                List<AutofillId> generatedTargets = new ArrayList<>();
+                if (hasNew) {
+                    generatedTargets.addAll(parsed.newPasswordIds);
+                    generatedTargets.addAll(parsed.unknownPasswordIds);
+                } else {
+                    generatedTargets.addAll(parsed.passwordIds);
+                }
+
+                List<AutofillId> accountTargets = new ArrayList<>();
+                if (hasCurrent) {
+                    accountTargets.addAll(parsed.currentPasswordIds);
+                    accountTargets.addAll(parsed.unknownPasswordIds);
+                } else {
+                    accountTargets.addAll(parsed.passwordIds);
+                }
+
+                if (suggestGenerated) {
+                    String generated = generatePassword();
                     Dataset.Builder dataset = new Dataset.Builder();
-                    dataset.setValue(passwordId, AutofillValue.forText(generatePassword()),
-                            presentation(localized(R.string.autofill_generate)));
+                    for (AutofillId id : generatedTargets) {
+                        dataset.setValue(id, AutofillValue.forText(generated),
+                                presentation(localized(R.string.autofill_generate)));
+                    }
                     response.addDataset(dataset.build());
                     anyDataset = true;
                 }
@@ -92,15 +121,17 @@ public class PasswordAutofillService extends AutofillService {
                 String app = parsed.packageName != null ? parsed.packageName : "";
                 String domain = parsed.webDomain != null ? parsed.webDomain : "";
                 List<Entry> entries = loadEntries(app, domain);
-                for (Entry entry : entries) {
-                    for (AutofillId passwordId : parsed.passwordIds) {
+                if (suggestAccount) {
+                    for (Entry entry : entries) {
                         Dataset.Builder dataset = new Dataset.Builder();
                         String label = entry.site + " · " + (entry.login.isEmpty() ? "•••" : entry.login);
                         if (!parsed.usernameIds.isEmpty()) {
                             dataset.setValue(parsed.usernameIds.get(0), AutofillValue.forText(entry.login),
                                     presentation(entry.login));
                         }
-                        dataset.setValue(passwordId, AutofillValue.forText(entry.password), presentation(label));
+                        for (AutofillId id : accountTargets) {
+                            dataset.setValue(id, AutofillValue.forText(entry.password), presentation(label));
+                        }
                         response.addDataset(dataset.build());
                         anyDataset = true;
                     }
@@ -136,8 +167,10 @@ public class PasswordAutofillService extends AutofillService {
                 String password = firstValue(structure, parsed.passwordIds);
                 if (password != null && !password.isEmpty()) {
                     String login = firstValue(structure, parsed.usernameIds);
-                    String site = parsed.packageName != null && !parsed.packageName.isEmpty()
-                            ? parsed.packageName : "app";
+                    String site = parsed.webDomain != null && !parsed.webDomain.isEmpty()
+                            ? parsed.webDomain
+                            : (parsed.packageName != null && !parsed.packageName.isEmpty()
+                                    ? parsed.packageName : "app");
                     saveEntry(site, login == null ? "" : login, password);
                 }
             }
@@ -175,12 +208,17 @@ public class PasswordAutofillService extends AutofillService {
         boolean password = false;
         boolean username = false;
         boolean email = false;
+        boolean newPassword = false;
+        boolean currentPassword = false;
         String[] hints = node.getAutofillHints();
         if (hints != null) {
             for (String hint : hints) {
                 if (hint == null) continue;
-                String h = hint.toLowerCase();
-                if (h.contains("password")) password = true;
+                String h = fieldToken(hint);
+                int flags = passwordFlags(h);
+                if ((flags & 1) != 0) password = true;
+                if ((flags & 2) != 0 || h.contains("signup") || h.contains("register")) newPassword = true;
+                if ((flags & 4) != 0 || h.contains("signin") || h.contains("login")) currentPassword = true;
                 if (h.contains("username") || h.contains("login")) username = true;
                 if (h.contains("email")) {
                     username = true;
@@ -200,10 +238,59 @@ public class PasswordAutofillService extends AutofillService {
             email = true;
         }
 
+        String idEntry = node.getIdEntry();
+        if (idEntry != null) {
+            int flags = passwordFlags(idEntry);
+            if ((flags & 1) != 0) password = true;
+            if ((flags & 2) != 0) newPassword = true;
+            if ((flags & 4) != 0) currentPassword = true;
+        }
+        CharSequence hintText = node.getHint();
+        if (hintText != null) {
+            int flags = passwordFlags(hintText.toString());
+            if ((flags & 1) != 0) password = true;
+            if ((flags & 2) != 0) newPassword = true;
+            if ((flags & 4) != 0) currentPassword = true;
+        }
+
+        ViewStructure.HtmlInfo htmlInfo = node.getHtmlInfo();
+        if (htmlInfo != null) {
+            List<Pair<String, String>> attributes = htmlInfo.getAttributes();
+            if (attributes != null) {
+                for (Pair<String, String> attribute : attributes) {
+                    if (attribute == null) continue;
+                    String name = fieldToken(attribute.first);
+                    String value = fieldToken(attribute.second);
+                    if ("type".equals(name) && "password".equals(value)) password = true;
+                    if ("autocomplete".equals(name)) {
+                        if (value.contains("password")) password = true;
+                        if (value.contains("newpassword")) newPassword = true;
+                        if (value.contains("currentpassword")) currentPassword = true;
+                        if (value.contains("username")) username = true;
+                        if (value.contains("email")) {
+                            username = true;
+                            email = true;
+                        }
+                    }
+                    if ("name".equals(name) || "id".equals(name)) {
+                        int flags = passwordFlags(value);
+                        if ((flags & 1) != 0) password = true;
+                        if ((flags & 2) != 0) newPassword = true;
+                        if ((flags & 4) != 0) currentPassword = true;
+                    }
+                }
+            }
+        }
+        if (newPassword) currentPassword = false;
+
         AutofillId id = node.getAutofillId();
         if (id != null) {
-            if (password) addUnique(parsed.passwordIds, id);
-            else {
+            if (password) {
+                addUnique(parsed.passwordIds, id);
+                if (newPassword) addUnique(parsed.newPasswordIds, id);
+                else if (currentPassword) addUnique(parsed.currentPasswordIds, id);
+                else addUnique(parsed.unknownPasswordIds, id);
+            } else {
                 if (username) addUnique(parsed.usernameIds, id);
                 if (email) addUnique(parsed.emailIds, id);
             }
@@ -211,6 +298,23 @@ public class PasswordAutofillService extends AutofillService {
 
         int children = node.getChildCount();
         for (int i = 0; i < children; i++) traverse(node.getChildAt(i), parsed);
+    }
+
+    private String fieldToken(String value) {
+        if (value == null) return "";
+        return value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+    }
+
+    private int passwordFlags(String value) {
+        String token = fieldToken(value);
+        if (token.isEmpty()) return 0;
+        int flags = 0;
+        if (token.contains("password") || token.contains("passwd") || token.contains("pwd")) flags |= 1;
+        if (token.contains("new") || token.contains("confirm") || token.contains("repeat")
+                || token.contains("signup") || token.contains("register") || token.contains("create")) flags |= 2;
+        if (token.contains("current") || token.contains("old") || token.contains("signin")
+                || token.contains("login")) flags |= 4;
+        return flags;
     }
 
     private void addUnique(List<AutofillId> list, AutofillId id) {

@@ -5,7 +5,6 @@ import android.app.KeyguardManager;
 import android.content.ComponentName;
 import android.content.ContentValues;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Color;
@@ -167,6 +166,13 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        refreshAutofillStatus();
+    }
+
+    @Override
     protected void onStop() {
         super.onStop();
         lockApp();
@@ -202,19 +208,12 @@ public class MainActivity extends Activity {
     }
 
     private void startUnlock() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && isLockSupported()) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && isLockSupported()) {
             BiometricPrompt.Builder builder = new BiometricPrompt.Builder(this)
                     .setTitle(getString(R.string.unlock_title))
-                    .setDescription(getString(R.string.unlock_desc))
-                    .setNegativeButton(getString(R.string.unlock_cancel), getMainExecutor(),
-                            new DialogInterface.OnClickListener() {
-                                @Override
-                                public void onClick(DialogInterface dialog, int which) {
-                                    notifyUnlock(false);
-                                }
-                            });
+                    .setDescription(getString(R.string.unlock_desc));
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                builder.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG
+                builder.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK
                         | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
             } else {
                 builder.setDeviceCredentialAllowed(true);
@@ -371,10 +370,15 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void setLockEnabled(boolean enabled) {
+        public void setLockEnabled(final boolean enabled) {
             MainActivity.this.getSharedPreferences("vault", Context.MODE_PRIVATE).edit()
                     .putBoolean(LOCK_KEY, enabled).apply();
-            applySecureFlag(enabled);
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    applySecureFlag(enabled);
+                }
+            });
         }
 
         @JavascriptInterface
