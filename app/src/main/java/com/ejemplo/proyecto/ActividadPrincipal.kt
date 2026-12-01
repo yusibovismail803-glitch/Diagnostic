@@ -29,6 +29,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -164,6 +166,20 @@ private val accentChoices = listOf(
 )
 
 private val themeModes = listOf("Система", "Светлая", "Тёмная")
+
+private val languageChoices = listOf(
+    "system" to "Язык системы",
+    "ru" to "Русский",
+    "en" to "English",
+    "es" to "Español",
+    "pt" to "Português",
+    "de" to "Deutsch",
+    "fr" to "Français",
+    "it" to "Italiano",
+    "tr" to "Türkçe",
+    "uk" to "Українська",
+    "zh" to "中文"
+)
 
 private fun blackDarkScheme(base: ColorScheme): ColorScheme = darkColorScheme(
     primary = base.primary,
@@ -448,6 +464,11 @@ private fun DiagnosticApp(
     var themeMode by remember {
         mutableStateOf(prefs.getInt("theme_mode", 0).coerceIn(0, themeModes.lastIndex))
     }
+    var languageCode by remember {
+        val saved = prefs.getString("language_code", "system") ?: "system"
+        mutableStateOf(if (languageChoices.any { it.first == saved }) saved else "system")
+    }
+    appLanguageOverride = languageCode
     var showSettings by remember { mutableStateOf(false) }
     val dark = when (themeMode) {
         1 -> false
@@ -479,6 +500,7 @@ private fun DiagnosticApp(
                 SettingsScreen(
                     selected = accentIndex,
                     themeMode = themeMode,
+                    languageCode = languageCode,
                     onSelect = { index ->
                         accentIndex = index
                         prefs.edit().putInt("accent_index", index).apply()
@@ -486,6 +508,11 @@ private fun DiagnosticApp(
                     onThemeSelect = { index ->
                         themeMode = index
                         prefs.edit().putInt("theme_mode", index).apply()
+                    },
+                    onLanguageSelect = { code ->
+                        languageCode = code
+                        appLanguageOverride = code
+                        prefs.edit().putString("language_code", code).apply()
                     },
                     onBack = { showSettings = false }
                 )
@@ -626,12 +653,15 @@ private fun Text(
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SettingsScreen(
     selected: Int,
     themeMode: Int,
+    languageCode: String,
     onSelect: (Int) -> Unit,
     onThemeSelect: (Int) -> Unit,
+    onLanguageSelect: (String) -> Unit,
     onBack: () -> Unit
 ) {
     Column(
@@ -652,6 +682,20 @@ private fun SettingsScreen(
             Column(modifier = Modifier.weight(1f)) {
                 Text("НАСТРОЙКИ", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                 Text("Оформление", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            }
+        }
+        SectionCard("Язык", "По умолчанию используется язык системы") {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                languageChoices.forEach { (code, label) ->
+                    FilterChip(
+                        selected = code == languageCode,
+                        onClick = { onLanguageSelect(code) },
+                        label = { Text(if (code == "system") tr(label) else label) }
+                    )
+                }
             }
         }
         SectionCard("Тема", "Светлая, тёмная или как в системе") {

@@ -1505,7 +1505,13 @@ private val translations: Map<String, Map<String, String>> = mapOf(
     ),
 )
 
-internal fun appLanguage(): String = Locale.getDefault().language
+@Volatile
+internal var appLanguageOverride: String = "system"
+
+internal fun appLanguage(): String {
+    val override = appLanguageOverride
+    return if (override == "system") Locale.getDefault().language else override
+}
 
 internal fun tr(text: String): String {
     val language = appLanguage()
