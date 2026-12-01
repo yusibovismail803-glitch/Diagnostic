@@ -4,4 +4,7 @@
   <string name="autofill_generate">Сгенерировать пароль</string>
   <string name="autofill_saved">Сохранённый пароль</string>
   <string name="autofill_settings_error">Не удалось открыть настройки автозаполнения</string>
+  <string name="unlock_title">Разблокировать Пароли</string>
+  <string name="unlock_desc">Подтвердите пароль устройства, отпечаток или Face ID</string>
+  <string name="unlock_cancel">Отмена</string>
 </resources>

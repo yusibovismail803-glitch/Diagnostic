@@ -137,6 +137,13 @@
   .foot{display:flex;gap:clamp(7px,2vw,8px);margin-top:6px;flex-wrap:wrap}
   .foot button{flex:1 1 130px}
   .note{font-size:clamp(.7rem,2.2vw,.74rem);color:var(--muted);text-align:center;margin-top:clamp(10px,3vw,14px);line-height:1.5}
+  [hidden]{display:none!important}
+  .lock-overlay{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;overflow:auto;padding:calc(20px + var(--safe-top)) calc(16px + var(--safe-right)) calc(20px + var(--safe-bottom)) calc(16px + var(--safe-left));background:rgba(6,9,18,.97)}
+  .lock-card{width:100%;max-width:420px;background:var(--surface2);border:1px solid var(--outline);border-radius:22px;padding:clamp(20px,6vw,28px);text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+  .lock-mark{width:54px;height:54px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.4rem;color:var(--onAccent)}
+  .lock-card h2{margin:0 0 9px;font-size:clamp(1.15rem,4vw,1.4rem)}
+  .lock-card p{margin:0 0 18px}
+  .lock-card button{width:100%;padding:14px 16px}
   @media (max-height:520px) and (orientation:landscape){
     :root{--pad-top:8px;--pad-bottom:24px}
     .topbar{margin-bottom:4px}
@@ -254,6 +261,13 @@
       <div class="chrome-help" data-i18n="autoChromeHint">Если подсказка появляется в Google Chrome, откройте Chrome → Настройки → Службы автозаполнения → «Автозаполнение с использованием другой службы» → «Пароли» и перезапустите Chrome. Выключите «Предлагать сохранять пароли и ключи доступа», иначе подсказки будут только от Google.</div>
       <div class="muted smalltext" id="autofillServiceName"></div>
     </div>
+    <div class="settings-row" style="margin-bottom:12px">
+      <div style="min-width:0;flex:1 1 220px">
+        <div class="card-h3" data-i18n="lockTitle">Блокировка приложения</div>
+        <div class="muted smalltext" id="lockDesc">Запрашивать пароль устройства, отпечаток или Face ID при открытии.</div>
+      </div>
+      <button class="small" id="btnLock">—</button>
+    </div>
     <div class="field">
       <label data-i18n="accentTitle">Акцентный цвет</label>
       <div class="accent-row" id="accentRow"></div>
@@ -261,6 +275,15 @@
   </section>
 
   <p class="note" data-i18n="note">Данные хранятся только на этом устройстве, в памяти браузера. Это личное хранилище — не передавайте его никому.</p>
+</div>
+
+<div class="lock-overlay" id="lockOverlay" hidden>
+  <div class="lock-card">
+    <div class="lock-mark">P</div>
+    <h2 data-i18n="lockTitle">Блокировка приложения</h2>
+    <p class="muted" data-i18n="lockDesc">Запрашивать пароль устройства, отпечаток или Face ID при открытии.</p>
+    <button id="btnUnlock" data-i18n="unlock">Разблокировать</button>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -272,6 +295,7 @@
   var STORAGE_KEY = "vault.entries.v1";
   var LANG_KEY = "vault.lang.v1";
   var ACCENT_KEY = "vault.accent.v1";
+  var LOCK_KEY = "vault.lock.v1";
   var ACCENTS = [
     ["system","#6c8cff","accentSystem"],
     ["blue","#3b82f6","accentBlue"],
@@ -335,10 +359,13 @@
       autoSuggestHint:"В настройках Android выберите «Пароли», не Google. После этого предложение появится в поле пароля другого приложения.",
       autoChromeHint:"Если подсказка появляется в Google Chrome, откройте Chrome → Настройки → Службы автозаполнения → «Автозаполнение с использованием другой службы» → «Пароли» и перезапустите Chrome. Выключите «Предлагать сохранять пароли и ключи доступа», иначе подсказки будут только от Google.",
       autofillOther:"Другой сервис", autofillService:"Активный сервис: {name}", autofillNoService:"Сервис не выбран",
-      toastAutoFilled:"Пароль подобран автоматически"
+      toastAutoFilled:"Пароль подобран автоматически",
+      lockTitle:"Блокировка приложения", lockDesc:"Запрашивать пароль устройства, отпечаток или Face ID при открытии.",
+      lockEnable:"Включить", lockDisable:"Выключить", lockUnsupported:"На устройстве не настроен пароль или биометрия",
+      unlock:"Разблокировать", unlockFail:"Не удалось разблокировать", toastUnlocked:"Приложение разблокировано"
     },
     en: {
-      title:"parols", subtitle:"Generator for site rules and a personal vault",
+      title:"Parols", subtitle:"Generator for site rules and a personal vault",
       genTitle:"Generator", passwordLabel:"Password", copy:"Copy", regen:"Generate",
       length:"Length", optLower:"Lowercase a-z", optUpper:"Uppercase A-Z", optDigits:"Digits 0-9",
       optSymbols:"Symbols !@#$", optSimilar:"No look-alike characters (O, 0, l, 1)",
@@ -371,10 +398,13 @@
       autofillTitle:"Autofill",
       autofillDesc:"Enable the service once here. Then generated or saved passwords will be offered when you register in other apps.",
       autofillOpen:"Enable autofill", autofillOn:"Enabled", autofillOff:"Disabled",
-      autoSuggestHint:"In Android settings choose parols, not Google. Then suggestions will appear in other apps' password fields.",
-      autoChromeHint:"If the prompt appears in Google Chrome, open Chrome → Settings → Autofill services → “Autofill using another service” → parols and restart Chrome. Turn off “Offer to save passwords and passkeys”, otherwise only Google will suggest passwords.",
+      autoSuggestHint:"In Android settings choose Parols, not Google. Then suggestions will appear in other apps' password fields.",
+      autoChromeHint:"If the prompt appears in Google Chrome, open Chrome → Settings → Autofill services → “Autofill using another service” → Parols and restart Chrome. Turn off “Offer to save passwords and passkeys”, otherwise only Google will suggest passwords.",
       autofillOther:"Other service", autofillService:"Active service: {name}", autofillNoService:"No service selected",
-      toastAutoFilled:"Password generated automatically"
+      toastAutoFilled:"Password generated automatically",
+      lockTitle:"App lock", lockDesc:"Require device password, fingerprint or face unlock when opening.",
+      lockEnable:"Enable", lockDisable:"Disable", lockUnsupported:"No device password or biometrics configured",
+      unlock:"Unlock", unlockFail:"Could not unlock", toastUnlocked:"App unlocked"
     },
     es: {
       title:"Contraseñas", subtitle:"Generador según los requisitos de cada sitio y almacén personal",
@@ -412,7 +442,10 @@
       autofillOpen:"Activar autocompletar", autofillOn:"Activado", autofillOff:"Desactivado",
       autoSuggestHint:"En los ajustes de Android elige Paroli, no Google. Así las sugerencias aparecerán en los campos de contraseña de otras apps.",
       autoChromeHint:"Si la sugerencia aparece en Chrome, abre Chrome → Ajustes → Servicios de autocompletado → «Autocompletar con otro servicio» → Paroli y reinicia Chrome. También desactiva «Ofrecer guardar contraseñas y claves de acceso».",
-      toastAutoFilled:"Contraseña generada automáticamente"
+      toastAutoFilled:"Contraseña generada automáticamente",
+      lockTitle:"Bloqueo de la app", lockDesc:"Pedir contraseña del dispositivo, huella o Face ID al abrir.",
+      lockEnable:"Activar", lockDisable:"Desactivar", lockUnsupported:"El dispositivo no tiene contraseña ni biometría",
+      unlock:"Desbloquear", unlockFail:"No se pudo desbloquear", toastUnlocked:"App desbloqueada"
     },
     fr: {
       title:"Mots de passe", subtitle:"Générateur selon les règles des sites et coffre personnel",
@@ -450,7 +483,10 @@
       autofillOpen:"Activer le remplissage auto", autofillOn:"Activé", autofillOff:"Désactivé",
       autoSuggestHint:"Dans les paramètres Android, choisissez Paroli, pas Google. Les suggestions apparaîtront alors dans les champs de mot de passe des autres applications.",
       autoChromeHint:"Si la suggestion apparaît dans Chrome, ouvrez Chrome → Paramètres → Services de remplissage automatique → « Remplissage automatique avec un autre service » → Paroli, puis redémarrez Chrome. Désactivez aussi « Proposer d’enregistrer les mots de passe et les clés d’accès ».",
-      toastAutoFilled:"Mot de passe généré automatiquement"
+      toastAutoFilled:"Mot de passe généré automatiquement",
+      lockTitle:"Verrouillage de l'app", lockDesc:"Demander le mot de passe de l'appareil, l'empreinte ou Face ID à l'ouverture.",
+      lockEnable:"Activer", lockDisable:"Désactiver", lockUnsupported:"Aucun mot de passe ou biométrie configuré",
+      unlock:"Déverrouiller", unlockFail:"Impossible de déverrouiller", toastUnlocked:"App déverrouillée"
     },
     de: {
       title:"Passwörter", subtitle:"Generator nach Website-Regeln und persönlicher Tresor",
@@ -488,7 +524,10 @@
       autofillOpen:"Autofill aktivieren", autofillOn:"Aktiviert", autofillOff:"Deaktiviert",
       autoSuggestHint:"Wähle in den Android-Einstellungen Paroli, nicht Google. Danach erscheinen Vorschläge in Passwortfeldern anderer Apps.",
       autoChromeHint:"Wenn der Vorschlag in Chrome erscheint, öffne Chrome → Einstellungen → Autofill-Dienste → „Autofill mit einem anderen Dienst“ → Paroli und starte Chrome neu. Deaktiviere auch „Passwörter und Passkeys speichern anbieten“.",
-      toastAutoFilled:"Passwort automatisch erzeugt"
+      toastAutoFilled:"Passwort automatisch erzeugt",
+      lockTitle:"App-Sperre", lockDesc:"Beim Öffnen Geräte-Passwort, Fingerabdruck oder Gesicht verlangen.",
+      lockEnable:"Aktivieren", lockDisable:"Deaktivieren", lockUnsupported:"Kein Geräte-Passwort oder Biometrie eingerichtet",
+      unlock:"Entsperren", unlockFail:"Entsperren fehlgeschlagen", toastUnlocked:"App entsperrt"
     },
     pt: {
       title:"Senhas", subtitle:"Gerador conforme as regras dos sites e cofre pessoal",
@@ -526,7 +565,10 @@
       autofillOpen:"Ativar preenchimento automático", autofillOn:"Ativado", autofillOff:"Desativado",
       autoSuggestHint:"Nas configurações do Android, escolha Paroli, não Google. Assim as sugestões aparecerão nos campos de senha de outros apps.",
       autoChromeHint:"Se a sugestão aparecer no Chrome, abra Chrome → Configurações → Serviços de preenchimento automático → «Preenchimento automático com outro serviço» → Paroli e reinicie o Chrome. Também desative «Oferecer salvar senhas e chaves de acesso».",
-      toastAutoFilled:"Senha gerada automaticamente"
+      toastAutoFilled:"Senha gerada automaticamente",
+      lockTitle:"Bloqueio do app", lockDesc:"Pedir senha do dispositivo, impressão digital ou Face ID ao abrir.",
+      lockEnable:"Ativar", lockDisable:"Desativar", lockUnsupported:"Sem senha ou biometria configurada",
+      unlock:"Desbloquear", unlockFail:"Não foi possível desbloquear", toastUnlocked:"App desbloqueada"
     },
     it: {
       title:"Password", subtitle:"Generatore secondo i requisiti dei siti e cassaforte personale",
@@ -564,7 +606,10 @@
       autofillOpen:"Attiva compilazione automatica", autofillOn:"Attivato", autofillOff:"Disattivato",
       autoSuggestHint:"Nelle impostazioni Android scegli Paroli, non Google. Così i suggerimenti compariranno nei campi password delle altre app.",
       autoChromeHint:"Se il suggerimento compare in Chrome, apri Chrome → Impostazioni → Servizi di compilazione automatica → «Compilazione automatica con un altro servizio» → Paroli e riavvia Chrome. Disattiva anche «Offri di salvare password e chiavi di accesso».",
-      toastAutoFilled:"Password generata automaticamente"
+      toastAutoFilled:"Password generata automaticamente",
+      lockTitle:"Blocco app", lockDesc:"Richiedi password del dispositivo, impronta o Face ID all'apertura.",
+      lockEnable:"Attiva", lockDisable:"Disattiva", lockUnsupported:"Nessuna password o biometria configurata",
+      unlock:"Sblocca", unlockFail:"Impossibile sbloccare", toastUnlocked:"App sbloccata"
     },
     uk: {
       title:"Паролі", subtitle:"Генератор за вимогами сайтів і особисте сховище",
@@ -602,7 +647,10 @@
       autofillOpen:"Увімкнути автозаповнення", autofillOn:"Увімкнено", autofillOff:"Вимкнено",
       autoSuggestHint:"У налаштуваннях Android виберіть «Паролі», не Google. Після цього підказки з'являться у полях пароля інших застосунків.",
       autoChromeHint:"Якщо підказка з'являється у Chrome, відкрийте Chrome → Налаштування → Служби автозаповнення → «Автозаповнення через інший сервіс» → «Паролі» і перезапустіть Chrome. Також вимкніть «Пропонувати зберігати паролі та ключі доступу».",
-      toastAutoFilled:"Пароль згенеровано автоматично"
+      toastAutoFilled:"Пароль згенеровано автоматично",
+      lockTitle:"Блокування застосунку", lockDesc:"Запитувати пароль пристрою, відбиток або Face ID при відкритті.",
+      lockEnable:"Увімкнути", lockDisable:"Вимкнути", lockUnsupported:"На пристрої не налаштовано пароль або біометрію",
+      unlock:"Розблокувати", unlockFail:"Не вдалося розблокувати", toastUnlocked:"Застосунок розблоковано"
     },
     pl: {
       title:"Hasła", subtitle:"Generator według wymagań stron i osobisty sejf",
@@ -640,7 +688,10 @@
       autofillOpen:"Włącz autouzupełnianie", autofillOn:"Włączone", autofillOff:"Wyłączone",
       autoSuggestHint:"W ustawieniach Androida wybierz Paroli, nie Google. Wtedy podpowiedzi pojawią się w polach hasła innych aplikacji.",
       autoChromeHint:"Jeśli podpowiedź pojawia się w Chrome, otwórz Chrome → Ustawienia → Usługi autouzupełniania → «Autouzupełnianie z inną usługą» → Paroli i zrestartuj Chrome. Wyłącz też «Oferuj zapisywanie haseł i kluczy dostępu».",
-      toastAutoFilled:"Hasło wygenerowane automatycznie"
+      toastAutoFilled:"Hasło wygenerowane automatycznie",
+      lockTitle:"Blokada aplikacji", lockDesc:"Wymagaj hasła urządzenia, odcisku palca lub Face ID przy otwarciu.",
+      lockEnable:"Włącz", lockDisable:"Wyłącz", lockUnsupported:"Urządzenie nie ma hasła ani biometrii",
+      unlock:"Odblokuj", unlockFail:"Nie udało się odblokować", toastUnlocked:"Aplikacja odblokowana"
     },
     tr: {
       title:"Şifreler", subtitle:"Site kurallarına göre üretici ve kişisel kasa",
@@ -678,7 +729,10 @@
       autofillOpen:"Otomatik doldurmayı aç", autofillOn:"Etkin", autofillOff:"Devre dışı",
       autoSuggestHint:"Android ayarlarında Google yerine Paroli'yi seçin. Böylece öneriler diğer uygulamaların şifre alanlarında görünür.",
       autoChromeHint:"Öneri Chrome'da görünüyorsa Chrome → Ayarlar → Otomatik doldurma hizmetleri → «Başka bir hizmetle otomatik doldurma» → Paroli yolunu izleyip Chrome'u yeniden başlatın. Ayrıca «Şifreleri ve erişim anahtarlarını kaydetmeyi öner» seçeneğini kapatın.",
-      toastAutoFilled:"Şifre otomatik oluşturuldu"
+      toastAutoFilled:"Şifre otomatik oluşturuldu",
+      lockTitle:"Uygulama kilidi", lockDesc:"Açılırken cihaz şifresi, parmak izi veya Face ID iste.",
+      lockEnable:"Aç", lockDisable:"Kapat", lockUnsupported:"Cihazda şifre veya biyometri yok",
+      unlock:"Kilidi aç", unlockFail:"Kilit açılamadı", toastUnlocked:"Uygulama açıldı"
     },
     ar: {
       title:"كلمات المرور", subtitle:"مولّد وفق شروط المواقع وخزنة شخصية",
@@ -716,7 +770,10 @@
       autofillOpen:"تفعيل الإملاء التلقائي", autofillOn:"مُفعّل", autofillOff:"مُعطّل",
       autoSuggestHint:"في إعدادات Android اختر Paroli وليس Google. بعدها ستظهر الاقتراحات في حقول كلمات المرور بالتطبيقات الأخرى.",
       autoChromeHint:"إذا ظهر الاقتراح في Chrome، افتح Chrome ← الإعدادات ← خدمات الإملاء التلقائي ← «الإملاء التلقائي باستخدام خدمة أخرى» ← Paroli ثم أعد تشغيل Chrome. وأطفئ أيضًا «اقتراح حفظ كلمات المرور ومفاتيح الوصول».",
-      toastAutoFilled:"تم توليد كلمة المرور تلقائيًا"
+      toastAutoFilled:"تم توليد كلمة المرور تلقائيًا",
+      lockTitle:"قفل التطبيق", lockDesc:"اطلب كلمة مرور الجهاز أو بصمة الإصبع أو Face ID عند الفتح.",
+      lockEnable:"تفعيل", lockDisable:"إيقاف", lockUnsupported:"لم يتم إعداد كلمة مرور أو بصمة على الجهاز",
+      unlock:"فتح القفل", unlockFail:"تعذر فتح القفل", toastUnlocked:"تم فتح التطبيق"
     },
     zh: {
       title:"密码", subtitle:"按网站要求生成密码，并安全保存",
@@ -754,7 +811,10 @@
       autofillOpen:"启用自动填充", autofillOn:"已启用", autofillOff:"已关闭",
       autoSuggestHint:"在 Android 设置中选择 Paroli，而不是 Google。之后其他应用的密码框就会出现建议。",
       autoChromeHint:"如果建议出现在 Chrome 中，请打开 Chrome → 设置 → 自动填充服务 → “使用其他服务自动填充” → Paroli，然后重启 Chrome。同时关闭“提供保存密码和通行密钥”。",
-      toastAutoFilled:"密码已自动生成"
+      toastAutoFilled:"密码已自动生成",
+      lockTitle:"应用锁", lockDesc:"打开时要求设备密码、指纹或面容 ID。",
+      lockEnable:"开启", lockDisable:"关闭", lockUnsupported:"设备未设置密码或生物识别",
+      unlock:"解锁", unlockFail:"无法解锁", toastUnlocked:"应用已解锁"
     },
     ja: {
       title:"パスワード", subtitle:"サイトの条件に合わせた生成と個人用保管庫",
@@ -792,7 +852,10 @@
       autofillOpen:"自動入力を有効にする", autofillOn:"有効", autofillOff:"無効",
       autoSuggestHint:"Android の設定で Google ではなく Paroli を選んでください。すると他のアプリのパスワード欄に候補が表示されます。",
       autoChromeHint:"候補が Chrome に表示される場合は、Chrome → 設定 → 自動入力サービス → 「別のサービスによる自動入力」 → Paroli を選び、Chrome を再起動してください。また「パスワードとパスキーの保存を提案する」もオフにしてください。",
-      toastAutoFilled:"パスワードを自動生成しました"
+      toastAutoFilled:"パスワードを自動生成しました",
+      lockTitle:"アプリロック", lockDesc:"開くときに端末のパスワード、指紋、Face ID を要求します。",
+      lockEnable:"有効にする", lockDisable:"無効にする", lockUnsupported:"端末にパスワードや生体認証が設定されていません",
+      unlock:"ロック解除", unlockFail:"解除できませんでした", toastUnlocked:"アプリのロックを解除しました"
     },
     ko: {
       title:"비밀번호", subtitle:"사이트 규칙에 맞춘 생성기와 개인 금고",
@@ -830,7 +893,10 @@
       autofillOpen:"자동 완성 켜기", autofillOn:"사용 중", autofillOff:"사용 안 함",
       autoSuggestHint:"Android 설정에서 Google 대신 Paroli를 선택하세요. 그러면 다른 앱의 비밀번호 입력란에 추천이 표시됩니다.",
       autoChromeHint:"추천이 Chrome에 표시되면 Chrome → 설정 → 자동 완성 서비스 → “다른 서비스를 사용한 자동 완성” → Paroli를 선택하고 Chrome을 다시 시작하세요. 또한 “비밀번호와 패스키 저장 제안”도 끄세요.",
-      toastAutoFilled:"비밀번호가 자동 생성됨"
+      toastAutoFilled:"비밀번호가 자동 생성됨",
+      lockTitle:"앱 잠금", lockDesc:"열 때 기기 비밀번호, 지문 또는 Face ID를 요구합니다.",
+      lockEnable:"사용", lockDisable:"사용 안 함", lockUnsupported:"기기에 비밀번호나 생체 인증이 없습니다",
+      unlock:"잠금 해제", unlockFail:"잠금 해제 실패", toastUnlocked:"앱 잠금 해제됨"
     }
   };
 
@@ -973,6 +1039,7 @@
     checkDup();
     renderAccentButtons(currentAccent);
     updateAutofillStatus();
+    updateLockStatus();
   }
 
   function buildLangSelect(){
@@ -1018,7 +1085,7 @@
   function shortAutofillService(service){
     if (!service) return "";
     var pkg = service.split("/")[0];
-    if (pkg === "com.hefesto.paroli") return currentLang === "en" ? "parols" : "Пароли";
+    if (pkg === "com.hefesto.paroli") return currentLang === "en" ? "Parols" : "Пароли";
     if (pkg.indexOf("google") >= 0) return "Google";
     return pkg;
   }
@@ -1048,6 +1115,79 @@
     }
   }
   window.updateAutofillStatus = updateAutofillStatus;
+
+  function lockEnabled(){
+    try {
+      if (window.Android && typeof window.Android.isLockEnabled === "function") return !!window.Android.isLockEnabled();
+    } catch(e){}
+    return lsGet(LOCK_KEY) === "1";
+  }
+
+  function lockSupported(){
+    try {
+      if (window.Android && typeof window.Android.isLockSupported === "function") return !!window.Android.isLockSupported();
+    } catch(e){}
+    return true;
+  }
+
+  function showLock(show){
+    var el = $("lockOverlay");
+    if (el) el.hidden = !show;
+  }
+
+  function updateLockStatus(){
+    var btn = $("btnLock");
+    var desc = $("lockDesc");
+    if (!btn) return;
+    var supported = lockSupported();
+    var on = lockEnabled();
+    btn.textContent = t(on ? "lockDisable" : "lockEnable");
+    btn.disabled = !supported && !on;
+    if (desc) desc.textContent = (!supported && !on) ? t("lockUnsupported") : t("lockDesc");
+  }
+
+  window.lockApp = function(){
+    if (lockEnabled()) showLock(true);
+  };
+
+  window.onUnlockResult = function(ok){
+    if (ok){
+      showLock(false);
+      toast(t("toastUnlocked"));
+    } else {
+      toast(t("unlockFail"));
+    }
+  };
+
+  $("btnLock").addEventListener("click", function(){
+    var next = !lockEnabled();
+    try {
+      if (window.Android && typeof window.Android.setLockEnabled === "function") window.Android.setLockEnabled(next);
+      else lsSet(LOCK_KEY, next ? "1" : "0");
+    } catch(e){
+      lsSet(LOCK_KEY, next ? "1" : "0");
+    }
+    updateLockStatus();
+    if (next){
+      showLock(true);
+      try {
+        if (window.Android && typeof window.Android.unlock === "function") window.Android.unlock();
+      } catch(e){}
+    } else {
+      showLock(false);
+      toast(t("toastUnlocked"));
+    }
+  });
+
+  $("btnUnlock").addEventListener("click", function(){
+    try {
+      if (window.Android && typeof window.Android.unlock === "function"){
+        window.Android.unlock();
+        return;
+      }
+    } catch(e){}
+    showLock(false);
+  });
 
   $("btnAutofill").addEventListener("click", function(){
     try {
@@ -1440,6 +1580,7 @@
   applyAccent(currentAccent, false);
   regen();
   applyLang(currentLang);
+  window.lockApp();
   updateAutofillStatus();
 })();
 </script>

@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">parols</string>
+  <string name="app_name">Parols</string>
   <string name="autofill_generate">Generate password</string>
   <string name="autofill_saved">Saved password</string>
   <string name="autofill_settings_error">Could not open autofill settings</string>
+  <string name="unlock_title">Unlock Parols</string>
+  <string name="unlock_desc">Confirm device password, fingerprint or face unlock</string>
+  <string name="unlock_cancel">Cancel</string>
 </resources>

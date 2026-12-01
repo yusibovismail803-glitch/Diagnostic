@@ -1,15 +1,20 @@
 package com.hefesto.paroli;
 
 import android.app.Activity;
+import android.app.KeyguardManager;
 import android.content.ComponentName;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.hardware.biometrics.BiometricManager;
+import android.hardware.biometrics.BiometricPrompt;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.provider.Settings;
@@ -17,6 +22,7 @@ import android.view.DisplayCutout;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
+import android.view.WindowManager;
 import android.view.autofill.AutofillManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -36,6 +42,8 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> filePathCallback;
     private static final int FILE_CHOOSER_REQ = 1001;
     private static final int AUTOFILL_REQ = 1002;
+    private static final int LOCK_REQ = 1003;
+    private static final String LOCK_KEY = "vault.lock.v1";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +53,7 @@ public class MainActivity extends Activity {
         String accent = getSharedPreferences("vault", Context.MODE_PRIVATE)
                 .getString("vault.accent.v1", "#6c8cff");
         applyWindowAccent(accent);
+        applySecureFlag(isLockEnabled());
 
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#0b0f1d"));
@@ -144,6 +153,8 @@ public class MainActivity extends Activity {
             filePathCallback = null;
         } else if (requestCode == AUTOFILL_REQ) {
             refreshAutofillStatus();
+        } else if (requestCode == LOCK_REQ) {
+            notifyUnlock(resultCode == Activity.RESULT_OK);
         } else {
             super.onActivityResult(requestCode, resultCode, data);
         }
@@ -153,6 +164,89 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         refreshAutofillStatus();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        lockApp();
+    }
+
+    private boolean isLockEnabled() {
+        return getSharedPreferences("vault", Context.MODE_PRIVATE).getBoolean(LOCK_KEY, false);
+    }
+
+    private boolean isLockSupported() {
+        KeyguardManager manager = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+        return manager != null && manager.isKeyguardSecure();
+    }
+
+    private void applySecureFlag(boolean secure) {
+        if (secure) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+    }
+
+    private void lockApp() {
+        if (!isLockEnabled()) return;
+        applySecureFlag(true);
+        if (web != null) {
+            web.evaluateJavascript("if (typeof window.lockApp === 'function') window.lockApp();", null);
+        }
+    }
+
+    private void notifyUnlock(boolean ok) {
+        applySecureFlag(!ok && isLockEnabled());
+        if (web != null) {
+            web.evaluateJavascript("if (typeof window.onUnlockResult === 'function') window.onUnlockResult(" + ok + ");", null);
+        }
+    }
+
+    private void startUnlock() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && isLockSupported()) {
+            BiometricPrompt.Builder builder = new BiometricPrompt.Builder(this)
+                    .setTitle(getString(R.string.unlock_title))
+                    .setDescription(getString(R.string.unlock_desc))
+                    .setNegativeButton(getString(R.string.unlock_cancel), getMainExecutor(),
+                            new DialogInterface.OnClickListener() {
+                                @Override
+                                public void onClick(DialogInterface dialog, int which) {
+                                    notifyUnlock(false);
+                                }
+                            });
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                builder.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG
+                        | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+            } else {
+                builder.setDeviceCredentialAllowed(true);
+            }
+            BiometricPrompt prompt = builder.build();
+            prompt.authenticate(new CancellationSignal(), getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
+                @Override
+                public void onAuthenticationError(int errorCode, CharSequence errString) {
+                    notifyUnlock(false);
+                }
+
+                @Override
+                public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                    notifyUnlock(true);
+                }
+
+                @Override
+                public void onAuthenticationFailed() {
+                }
+            });
+            return;
+        }
+        KeyguardManager manager = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+        if (manager != null && manager.isKeyguardSecure()) {
+            Intent intent = manager.createConfirmDeviceCredentialIntent(
+                    getString(R.string.unlock_title), getString(R.string.unlock_desc));
+            if (intent != null) {
+                startActivityForResult(intent, LOCK_REQ);
+                return;
+            }
+        }
+        notifyUnlock(false);
     }
 
     private void refreshAutofillStatus() {
@@ -264,6 +358,33 @@ public class MainActivity extends Activity {
         public void prefsSet(String key, String value) {
             MainActivity.this.getSharedPreferences("vault", Context.MODE_PRIVATE).edit()
                     .putString(key, value).apply();
+        }
+
+        @JavascriptInterface
+        public boolean isLockEnabled() {
+            return MainActivity.this.isLockEnabled();
+        }
+
+        @JavascriptInterface
+        public boolean isLockSupported() {
+            return MainActivity.this.isLockSupported();
+        }
+
+        @JavascriptInterface
+        public void setLockEnabled(boolean enabled) {
+            MainActivity.this.getSharedPreferences("vault", Context.MODE_PRIVATE).edit()
+                    .putBoolean(LOCK_KEY, enabled).apply();
+            applySecureFlag(enabled);
+        }
+
+        @JavascriptInterface
+        public void unlock() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    startUnlock();
+                }
+            });
         }
 
         @JavascriptInterface
