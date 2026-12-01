@@ -31,6 +31,8 @@ import java.util.Locale;
 public class PasswordAutofillService extends AutofillService {
     private static final String PREFS = "vault";
     private static final String ENTRIES_KEY = "vault.entries.v1";
+    private static final String EMAIL_KEY = "vault.email.v1";
+    private static final String EMAIL_LABEL_PREFIX = "vault.email.label.";
     private static final String LANG_KEY = "vault.lang.v1";
     private static final String LOWER = "abcdefghijklmnopqrstuvwxyz";
     private static final String UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -43,6 +45,7 @@ public class PasswordAutofillService extends AutofillService {
         String webDomain;
         final List<AutofillId> passwordIds = new ArrayList<>();
         final List<AutofillId> usernameIds = new ArrayList<>();
+        final List<AutofillId> emailIds = new ArrayList<>();
     }
 
     private static class Entry {
@@ -61,42 +64,61 @@ public class PasswordAutofillService extends AutofillService {
             }
             AssistStructure structure = contexts.get(contexts.size() - 1).getStructure();
             Parsed parsed = parse(structure);
-            if (parsed.passwordIds.isEmpty()) {
-                callback.onSuccess(null);
-                return;
-            }
+            SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
 
             FillResponse.Builder response = new FillResponse.Builder();
-            for (AutofillId passwordId : parsed.passwordIds) {
-                Dataset.Builder dataset = new Dataset.Builder();
-                dataset.setValue(passwordId, AutofillValue.forText(generatePassword()),
-                        presentation(localized(R.string.autofill_generate)));
-                response.addDataset(dataset.build());
-            }
+            boolean anyDataset = false;
 
-            String app = parsed.packageName != null ? parsed.packageName : "";
-            String domain = parsed.webDomain != null ? parsed.webDomain : "";
-            List<Entry> entries = loadEntries(app, domain);
-            for (Entry entry : entries) {
-                for (AutofillId passwordId : parsed.passwordIds) {
+            String email = prefs.getString(EMAIL_KEY, "");
+            if (email != null && !email.isEmpty()) {
+                String emailLabel = localizedEmailLabel(prefs);
+                for (AutofillId emailId : parsed.emailIds) {
                     Dataset.Builder dataset = new Dataset.Builder();
-                    String label = entry.site + " · " + (entry.login.isEmpty() ? "•••" : entry.login);
-                    if (!parsed.usernameIds.isEmpty()) {
-                        dataset.setValue(parsed.usernameIds.get(0), AutofillValue.forText(entry.login),
-                                presentation(entry.login));
-                    }
-                    dataset.setValue(passwordId, AutofillValue.forText(entry.password), presentation(label));
+                    dataset.setValue(emailId, AutofillValue.forText(email), presentation(emailLabel));
                     response.addDataset(dataset.build());
+                    anyDataset = true;
                 }
             }
 
-            List<AutofillId> saveIds = new ArrayList<>();
-            if (!parsed.usernameIds.isEmpty()) saveIds.add(parsed.usernameIds.get(0));
-            saveIds.addAll(parsed.passwordIds);
-            if (!saveIds.isEmpty()) {
-                int types = SaveInfo.SAVE_DATA_TYPE_PASSWORD;
-                if (!parsed.usernameIds.isEmpty()) types |= SaveInfo.SAVE_DATA_TYPE_USERNAME;
-                response.setSaveInfo(new SaveInfo.Builder(types, saveIds.toArray(new AutofillId[0])).build());
+            if (!parsed.passwordIds.isEmpty()) {
+                for (AutofillId passwordId : parsed.passwordIds) {
+                    Dataset.Builder dataset = new Dataset.Builder();
+                    dataset.setValue(passwordId, AutofillValue.forText(generatePassword()),
+                            presentation(localized(R.string.autofill_generate)));
+                    response.addDataset(dataset.build());
+                    anyDataset = true;
+                }
+
+                String app = parsed.packageName != null ? parsed.packageName : "";
+                String domain = parsed.webDomain != null ? parsed.webDomain : "";
+                List<Entry> entries = loadEntries(app, domain);
+                for (Entry entry : entries) {
+                    for (AutofillId passwordId : parsed.passwordIds) {
+                        Dataset.Builder dataset = new Dataset.Builder();
+                        String label = entry.site + " · " + (entry.login.isEmpty() ? "•••" : entry.login);
+                        if (!parsed.usernameIds.isEmpty()) {
+                            dataset.setValue(parsed.usernameIds.get(0), AutofillValue.forText(entry.login),
+                                    presentation(entry.login));
+                        }
+                        dataset.setValue(passwordId, AutofillValue.forText(entry.password), presentation(label));
+                        response.addDataset(dataset.build());
+                        anyDataset = true;
+                    }
+                }
+
+                List<AutofillId> saveIds = new ArrayList<>();
+                if (!parsed.usernameIds.isEmpty()) saveIds.add(parsed.usernameIds.get(0));
+                saveIds.addAll(parsed.passwordIds);
+                if (!saveIds.isEmpty()) {
+                    int types = SaveInfo.SAVE_DATA_TYPE_PASSWORD;
+                    if (!parsed.usernameIds.isEmpty()) types |= SaveInfo.SAVE_DATA_TYPE_USERNAME;
+                    response.setSaveInfo(new SaveInfo.Builder(types, saveIds.toArray(new AutofillId[0])).build());
+                }
+            }
+
+            if (!anyDataset) {
+                callback.onSuccess(null);
+                return;
             }
             callback.onSuccess(response.build());
         } catch (Exception e) {
@@ -152,13 +174,18 @@ public class PasswordAutofillService extends AutofillService {
 
         boolean password = false;
         boolean username = false;
+        boolean email = false;
         String[] hints = node.getAutofillHints();
         if (hints != null) {
             for (String hint : hints) {
                 if (hint == null) continue;
                 String h = hint.toLowerCase();
                 if (h.contains("password")) password = true;
-                if (h.contains("username") || h.contains("email") || h.contains("login")) username = true;
+                if (h.contains("username") || h.contains("login")) username = true;
+                if (h.contains("email")) {
+                    username = true;
+                    email = true;
+                }
             }
         }
         int variation = node.getInputType() & InputType.TYPE_MASK_VARIATION;
@@ -167,11 +194,19 @@ public class PasswordAutofillService extends AutofillService {
                 || variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD) {
             password = true;
         }
+        if (variation == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+                || variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS) {
+            username = true;
+            email = true;
+        }
 
         AutofillId id = node.getAutofillId();
         if (id != null) {
             if (password) addUnique(parsed.passwordIds, id);
-            else if (username) addUnique(parsed.usernameIds, id);
+            else {
+                if (username) addUnique(parsed.usernameIds, id);
+                if (email) addUnique(parsed.emailIds, id);
+            }
         }
 
         int children = node.getChildCount();
@@ -340,6 +375,15 @@ public class PasswordAutofillService extends AutofillService {
         } catch (Exception e) {
             return getString(resId);
         }
+    }
+
+    private String localizedEmailLabel(SharedPreferences prefs) {
+        String lang = prefs.getString(LANG_KEY, "");
+        if (lang != null && !lang.isEmpty()) {
+            String label = prefs.getString(EMAIL_LABEL_PREFIX + lang, "");
+            if (label != null && !label.isEmpty()) return label;
+        }
+        return localized(R.string.autofill_email);
     }
 
     private RemoteViews presentation(String label) {

@@ -464,6 +464,49 @@ public class MainActivity extends Activity {
                 }
             });
         }
+
+        @JavascriptInterface
+        public void openChromeSettings() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    String[] packages = new String[]{
+                            "com.android.chrome",
+                            "com.chrome.beta",
+                            "com.chrome.dev",
+                            "com.chrome.canary"
+                    };
+                    for (String pkg : packages) {
+                        Intent request = chromePreferencesIntent().setPackage(pkg);
+                        if (request.resolveActivity(getPackageManager()) != null) {
+                            try {
+                                startActivity(request);
+                                return;
+                            } catch (Exception ignored) {
+                            }
+                        }
+                    }
+                    Intent chooser = Intent.createChooser(
+                            chromePreferencesIntent(), MainActivity.this.getString(R.string.app_name));
+                    if (chooser.resolveActivity(getPackageManager()) != null) {
+                        try {
+                            startActivity(chooser);
+                            return;
+                        } catch (Exception ignored) {
+                        }
+                    }
+                    Toast.makeText(MainActivity.this, R.string.chrome_settings_error, Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+
+        private Intent chromePreferencesIntent() {
+            Intent request = new Intent(Intent.ACTION_APPLICATION_PREFERENCES);
+            request.addCategory(Intent.CATEGORY_DEFAULT);
+            request.addCategory(Intent.CATEGORY_APP_BROWSER);
+            request.addCategory(Intent.CATEGORY_PREFERENCE);
+            return request;
+        }
     }
 
     @Override

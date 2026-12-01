@@ -4,6 +4,8 @@
   <string name="autofill_generate">Generate password</string>
   <string name="autofill_saved">Saved password</string>
   <string name="autofill_settings_error">Could not open autofill settings</string>
+  <string name="chrome_settings_error">Could not open Chrome settings</string>
+  <string name="autofill_email">Your email</string>
   <string name="unlock_title">Unlock Parols</string>
   <string name="unlock_desc">Confirm device password, fingerprint or face unlock</string>
   <string name="unlock_cancel">Cancel</string>
