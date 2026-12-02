@@ -16,8 +16,29 @@ import java.util.Locale;
 
 public class OtpAccessibilityService extends AccessibilityService {
     private static final long FILL_DELAY_MS = 250L;
+    private static volatile OtpAccessibilityService active;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Runnable pending;
+
+    @Override
+    protected void onServiceConnected() {
+        super.onServiceConnected();
+        active = this;
+    }
+
+    @Override
+    public void onDestroy() {
+        if (active == this) active = null;
+        if (pending != null) handler.removeCallbacks(pending);
+        pending = null;
+        super.onDestroy();
+    }
+
+    /** Новый код пришёл — сразу пробуем вставить его в поле на экране. */
+    static void poke() {
+        OtpAccessibilityService service = active;
+        if (service != null) service.scheduleFill(0L);
+    }
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
@@ -31,6 +52,10 @@ public class OtpAccessibilityService extends AccessibilityService {
             return;
         }
 
+        scheduleFill(FILL_DELAY_MS);
+    }
+
+    private void scheduleFill(long delay) {
         if (pending != null) handler.removeCallbacks(pending);
         pending = new Runnable() {
             @Override
@@ -39,7 +64,7 @@ public class OtpAccessibilityService extends AccessibilityService {
                 tryFill();
             }
         };
-        handler.postDelayed(pending, FILL_DELAY_MS);
+        handler.postDelayed(pending, delay);
     }
 
     private void tryFill() {
@@ -105,8 +130,11 @@ public class OtpAccessibilityService extends AccessibilityService {
         append(text, node.getContentDescription());
         append(text, node.getViewIdResourceName());
         append(text, node.getText());
-        String token = text.toString().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
-        if (token.contains("password") || token.contains("passwd") || token.contains("pwd")) {
+        String token = text.toString().toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]", "");
+        if (token.contains("password") || token.contains("passwd") || token.contains("pwd")
+                || token.contains("пароль") || token.contains("промокод") || token.contains("promo")
+                || token.contains("coupon") || token.contains("купон") || token.contains("скидк")
+                || token.contains("индекс") || token.contains("postcode") || token.contains("zip")) {
             return false;
         }
         if (token.contains("otp")
@@ -118,12 +146,16 @@ public class OtpAccessibilityService extends AccessibilityService {
                 || token.contains("smscode")
                 || token.contains("authcode")
                 || token.contains("2fa")
-                || token.contains("totp")) {
+                || token.contains("totp")
+                || token.contains("смс")
+                || token.contains("одноразов")
+                || token.contains("проверочн")
+                || token.contains("подтвержд")) {
             return true;
         }
 
         int cls = inputType & InputType.TYPE_MASK_CLASS;
-        return token.contains("code")
+        return (token.contains("code") || token.contains("код") || token.contains("pin"))
                 && (cls == InputType.TYPE_CLASS_NUMBER || cls == InputType.TYPE_CLASS_PHONE);
     }
 

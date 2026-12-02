@@ -378,7 +378,77 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String prefsGet(String key) {
+            if (VaultStore.KEY_ENVELOPE.equals(key)) {
+                return MainActivity.this.getSharedPreferences("vault", Context.MODE_PRIVATE)
+                        .getString(VaultStore.KEY_ENVELOPE, null);
+            }
             return MainActivity.this.getSharedPreferences("vault", Context.MODE_PRIVATE).getString(key, null);
+        }
+
+        /* ---------- шифрование хранилища ---------- */
+
+        @JavascriptInterface
+        public String cryptoDerive(String password, String saltB64, int iterations) {
+            return VaultStore.derive(password, saltB64, iterations);
+        }
+
+        @JavascriptInterface
+        public String cryptoSeal(String keyB64, String ivB64, String plain, String aad) {
+            return VaultStore.aesSeal(keyB64, ivB64, plain, aad);
+        }
+
+        @JavascriptInterface
+        public String cryptoOpen(String keyB64, String ivB64, String ctB64, String aad) {
+            return VaultStore.aesOpen(keyB64, ivB64, ctB64, aad);
+        }
+
+        @JavascriptInterface
+        public String cryptoHmac(String keyB64, String text) {
+            return VaultStore.hmac(keyB64, text);
+        }
+
+        /** Ключ устройства запечатывает/распечатывает ключ записей. */
+        @JavascriptInterface
+        public String keystoreSeal(String keyB64) {
+            return VaultStore.sealWithDevice(keyB64);
+        }
+
+        @JavascriptInterface
+        public String keystoreOpen(String blob) {
+            return VaultStore.openWithDevice(blob);
+        }
+
+        @JavascriptInterface
+        public boolean keystoreAvailable() {
+            return VaultStore.hasDeviceKey();
+        }
+
+        @JavascriptInterface
+        public boolean keystoreCreate() {
+            try {
+                VaultStore.sealWithDevice(VaultStore.b64(VaultStore.randomKey()));
+                return VaultStore.hasDeviceKey();
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        /** Записи, расшифрованные ключом устройства, для автозаполнения. */
+        @JavascriptInterface
+        public String vaultRead() {
+            return VaultStore.readEntries(MainActivity.this, null);
+        }
+
+        @JavascriptInterface
+        public boolean vaultWrite(String plain, String keyB64) {
+            return VaultStore.writeEntries(MainActivity.this, plain, keyB64);
+        }
+
+        @JavascriptInterface
+        public boolean vaultIsEncrypted() {
+            String raw = MainActivity.this.getSharedPreferences("vault", Context.MODE_PRIVATE)
+                    .getString(VaultStore.KEY_ENVELOPE, null);
+            return VaultStore.isEnvelope(raw);
         }
 
         @JavascriptInterface

@@ -53,6 +53,14 @@ final class OtpStore {
         return code;
     }
 
+    static String sender(Context context) {
+        SharedPreferences p = prefs(context);
+        long time = p.getLong(TIME_KEY, 0L);
+        if (System.currentTimeMillis() - time > TTL_MS) return null;
+        String sender = p.getString(SENDER_KEY, "");
+        return sender == null ? "" : sender;
+    }
+
     static void clear(Context context) {
         prefs(context).edit()
                 .remove(CODE_KEY)

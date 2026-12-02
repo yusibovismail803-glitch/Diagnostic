@@ -27,6 +27,7 @@ import org.json.JSONObject;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -62,13 +63,28 @@ public class PasswordAutofillService extends AutofillService {
             AssistStructure structure = contexts.get(contexts.size() - 1).getStructure();
             Parsed parsed = parse(structure);
             SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+            List<JSONObject> savedEntries = matchingEntries(prefs, parsed);
+            boolean hasSavedEntry = !savedEntries.isEmpty()
+                    && (!parsed.passwordIds.isEmpty()
+                    || !parsed.usernameIds.isEmpty()
+                    || !parsed.emailIds.isEmpty());
 
             FillResponse.Builder response = new FillResponse.Builder();
             boolean anyDataset = false;
             boolean hasSaveInfo = false;
 
+            boolean savedHasLogin = false;
+            if (hasSavedEntry) {
+                for (JSONObject entry : savedEntries) {
+                    if (!entry.optString("login", "").isEmpty()) {
+                        savedHasLogin = true;
+                        break;
+                    }
+                }
+            }
+
             String email = prefs.getString(EMAIL_KEY, "");
-            if (email != null && !email.isEmpty()) {
+            if (!savedHasLogin && email != null && !email.isEmpty()) {
                 String emailLabel = localizedEmailLabel(prefs);
                 for (AutofillId emailId : parsed.emailIds) {
                     Dataset.Builder dataset = new Dataset.Builder();
@@ -80,7 +96,10 @@ public class PasswordAutofillService extends AutofillService {
 
             String otp = OtpStore.isEnabled(this) ? OtpStore.code(this) : null;
             if (otp != null && !parsed.otpIds.isEmpty()) {
-                String label = localized(R.string.autofill_sms_code) + ": " + otp;
+                String sender = OtpStore.sender(this);
+                if (sender.length() > 32) sender = sender.substring(0, 32);
+                String label = localized(R.string.autofill_sms_code)
+                        + (sender.isEmpty() ? "" : " · " + sender) + ": " + otp;
                 for (AutofillId otpId : parsed.otpIds) {
                     Dataset.Builder dataset = new Dataset.Builder();
                     dataset.setValue(otpId, AutofillValue.forText(otp), presentation(label));
@@ -89,15 +108,56 @@ public class PasswordAutofillService extends AutofillService {
                 }
             }
 
-            if (!parsed.passwordIds.isEmpty()) {
-                String generated = generatePassword();
-                Dataset.Builder dataset = new Dataset.Builder();
-                for (AutofillId id : parsed.passwordIds) {
-                    dataset.setValue(id, AutofillValue.forText(generated),
-                            presentation(localized(R.string.autofill_generate)));
+            if (hasSavedEntry) {
+                for (JSONObject entry : savedEntries) {
+                    String password = entry.optString("password", "");
+                    String login = entry.optString("login", "");
+                    boolean hasPassword = !parsed.passwordIds.isEmpty() && !password.isEmpty();
+                    boolean hasLogin = !login.isEmpty()
+                            && (!parsed.usernameIds.isEmpty() || !parsed.emailIds.isEmpty());
+                    if (!hasPassword && !hasLogin) continue;
+
+                    String label = savedLabel(entry);
+                    Dataset.Builder dataset = new Dataset.Builder();
+                    if (hasPassword) {
+                        for (AutofillId id : parsed.passwordIds) {
+                            dataset.setValue(id, AutofillValue.forText(password), presentation(label));
+                        }
+                    }
+                    if (hasLogin) {
+                        for (AutofillId id : parsed.usernameIds) {
+                            dataset.setValue(id, AutofillValue.forText(login), presentation(label));
+                        }
+                        for (AutofillId id : parsed.emailIds) {
+                            dataset.setValue(id, AutofillValue.forText(login), presentation(label));
+                        }
+                    }
+                    response.addDataset(dataset.build());
+                    anyDataset = true;
                 }
-                response.addDataset(dataset.build());
-                anyDataset = true;
+            }
+
+            if (!parsed.passwordIds.isEmpty()) {
+                if (!hasSavedEntry) {
+                    String generated = generatePassword();
+                    String login = firstValue(structure, parsed.usernameIds);
+                    if (login == null || login.isEmpty()) {
+                        login = firstValue(structure, parsed.emailIds);
+                    }
+                    String site = parsed.webDomain != null && !parsed.webDomain.isEmpty()
+                            ? parsed.webDomain
+                            : (parsed.packageName != null && !parsed.packageName.isEmpty()
+                                    ? parsed.packageName : "app");
+                    saveEntry(site, login == null ? "" : login, generated);
+
+                    Dataset.Builder dataset = new Dataset.Builder();
+                    for (AutofillId id : parsed.passwordIds) {
+                        dataset.setValue(id, AutofillValue.forText(generated),
+                                presentation(localized(R.string.autofill_generate)));
+                    }
+                    response.addDataset(dataset.build());
+                    anyDataset = true;
+                }
 
                 List<AutofillId> saveIds = new ArrayList<>();
                 if (!parsed.usernameIds.isEmpty()) saveIds.add(parsed.usernameIds.get(0));
@@ -213,7 +273,7 @@ public class PasswordAutofillService extends AutofillService {
         if (inputClass == InputType.TYPE_CLASS_NUMBER || inputClass == InputType.TYPE_CLASS_PHONE) {
             String hintToken = hintText == null ? "" : fieldToken(hintText.toString());
             String idToken = idEntry == null ? "" : fieldToken(idEntry);
-            if ("code".equals(hintToken) || "code".equals(idToken)) otp = true;
+            if (hasCodeWord(hintToken) || hasCodeWord(idToken)) otp = true;
         }
 
         ViewStructure.HtmlInfo htmlInfo = node.getHtmlInfo();
@@ -259,16 +319,22 @@ public class PasswordAutofillService extends AutofillService {
 
     private String fieldToken(String value) {
         if (value == null) return "";
-        return value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+        return value.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]", "");
     }
 
     private boolean isPasswordToken(String value) {
         String token = fieldToken(value);
-        return token.contains("password") || token.contains("passwd") || token.contains("pwd");
+        return token.contains("password") || token.contains("passwd") || token.contains("pwd")
+                || token.contains("пароль");
     }
 
     private boolean isOtpToken(String value) {
         String token = fieldToken(value);
+        if (token.contains("password") || token.contains("passwd") || token.contains("pwd")
+                || token.contains("пароль") || token.contains("промокод") || token.contains("promo")
+                || token.contains("coupon") || token.contains("купон") || token.contains("скидк")) {
+            return false;
+        }
         return token.contains("otp")
                 || token.contains("onetimecode")
                 || token.contains("onetimepassword")
@@ -278,7 +344,15 @@ public class PasswordAutofillService extends AutofillService {
                 || token.contains("smscode")
                 || token.contains("authcode")
                 || token.contains("2fa")
-                || token.contains("totp");
+                || token.contains("totp")
+                || token.contains("смс")
+                || token.contains("одноразов")
+                || token.contains("проверочн")
+                || token.contains("подтвержд");
+    }
+
+    private boolean hasCodeWord(String token) {
+        return token.contains("code") || token.contains("код") || token.contains("pin");
     }
 
     private void addUnique(List<AutofillId> list, AutofillId id) {
@@ -321,15 +395,82 @@ public class PasswordAutofillService extends AutofillService {
         return null;
     }
 
+    private List<JSONObject> matchingEntries(SharedPreferences prefs, Parsed parsed) {
+        List<JSONObject> result = new ArrayList<>();
+        try {
+            String plain = VaultStore.readEntries(this, null);
+            if (plain == null) return result;
+            JSONArray array = new JSONArray(plain);
+            for (int i = 0; i < array.length(); i++) {
+                JSONObject entry = array.optJSONObject(i);
+                if (entry == null) continue;
+                if (entry.optString("password", "").isEmpty()) continue;
+                if (!siteMatches(entry.optString("site", ""), parsed)) continue;
+                result.add(entry);
+            }
+            Collections.sort(result, new Comparator<JSONObject>() {
+                @Override
+                public int compare(JSONObject a, JSONObject b) {
+                    return Long.compare(b.optLong("updatedAt", 0L), a.optLong("updatedAt", 0L));
+                }
+            });
+            if (result.size() > 3) result = new ArrayList<>(result.subList(0, 3));
+        } catch (Exception ignored) {
+        }
+        return result;
+    }
+
+    private boolean siteMatches(String savedSite, Parsed parsed) {
+        String saved = normalizeSite(savedSite);
+        if (saved.isEmpty()) return false;
+
+        String domain = normalizeSite(parsed.webDomain);
+        if (!domain.isEmpty()) {
+            if (saved.equals(domain)) return true;
+            if (saved.endsWith("." + domain)) return true;
+            if (domain.endsWith("." + saved)) return true;
+        }
+
+        String packageName = parsed.packageName == null ? "" : parsed.packageName;
+        return !packageName.isEmpty() && saved.equalsIgnoreCase(packageName);
+    }
+
+    private String normalizeSite(String value) {
+        if (value == null) return "";
+        String site = value.trim().toLowerCase(Locale.ROOT);
+        site = site.replaceFirst("^[a-z][a-z0-9+.-]*://", "");
+        int slash = site.indexOf('/');
+        if (slash >= 0) site = site.substring(0, slash);
+        int colon = site.indexOf(':');
+        if (colon >= 0) site = site.substring(0, colon);
+        while (site.startsWith("www.")) site = site.substring(4);
+        return site;
+    }
+
+    private String savedLabel(JSONObject entry) {
+        String site = entry.optString("site", "");
+        String login = entry.optString("login", "");
+        if (!login.isEmpty() && !site.isEmpty()) return login + " • " + site;
+        if (!login.isEmpty()) return login;
+        if (!site.isEmpty()) return site;
+        return localized(R.string.app_name);
+    }
+
     private void saveEntry(String site, String login, String password) {
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         try {
-            JSONArray array = new JSONArray(prefs.getString(ENTRIES_KEY, "[]"));
+            String raw = prefs.getString(VaultStore.KEY_ENVELOPE, null);
+            String key = raw == null ? null : VaultStore.deviceKeyFromEnvelope(raw);
+            String plain = VaultStore.decryptEntries(raw, key);
+            if (key == null || plain == null) return;   // без ключа устройства не пишем
+            JSONArray array = new JSONArray(plain);
             JSONObject existing = null;
             for (int i = 0; i < array.length(); i++) {
                 JSONObject object = array.getJSONObject(i);
+                String existingLogin = object.optString("login", "");
                 if (object.optString("site", "").equalsIgnoreCase(site)
-                        && object.optString("login", "").equalsIgnoreCase(login)) {
+                        && (existingLogin.equalsIgnoreCase(login)
+                        || (existingLogin.isEmpty() && !login.isEmpty()))) {
                     existing = object;
                     break;
                 }
@@ -348,7 +489,9 @@ public class PasswordAutofillService extends AutofillService {
                 existing.put("password", password);
                 existing.put("updatedAt", now);
             }
-            prefs.edit().putString(ENTRIES_KEY, array.toString()).apply();
+            VaultStore.writeEntries(this, array.toString(), key);
+            // старое незашифрованное хранилище больше не нужно
+            if (prefs.contains(ENTRIES_KEY)) prefs.edit().remove(ENTRIES_KEY).apply();
         } catch (Exception ignored) {
         }
     }

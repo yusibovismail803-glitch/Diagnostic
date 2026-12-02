@@ -318,6 +318,7 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="vaultcrypto.js"></script>
 <script>
 (function(){
   "use strict";
@@ -1560,16 +1561,153 @@
   }
 
   /* ======================= ХРАНИЛИЩЕ ======================= */
-  function load(){
+  var ENVELOPE_KEY = "vault.envelope.v1";
+  var entries = [];
+  var vaultCrypto = null;
+  var vaultDek = null;
+  var vaultEnvelope = null;
+  var vaultCanEncrypt = false;
+
+  function parseEntries(raw){
     try {
-      var raw = lsGet(STORAGE_KEY);
       if (!raw) return [];
       var arr = JSON.parse(raw);
       return Array.isArray(arr) ? arr : [];
     } catch(e){ return []; }
   }
+  function loadLocalEntries(){
+    return parseEntries(lsGet(STORAGE_KEY));
+  }
+  function androidBridge(){
+    try { return (typeof window !== "undefined" && window.Android) ? window.Android : null; }
+    catch(e){ return null; }
+  }
+  function makeVaultCrypto(){
+    var bridge = androidBridge();
+    var provider = null, device = null;
+    vaultCanEncrypt = false;
+    if (bridge && typeof bridge.cryptoSeal === "function" && typeof window.bridgeCryptoProvider === "function"){
+      provider = window.bridgeCryptoProvider(bridge);
+      if (typeof bridge.keystoreSeal === "function" && typeof bridge.keystoreOpen === "function"){
+        device = {
+          available: function(){ try { return !!bridge.keystoreAvailable(); } catch(e){ return false; } },
+          seal: function(b64){ try { return bridge.keystoreSeal(b64); } catch(e){ return null; } },
+          open: function(blob){ try { return bridge.keystoreOpen(blob); } catch(e){ return null; } }
+        };
+        try {
+          if (!bridge.keystoreAvailable() && typeof bridge.keystoreCreate === "function") bridge.keystoreCreate();
+        } catch(e){}
+        vaultCanEncrypt = true;
+      }
+    } else if (window.crypto && window.crypto.subtle && typeof window.webCryptoProvider === "function"){
+      provider = window.webCryptoProvider(window.crypto.subtle);
+    }
+    if (!provider) return null;
+    return window.createVaultCrypto({ provider: provider, device: device });
+  }
+  function readEnvelope(){
+    var bridge = androidBridge();
+    if (bridge && typeof bridge.prefsGet === "function"){
+      try {
+        var value = bridge.prefsGet(ENVELOPE_KEY);
+        if (value) return value;
+      } catch(e){}
+    }
+    try { return localStorage.getItem(ENVELOPE_KEY); } catch(e){ return null; }
+  }
+  function writeEnvelope(env){
+    var ok = false;
+    try { localStorage.setItem(ENVELOPE_KEY, env); ok = true; } catch(e){}
+    var bridge = androidBridge();
+    if (bridge && typeof bridge.prefsSet === "function"){
+      try { bridge.prefsSet(ENVELOPE_KEY, env); ok = true; } catch(e){}
+    }
+    return ok;
+  }
+  function clearLegacyPlain(){
+    try { localStorage.removeItem(STORAGE_KEY); } catch(e){}
+    var bridge = androidBridge();
+    if (bridge && typeof bridge.prefsSet === "function"){
+      try { bridge.prefsSet(STORAGE_KEY, ""); } catch(e){}
+    }
+  }
+  function sealList(plain){
+    return vaultCrypto.sealDevice(plain).then(function(env){
+      return vaultCrypto.open(env).then(function(res){
+        if (!res || res.via !== "device") throw new Error("no-device-key");
+        vaultEnvelope = env;
+        vaultDek = res.dek;
+        if (!writeEnvelope(env)) throw new Error("store-fail");
+        clearLegacyPlain();
+        return res.text;
+      });
+    });
+  }
+  function unlockWithPassword(raw){
+    var pw = window.prompt(t("passPh"));
+    if (!pw) return Promise.reject(new Error("need-password"));
+    return vaultCrypto.open(raw, pw).then(function(res){
+      vaultDek = res.dek;
+      entries = parseEntries(res.text);
+      return entries;
+    }).catch(function(err){
+      if (err && err.message === "need-password") throw err;
+      toast(t("unlockFail"));
+      return unlockWithPassword(raw);
+    });
+  }
+  function initVault(){
+    vaultCrypto = makeVaultCrypto();
+    if (!vaultCrypto || !vaultCanEncrypt){
+      entries = loadLocalEntries();
+      return Promise.resolve(entries);
+    }
+    var raw = readEnvelope();
+    if (raw && vaultCrypto.isEnvelope(raw)){
+      vaultEnvelope = raw;
+      return vaultCrypto.open(raw).then(function(res){
+        vaultDek = res.dek;
+        entries = parseEntries(res.text);
+        clearLegacyPlain();
+        return entries;
+      }).catch(function(){
+        if (vaultCrypto.hasPassword(raw)) return unlockWithPassword(raw);
+        entries = [];
+        return entries;
+      });
+    }
+    entries = loadLocalEntries();
+    return sealList(JSON.stringify(entries)).then(function(text){
+      entries = parseEntries(text);
+      return entries;
+    }).catch(function(){
+      entries = loadLocalEntries();
+      return entries;
+    });
+  }
   function persist(list){
-    if (!lsSet(STORAGE_KEY, JSON.stringify(list))) toast(t("toastStoreFail"));
+    var plain = JSON.stringify(list);
+    if (!vaultCrypto || !vaultCanEncrypt){
+      if (!lsSet(STORAGE_KEY, plain)) toast(t("toastStoreFail"));
+      return;
+    }
+    var chain;
+    if (vaultEnvelope && vaultDek){
+      chain = vaultCrypto.reseal(vaultEnvelope, vaultDek, plain);
+    } else {
+      chain = vaultCrypto.sealDevice(plain).then(function(env){
+        return vaultCrypto.open(env).then(function(res){
+          vaultEnvelope = env;
+          vaultDek = res.dek;
+          return env;
+        });
+      });
+    }
+    chain.then(function(env){
+      vaultEnvelope = env;
+      if (!writeEnvelope(env)) toast(t("toastStoreFail"));
+      clearLegacyPlain();
+    }).catch(function(){ toast(t("toastStoreFail")); });
   }
   function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   function mask(pw){ return pw.replace(/./g, "•"); }
@@ -1578,8 +1716,6 @@
       return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
     });
   }
-
-  var entries = load();
 
   function syncEmail(){
     var value = $("emailInput").value.trim();
@@ -1860,17 +1996,24 @@
   });
 
   /* ======================= ЗАПУСК ======================= */
-  currentLang = detectLang();
-  buildLangSelect();
-  buildAccentButtons();
-  currentAccent = lsGet(ACCENT_KEY) || "system";
-  applyAccent(currentAccent, false);
-  $("emailInput").value = lsGet(EMAIL_KEY) || "";
-  regen();
-  applyLang(currentLang);
-  window.lockApp();
-  updateAutofillStatus();
-  updateSmsStatus();
+  function boot(){
+    currentLang = detectLang();
+    buildLangSelect();
+    buildAccentButtons();
+    currentAccent = lsGet(ACCENT_KEY) || "system";
+    applyAccent(currentAccent, false);
+    $("emailInput").value = lsGet(EMAIL_KEY) || "";
+    regen();
+    applyLang(currentLang);
+    window.lockApp();
+    updateAutofillStatus();
+    updateSmsStatus();
+  }
+
+  initVault().then(boot).catch(function(){
+    entries = [];
+    boot();
+  });
 })();
 </script>
 </body>
