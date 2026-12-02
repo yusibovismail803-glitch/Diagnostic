@@ -46,17 +46,9 @@ public class PasswordAutofillService extends AutofillService {
         String packageName;
         String webDomain;
         final List<AutofillId> passwordIds = new ArrayList<>();
-        final List<AutofillId> newPasswordIds = new ArrayList<>();
-        final List<AutofillId> currentPasswordIds = new ArrayList<>();
-        final List<AutofillId> unknownPasswordIds = new ArrayList<>();
         final List<AutofillId> usernameIds = new ArrayList<>();
         final List<AutofillId> emailIds = new ArrayList<>();
-    }
-
-    private static class Entry {
-        String site;
-        String login;
-        String password;
+        final List<AutofillId> otpIds = new ArrayList<>();
     }
 
     @Override
@@ -73,6 +65,7 @@ public class PasswordAutofillService extends AutofillService {
 
             FillResponse.Builder response = new FillResponse.Builder();
             boolean anyDataset = false;
+            boolean hasSaveInfo = false;
 
             String email = prefs.getString(EMAIL_KEY, "");
             if (email != null && !email.isEmpty()) {
@@ -85,57 +78,26 @@ public class PasswordAutofillService extends AutofillService {
                 }
             }
 
-            if (!parsed.passwordIds.isEmpty()) {
-                boolean hasNew = !parsed.newPasswordIds.isEmpty();
-                boolean hasCurrent = !parsed.currentPasswordIds.isEmpty();
-                boolean suggestGenerated = hasNew || !hasCurrent;
-                boolean suggestAccount = hasCurrent || !hasNew;
-
-                List<AutofillId> generatedTargets = new ArrayList<>();
-                if (hasNew) {
-                    generatedTargets.addAll(parsed.newPasswordIds);
-                    generatedTargets.addAll(parsed.unknownPasswordIds);
-                } else {
-                    generatedTargets.addAll(parsed.passwordIds);
-                }
-
-                List<AutofillId> accountTargets = new ArrayList<>();
-                if (hasCurrent) {
-                    accountTargets.addAll(parsed.currentPasswordIds);
-                    accountTargets.addAll(parsed.unknownPasswordIds);
-                } else {
-                    accountTargets.addAll(parsed.passwordIds);
-                }
-
-                if (suggestGenerated) {
-                    String generated = generatePassword();
+            String otp = OtpStore.isEnabled(this) ? OtpStore.code(this) : null;
+            if (otp != null && !parsed.otpIds.isEmpty()) {
+                String label = localized(R.string.autofill_sms_code) + ": " + otp;
+                for (AutofillId otpId : parsed.otpIds) {
                     Dataset.Builder dataset = new Dataset.Builder();
-                    for (AutofillId id : generatedTargets) {
-                        dataset.setValue(id, AutofillValue.forText(generated),
-                                presentation(localized(R.string.autofill_generate)));
-                    }
+                    dataset.setValue(otpId, AutofillValue.forText(otp), presentation(label));
                     response.addDataset(dataset.build());
                     anyDataset = true;
                 }
+            }
 
-                String app = parsed.packageName != null ? parsed.packageName : "";
-                String domain = parsed.webDomain != null ? parsed.webDomain : "";
-                List<Entry> entries = loadEntries(app, domain);
-                if (suggestAccount) {
-                    for (Entry entry : entries) {
-                        Dataset.Builder dataset = new Dataset.Builder();
-                        String label = entry.site + " · " + (entry.login.isEmpty() ? "•••" : entry.login);
-                        if (!parsed.usernameIds.isEmpty()) {
-                            dataset.setValue(parsed.usernameIds.get(0), AutofillValue.forText(entry.login),
-                                    presentation(entry.login));
-                        }
-                        for (AutofillId id : accountTargets) {
-                            dataset.setValue(id, AutofillValue.forText(entry.password), presentation(label));
-                        }
-                        response.addDataset(dataset.build());
-                        anyDataset = true;
-                    }
+            if (!parsed.passwordIds.isEmpty()) {
+                String generated = generatePassword();
+                Dataset.Builder dataset = new Dataset.Builder();
+                for (AutofillId id : parsed.passwordIds) {
+                    dataset.setValue(id, AutofillValue.forText(generated),
+                            presentation(localized(R.string.autofill_generate)));
                 }
+                response.addDataset(dataset.build());
+                anyDataset = true;
 
                 List<AutofillId> saveIds = new ArrayList<>();
                 if (!parsed.usernameIds.isEmpty()) saveIds.add(parsed.usernameIds.get(0));
@@ -144,10 +106,11 @@ public class PasswordAutofillService extends AutofillService {
                     int types = SaveInfo.SAVE_DATA_TYPE_PASSWORD;
                     if (!parsed.usernameIds.isEmpty()) types |= SaveInfo.SAVE_DATA_TYPE_USERNAME;
                     response.setSaveInfo(new SaveInfo.Builder(types, saveIds.toArray(new AutofillId[0])).build());
+                    hasSaveInfo = true;
                 }
             }
 
-            if (!anyDataset) {
+            if (!anyDataset && !hasSaveInfo) {
                 callback.onSuccess(null);
                 return;
             }
@@ -208,22 +171,19 @@ public class PasswordAutofillService extends AutofillService {
         boolean password = false;
         boolean username = false;
         boolean email = false;
-        boolean newPassword = false;
-        boolean currentPassword = false;
+        boolean otp = false;
         String[] hints = node.getAutofillHints();
         if (hints != null) {
             for (String hint : hints) {
                 if (hint == null) continue;
                 String h = fieldToken(hint);
-                int flags = passwordFlags(h);
-                if ((flags & 1) != 0) password = true;
-                if ((flags & 2) != 0 || h.contains("signup") || h.contains("register")) newPassword = true;
-                if ((flags & 4) != 0 || h.contains("signin") || h.contains("login")) currentPassword = true;
+                if (isPasswordToken(h)) password = true;
                 if (h.contains("username") || h.contains("login")) username = true;
                 if (h.contains("email")) {
                     username = true;
                     email = true;
                 }
+                if (isOtpToken(h)) otp = true;
             }
         }
         int variation = node.getInputType() & InputType.TYPE_MASK_VARIATION;
@@ -240,17 +200,20 @@ public class PasswordAutofillService extends AutofillService {
 
         String idEntry = node.getIdEntry();
         if (idEntry != null) {
-            int flags = passwordFlags(idEntry);
-            if ((flags & 1) != 0) password = true;
-            if ((flags & 2) != 0) newPassword = true;
-            if ((flags & 4) != 0) currentPassword = true;
+            if (isPasswordToken(idEntry)) password = true;
+            if (isOtpToken(idEntry)) otp = true;
         }
         CharSequence hintText = node.getHint();
         if (hintText != null) {
-            int flags = passwordFlags(hintText.toString());
-            if ((flags & 1) != 0) password = true;
-            if ((flags & 2) != 0) newPassword = true;
-            if ((flags & 4) != 0) currentPassword = true;
+            if (isPasswordToken(hintText.toString())) password = true;
+            if (isOtpToken(hintText.toString())) otp = true;
+        }
+
+        int inputClass = node.getInputType() & InputType.TYPE_MASK_CLASS;
+        if (inputClass == InputType.TYPE_CLASS_NUMBER || inputClass == InputType.TYPE_CLASS_PHONE) {
+            String hintToken = hintText == null ? "" : fieldToken(hintText.toString());
+            String idToken = idEntry == null ? "" : fieldToken(idEntry);
+            if ("code".equals(hintToken) || "code".equals(idToken)) otp = true;
         }
 
         ViewStructure.HtmlInfo htmlInfo = node.getHtmlInfo();
@@ -264,32 +227,26 @@ public class PasswordAutofillService extends AutofillService {
                     if ("type".equals(name) && "password".equals(value)) password = true;
                     if ("autocomplete".equals(name)) {
                         if (value.contains("password")) password = true;
-                        if (value.contains("newpassword")) newPassword = true;
-                        if (value.contains("currentpassword")) currentPassword = true;
                         if (value.contains("username")) username = true;
                         if (value.contains("email")) {
                             username = true;
                             email = true;
                         }
+                        if (value.contains("onetimecode") || value.contains("otp")) otp = true;
                     }
                     if ("name".equals(name) || "id".equals(name)) {
-                        int flags = passwordFlags(value);
-                        if ((flags & 1) != 0) password = true;
-                        if ((flags & 2) != 0) newPassword = true;
-                        if ((flags & 4) != 0) currentPassword = true;
+                        if (isPasswordToken(value)) password = true;
+                        if (isOtpToken(value)) otp = true;
                     }
                 }
             }
         }
-        if (newPassword) currentPassword = false;
-
         AutofillId id = node.getAutofillId();
         if (id != null) {
-            if (password) {
+            if (otp) {
+                addUnique(parsed.otpIds, id);
+            } else if (password) {
                 addUnique(parsed.passwordIds, id);
-                if (newPassword) addUnique(parsed.newPasswordIds, id);
-                else if (currentPassword) addUnique(parsed.currentPasswordIds, id);
-                else addUnique(parsed.unknownPasswordIds, id);
             } else {
                 if (username) addUnique(parsed.usernameIds, id);
                 if (email) addUnique(parsed.emailIds, id);
@@ -305,16 +262,23 @@ public class PasswordAutofillService extends AutofillService {
         return value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
     }
 
-    private int passwordFlags(String value) {
+    private boolean isPasswordToken(String value) {
         String token = fieldToken(value);
-        if (token.isEmpty()) return 0;
-        int flags = 0;
-        if (token.contains("password") || token.contains("passwd") || token.contains("pwd")) flags |= 1;
-        if (token.contains("new") || token.contains("confirm") || token.contains("repeat")
-                || token.contains("signup") || token.contains("register") || token.contains("create")) flags |= 2;
-        if (token.contains("current") || token.contains("old") || token.contains("signin")
-                || token.contains("login")) flags |= 4;
-        return flags;
+        return token.contains("password") || token.contains("passwd") || token.contains("pwd");
+    }
+
+    private boolean isOtpToken(String value) {
+        String token = fieldToken(value);
+        return token.contains("otp")
+                || token.contains("onetimecode")
+                || token.contains("onetimepassword")
+                || token.contains("verificationcode")
+                || token.contains("verifycode")
+                || token.contains("securitycode")
+                || token.contains("smscode")
+                || token.contains("authcode")
+                || token.contains("2fa")
+                || token.contains("totp");
     }
 
     private void addUnique(List<AutofillId> list, AutofillId id) {
@@ -355,65 +319,6 @@ public class PasswordAutofillService extends AutofillService {
             if (value != null) return value;
         }
         return null;
-    }
-
-    private List<Entry> loadEntries(String app, String domain) {
-        List<Entry> result = new ArrayList<>();
-        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
-        try {
-            JSONArray array = new JSONArray(prefs.getString(ENTRIES_KEY, "[]"));
-            for (int i = 0; i < array.length(); i++) {
-                JSONObject object = array.getJSONObject(i);
-                String site = object.optString("site", "");
-                String login = object.optString("login", "");
-                String password = object.optString("password", "");
-                if (password.isEmpty()) continue;
-                boolean match = (!domain.isEmpty() && matches(site, domain))
-                        || (!app.isEmpty() && matches(site, app));
-                if (!match) continue;
-                Entry entry = new Entry();
-                entry.site = site.isEmpty() ? (!domain.isEmpty() ? domain : app) : site;
-                entry.login = login;
-                entry.password = password;
-                result.add(entry);
-            }
-        } catch (Exception ignored) {
-        }
-        return result;
-    }
-
-    private boolean matches(String site, String app) {
-        String a = normalize(site);
-        String b = normalize(app);
-        if (a.isEmpty() || b.isEmpty()) return false;
-        if (a.equals(b)) return true;
-        for (String token : tokens(a)) {
-            if (b.contains(token)) return true;
-        }
-        for (String token : tokens(b)) {
-            if (a.contains(token)) return true;
-        }
-        return false;
-    }
-
-    private String normalize(String value) {
-        return value == null ? "" : value.toLowerCase()
-                .replace("https://", "")
-                .replace("http://", "")
-                .replace("www.", "");
-    }
-
-    private List<String> tokens(String value) {
-        List<String> result = new ArrayList<>();
-        String[] parts = value.split("[./:@?&=_-]+");
-        for (String part : parts) {
-            if (part.length() < 3) continue;
-            if (part.equals("com") || part.equals("org") || part.equals("net") || part.equals("edu")
-                    || part.equals("io") || part.equals("app") || part.equals("android")
-                    || part.equals("mobile") || part.equals("client")) continue;
-            result.add(part);
-        }
-        return result;
     }
 
     private void saveEntry(String site, String login, String password) {

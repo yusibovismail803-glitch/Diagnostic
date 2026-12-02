@@ -2,5 +2,4 @@
 <resources>
   <string name="app_name">Senhas</string>
   <string name="autofill_generate">Gerar senha</string>
-  <string name="autofill_saved">Senha salva</string>
 </resources>

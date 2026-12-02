@@ -1,11 +1,13 @@
 package com.hefesto.paroli;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.KeyguardManager;
 import android.content.ComponentName;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.hardware.biometrics.BiometricManager;
@@ -42,6 +44,7 @@ public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQ = 1001;
     private static final int AUTOFILL_REQ = 1002;
     private static final int LOCK_REQ = 1003;
+    private static final int SMS_REQ = 1004;
     private static final String LOCK_KEY = "vault.lock.v1";
 
     @Override
@@ -163,6 +166,20 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         refreshAutofillStatus();
+        refreshSmsStatus();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != SMS_REQ) return;
+        boolean granted = grantResults.length > 0
+                && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+        OtpStore.setEnabled(this, granted);
+        if (!granted) {
+            Toast.makeText(this, R.string.sms_permission_denied, Toast.LENGTH_LONG).show();
+        }
+        refreshSmsStatus();
     }
 
     @Override
@@ -170,12 +187,17 @@ public class MainActivity extends Activity {
         super.onNewIntent(intent);
         setIntent(intent);
         refreshAutofillStatus();
+        refreshSmsStatus();
     }
 
     @Override
     protected void onStop() {
         super.onStop();
         lockApp();
+    }
+
+    private boolean hasSmsPermission() {
+        return checkSelfPermission(Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED;
     }
 
     private boolean isLockEnabled() {
@@ -251,6 +273,12 @@ public class MainActivity extends Activity {
     private void refreshAutofillStatus() {
         if (web != null) {
             web.evaluateJavascript("if (typeof window.updateAutofillStatus === 'function') window.updateAutofillStatus();", null);
+        }
+    }
+
+    private void refreshSmsStatus() {
+        if (web != null) {
+            web.evaluateJavascript("if (typeof window.updateSmsStatus === 'function') window.updateSmsStatus();", null);
         }
     }
 
@@ -465,6 +493,61 @@ public class MainActivity extends Activity {
                         }
                     }
                     Toast.makeText(MainActivity.this, R.string.autofill_settings_error, Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean isSmsEnabled() {
+            return OtpStore.isEnabled(MainActivity.this) && hasSmsPermission();
+        }
+
+        @JavascriptInterface
+        public void enableSms() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (hasSmsPermission()) {
+                        OtpStore.setEnabled(MainActivity.this, true);
+                        refreshSmsStatus();
+                    } else {
+                        requestPermissions(new String[]{Manifest.permission.RECEIVE_SMS}, SMS_REQ);
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void disableSms() {
+            OtpStore.setEnabled(MainActivity.this, false);
+            refreshSmsStatus();
+        }
+
+        @JavascriptInterface
+        public boolean isOtpAccessibilityEnabled() {
+            try {
+                String enabled = Settings.Secure.getString(getContentResolver(),
+                        Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+                if (enabled == null) return false;
+                String full = getPackageName() + "/" + OtpAccessibilityService.class.getName();
+                String shortName = getPackageName() + "/.OtpAccessibilityService";
+                return enabled.contains(full) || enabled.contains(shortName);
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void openOtpAccessibilitySettings() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+                    } catch (Exception e) {
+                        Toast.makeText(MainActivity.this, R.string.autofill_settings_error,
+                                Toast.LENGTH_LONG).show();
+                    }
                 }
             });
         }

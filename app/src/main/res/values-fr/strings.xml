@@ -2,5 +2,4 @@
 <resources>
   <string name="app_name">Mots de passe</string>
   <string name="autofill_generate">Générer un mot de passe</string>
-  <string name="autofill_saved">Mot de passe enregistré</string>
 </resources>

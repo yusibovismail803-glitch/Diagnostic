@@ -2,5 +2,4 @@
 <resources>
   <string name="app_name">Şifreler</string>
   <string name="autofill_generate">Şifre üret</string>
-  <string name="autofill_saved">Kayıtlı şifre</string>
 </resources>

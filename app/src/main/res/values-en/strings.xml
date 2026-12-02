@@ -2,10 +2,14 @@
 <resources>
   <string name="app_name">Parols</string>
   <string name="autofill_generate">Generate password</string>
-  <string name="autofill_saved">Saved password</string>
   <string name="autofill_settings_error">Could not open autofill settings</string>
   <string name="chrome_settings_error">Could not open Chrome settings</string>
   <string name="autofill_email">Your email</string>
+  <string name="autofill_sms_code">SMS code</string>
+  <string name="otp_accessibility_label">SMS codes</string>
+  <string name="otp_accessibility_desc">Fills the verification code from the latest SMS into the field on screen.</string>
+  <string name="otp_copied">Code copied</string>
+  <string name="sms_permission_denied">Without SMS permission the code will not be filled automatically</string>
   <string name="unlock_title">Unlock Parols</string>
   <string name="unlock_desc">Confirm device password, fingerprint or face unlock</string>
   <string name="unlock_cancel">Cancel</string>

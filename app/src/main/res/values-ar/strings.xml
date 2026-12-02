@@ -2,5 +2,4 @@
 <resources>
   <string name="app_name">كلمات المرور</string>
   <string name="autofill_generate">توليد كلمة مرور</string>
-  <string name="autofill_saved">كلمة مرور محفوظة</string>
 </resources>

@@ -278,6 +278,19 @@
       </details>
       <div class="muted smalltext" id="autofillServiceName"></div>
     </div>
+    <div class="autofill-block">
+      <div class="card-h3" data-i18n="smsTitle">Коды из SMS</div>
+      <div class="muted" data-i18n="smsDesc">Ловить код подтверждения из последнего SMS и предлагать его в поле.</div>
+      <div class="autofill-row">
+        <button class="small" id="btnSms">—</button>
+        <span class="status-pill" id="smsStatus">—</span>
+      </div>
+      <div class="autofill-row" style="margin-top:10px">
+        <button class="small ghost" id="btnOtpAccess">—</button>
+        <span class="status-pill" id="otpAccessStatus">—</span>
+      </div>
+      <div class="muted smalltext" style="margin-top:8px" data-i18n="otpHint">Для автоматической вставки включите службу «Коды из SMS» в специальных возможностях Android. Без неё код появится в подсказке автозаполнения.</div>
+    </div>
     <div class="settings-row" style="margin-bottom:12px">
       <div style="min-width:0;flex:1 1 220px">
         <div class="card-h3" data-i18n="lockTitle">Блокировка приложения</div>
@@ -374,14 +387,16 @@
       accentGreen:"Зелёный", accentOrange:"Оранжевый", accentPink:"Розовый",
       autofillTitle:"Автозаполнение",
       autofillDesc:"Подставляйте пароли и почту в других приложениях.",
-      passwordModeTitle:"Что предлагать в паролях", passwordModeAuto:"Автоматически",
-      passwordModeGenerate:"Новый пароль", passwordModeAccount:"Пароль аккаунта",
-      passwordModeDesc:"Авто: новый пароль для регистрации, сохранённый — для входа.",
       autofillOpen:"Включить автозаполнение", autofillOn:"Включено", autofillOff:"Выключено",
       autoSuggestHint:"В настройках Android выберите «Пароли», не Google. После этого предложение появится в поле пароля другого приложения.",
       autoChromeHint:"Если подсказка появляется в Google Chrome, откройте Chrome → Настройки → Службы автозаполнения → «Автозаполнение с использованием другой службы» → «Пароли» и перезапустите Chrome. Выключите «Предлагать сохранять пароли и ключи доступа», иначе подсказки будут только от Google.",
       autofillOther:"Другой сервис", autofillService:"Активный сервис: {name}", autofillNoService:"Сервис не выбран",
       toastAutoFilled:"Пароль подобран автоматически",
+      smsTitle:"Коды из SMS", smsDesc:"Ловить код подтверждения из последнего SMS и предлагать его в поле.",
+      smsEnable:"Включить", smsDisable:"Выключить", smsOn:"Включено", smsOff:"Выключено",
+      otpAccessEnable:"Включить автоподстановку", otpAccessOpen:"Открыть спец. возможности",
+      otpAccessOn:"Автоподстановка включена", otpAccessOff:"Автоподстановка выключена",
+      otpHint:"Для автоматической вставки включите службу «Коды из SMS» в специальных возможностях Android. Без неё код появится в подсказке автозаполнения.",
       chromeOpen:"Открыть настройки Chrome",
       generatedTitle:"Сгенерированные пароли",
       generatedDesc:"Новые пароли сохраняются здесь автоматически. Нажмите на пароль, чтобы скопировать или удалить.",
@@ -432,14 +447,16 @@
       accentGreen:"Green", accentOrange:"Orange", accentPink:"Pink",
       autofillTitle:"Autofill",
       autofillDesc:"Fill passwords and email in other apps.",
-      passwordModeTitle:"What to suggest", passwordModeAuto:"Automatically",
-      passwordModeGenerate:"New password", passwordModeAccount:"Account password",
-      passwordModeDesc:"Auto: a new password for sign-up, a saved one for sign-in.",
       autofillOpen:"Enable autofill", autofillOn:"Enabled", autofillOff:"Disabled",
       autoSuggestHint:"In Android settings choose Parols, not Google. Then suggestions will appear in other apps' password fields.",
       autoChromeHint:"If the prompt appears in Google Chrome, open Chrome → Settings → Autofill services → “Autofill using another service” → Parols and restart Chrome. Turn off “Offer to save passwords and passkeys”, otherwise only Google will suggest passwords.",
       autofillOther:"Other service", autofillService:"Active service: {name}", autofillNoService:"No service selected",
       toastAutoFilled:"Password generated automatically",
+      smsTitle:"SMS codes", smsDesc:"Catch the verification code from the latest SMS and offer it in the field.",
+      smsEnable:"Enable", smsDisable:"Disable", smsOn:"Enabled", smsOff:"Disabled",
+      otpAccessEnable:"Enable auto-fill", otpAccessOpen:"Open accessibility",
+      otpAccessOn:"Auto-fill enabled", otpAccessOff:"Auto-fill disabled",
+      otpHint:"For automatic insertion, enable the “SMS codes” service in Android accessibility settings. Without it the code appears in the autofill suggestion.",
       chromeOpen:"Open Chrome settings",
       generatedTitle:"Generated passwords",
       generatedDesc:"New passwords are saved here automatically. Tap a password to copy or delete it.",
@@ -490,9 +507,6 @@
       accentGreen:"Verde", accentOrange:"Naranja", accentPink:"Rosa",
       autofillTitle:"Autocompletar",
       autofillDesc:"Rellena contraseñas y correo en otras apps.",
-      passwordModeTitle:"Qué sugerir", passwordModeAuto:"Automático",
-      passwordModeGenerate:"Contraseña nueva", passwordModeAccount:"Contraseña de cuenta",
-      passwordModeDesc:"Auto: contraseña nueva al registrarse y guardada al iniciar sesión.",
       autofillOpen:"Activar autocompletar", autofillOn:"Activado", autofillOff:"Desactivado",
       autofillOther:"Otro servicio", autofillService:"Servicio activo: {name}", autofillNoService:"Ningún servicio seleccionado",
       autoSuggestHint:"En los ajustes de Android elige Paroli, no Google. Así las sugerencias aparecerán en los campos de contraseña de otras apps.",
@@ -548,9 +562,6 @@
       accentGreen:"Vert", accentOrange:"Orange", accentPink:"Rose",
       autofillTitle:"Remplissage auto",
       autofillDesc:"Remplit les mots de passe et l’e-mail dans les autres apps.",
-      passwordModeTitle:"Que proposer", passwordModeAuto:"Automatique",
-      passwordModeGenerate:"Nouveau mot de passe", passwordModeAccount:"Mot de passe du compte",
-      passwordModeDesc:"Auto : un nouveau mot de passe à l’inscription, un enregistré à la connexion.",
       autofillOpen:"Activer le remplissage auto", autofillOn:"Activé", autofillOff:"Désactivé",
       autofillOther:"Autre service", autofillService:"Service actif : {name}", autofillNoService:"Aucun service sélectionné",
       autoSuggestHint:"Dans les paramètres Android, choisissez Paroli, pas Google. Les suggestions apparaîtront alors dans les champs de mot de passe des autres applications.",
@@ -606,9 +617,6 @@
       accentGreen:"Grün", accentOrange:"Orange", accentPink:"Rosa",
       autofillTitle:"Autofill",
       autofillDesc:"Passwörter und E-Mail in anderen Apps ausfüllen.",
-      passwordModeTitle:"Was vorschlagen", passwordModeAuto:"Automatisch",
-      passwordModeGenerate:"Neues Passwort", passwordModeAccount:"Konto-Passwort",
-      passwordModeDesc:"Auto: neues Passwort bei der Registrierung, gespeichertes beim Anmelden.",
       autofillOpen:"Autofill aktivieren", autofillOn:"Aktiviert", autofillOff:"Deaktiviert",
       autofillOther:"Anderer Dienst", autofillService:"Aktiver Dienst: {name}", autofillNoService:"Kein Dienst ausgewählt",
       autoSuggestHint:"Wähle in den Android-Einstellungen Paroli, nicht Google. Danach erscheinen Vorschläge in Passwortfeldern anderer Apps.",
@@ -664,9 +672,6 @@
       accentGreen:"Verde", accentOrange:"Laranja", accentPink:"Rosa",
       autofillTitle:"Preenchimento automático",
       autofillDesc:"Preenche senhas e e-mail em outros apps.",
-      passwordModeTitle:"O que sugerir", passwordModeAuto:"Automático",
-      passwordModeGenerate:"Nova senha", passwordModeAccount:"Senha da conta",
-      passwordModeDesc:"Auto: nova senha no cadastro e senha salva no login.",
       autofillOpen:"Ativar preenchimento automático", autofillOn:"Ativado", autofillOff:"Desativado",
       autofillOther:"Outro serviço", autofillService:"Serviço ativo: {name}", autofillNoService:"Nenhum serviço selecionado",
       autoSuggestHint:"Nas configurações do Android, escolha Paroli, não Google. Assim as sugestões aparecerão nos campos de senha de outros apps.",
@@ -722,9 +727,6 @@
       accentGreen:"Verde", accentOrange:"Arancione", accentPink:"Rosa",
       autofillTitle:"Compilazione automatica",
       autofillDesc:"Compila password ed e-mail in altre app.",
-      passwordModeTitle:"Cosa suggerire", passwordModeAuto:"Automatico",
-      passwordModeGenerate:"Nuova password", passwordModeAccount:"Password dell’account",
-      passwordModeDesc:"Auto: nuova password alla registrazione, salvata all’accesso.",
       autofillOpen:"Attiva compilazione automatica", autofillOn:"Attivato", autofillOff:"Disattivato",
       autofillOther:"Altro servizio", autofillService:"Servizio attivo: {name}", autofillNoService:"Nessun servizio selezionato",
       autoSuggestHint:"Nelle impostazioni Android scegli Paroli, non Google. Così i suggerimenti compariranno nei campi password delle altre app.",
@@ -780,9 +782,6 @@
       accentGreen:"Зелений", accentOrange:"Оранжевий", accentPink:"Рожевий",
       autofillTitle:"Автозаповнення",
       autofillDesc:"Підставляйте паролі та пошту в інших застосунках.",
-      passwordModeTitle:"Що пропонувати", passwordModeAuto:"Автоматично",
-      passwordModeGenerate:"Новий пароль", passwordModeAccount:"Пароль акаунта",
-      passwordModeDesc:"Авто: новий пароль для реєстрації, збережений — для входу.",
       autofillOpen:"Увімкнути автозаповнення", autofillOn:"Увімкнено", autofillOff:"Вимкнено",
       autofillOther:"Інший сервіс", autofillService:"Активний сервіс: {name}", autofillNoService:"Сервіс не вибрано",
       autoSuggestHint:"У налаштуваннях Android виберіть «Паролі», не Google. Після цього підказки з'являться у полях пароля інших застосунків.",
@@ -838,9 +837,6 @@
       accentGreen:"Zielony", accentOrange:"Pomarańczowy", accentPink:"Różowy",
       autofillTitle:"Autouzupełnianie",
       autofillDesc:"Wypełniaj hasła i e-mail w innych aplikacjach.",
-      passwordModeTitle:"Co proponować", passwordModeAuto:"Automatycznie",
-      passwordModeGenerate:"Nowe hasło", passwordModeAccount:"Hasło konta",
-      passwordModeDesc:"Auto: nowe hasło przy rejestracji, zapisane przy logowaniu.",
       autofillOpen:"Włącz autouzupełnianie", autofillOn:"Włączone", autofillOff:"Wyłączone",
       autofillOther:"Inna usługa", autofillService:"Aktywna usługa: {name}", autofillNoService:"Nie wybrano usługi",
       autoSuggestHint:"W ustawieniach Androida wybierz Paroli, nie Google. Wtedy podpowiedzi pojawią się w polach hasła innych aplikacji.",
@@ -896,9 +892,6 @@
       accentGreen:"Yeşil", accentOrange:"Turuncu", accentPink:"Pembe",
       autofillTitle:"Otomatik doldurma",
       autofillDesc:"Diğer uygulamalarda şifre ve e-postayı doldurun.",
-      passwordModeTitle:"Ne önerilsin", passwordModeAuto:"Otomatik",
-      passwordModeGenerate:"Yeni şifre", passwordModeAccount:"Hesap şifresi",
-      passwordModeDesc:"Otomatik: kayıtta yeni, girişte kayıtlı şifre.",
       autofillOpen:"Otomatik doldurmayı aç", autofillOn:"Etkin", autofillOff:"Devre dışı",
       autofillOther:"Başka hizmet", autofillService:"Etkin hizmet: {name}", autofillNoService:"Hizmet seçilmedi",
       autoSuggestHint:"Android ayarlarında Google yerine Paroli'yi seçin. Böylece öneriler diğer uygulamaların şifre alanlarında görünür.",
@@ -954,9 +947,6 @@
       accentGreen:"أخضر", accentOrange:"برتقالي", accentPink:"وردي",
       autofillTitle:"الإملاء التلقائي",
       autofillDesc:"املأ كلمات المرور والبريد في التطبيقات الأخرى.",
-      passwordModeTitle:"ما الذي يُقترح", passwordModeAuto:"تلقائيًا",
-      passwordModeGenerate:"كلمة مرور جديدة", passwordModeAccount:"كلمة مرور الحساب",
-      passwordModeDesc:"تلقائيًا: كلمة جديدة عند التسجيل، ومحفوظة عند تسجيل الدخول.",
       autofillOpen:"تفعيل الإملاء التلقائي", autofillOn:"مُفعّل", autofillOff:"مُعطّل",
       autofillOther:"خدمة أخرى", autofillService:"الخدمة النشطة: {name}", autofillNoService:"لم يتم اختيار خدمة",
       autoSuggestHint:"في إعدادات Android اختر Paroli وليس Google. بعدها ستظهر الاقتراحات في حقول كلمات المرور بالتطبيقات الأخرى.",
@@ -1012,9 +1002,6 @@
       accentGreen:"绿色", accentOrange:"橙色", accentPink:"粉色",
       autofillTitle:"自动填充",
       autofillDesc:"在其他应用中填充密码和邮箱。",
-      passwordModeTitle:"建议哪种密码", passwordModeAuto:"自动",
-      passwordModeGenerate:"新密码", passwordModeAccount:"账户密码",
-      passwordModeDesc:"自动：注册时用新密码，登录时用已保存密码。",
       autofillOpen:"启用自动填充", autofillOn:"已启用", autofillOff:"已关闭",
       autofillOther:"其他服务", autofillService:"当前服务：{name}", autofillNoService:"未选择服务",
       autoSuggestHint:"在 Android 设置中选择 Paroli，而不是 Google。之后其他应用的密码框就会出现建议。",
@@ -1070,9 +1057,6 @@
       accentGreen:"緑", accentOrange:"オレンジ", accentPink:"ピンク",
       autofillTitle:"自動入力",
       autofillDesc:"他のアプリでパスワードとメールを入力します。",
-      passwordModeTitle:"提案するパスワード", passwordModeAuto:"自動",
-      passwordModeGenerate:"新しいパスワード", passwordModeAccount:"アカウントのパスワード",
-      passwordModeDesc:"自動：登録時は新しいパスワード、ログイン時は保存済みを使用。",
       autofillOpen:"自動入力を有効にする", autofillOn:"有効", autofillOff:"無効",
       autofillOther:"他のサービス", autofillService:"使用中のサービス：{name}", autofillNoService:"サービスが選択されていません",
       autoSuggestHint:"Android の設定で Google ではなく Paroli を選んでください。すると他のアプリのパスワード欄に候補が表示されます。",
@@ -1128,9 +1112,6 @@
       accentGreen:"초록", accentOrange:"주황", accentPink:"분홍",
       autofillTitle:"자동 완성",
       autofillDesc:"다른 앱에서 비밀번호와 이메일을 채웁니다.",
-      passwordModeTitle:"추천할 비밀번호", passwordModeAuto:"자동",
-      passwordModeGenerate:"새 비밀번호", passwordModeAccount:"계정 비밀번호",
-      passwordModeDesc:"자동: 가입 시 새 비밀번호, 로그인 시 저장된 비밀번호.",
       autofillOpen:"자동 완성 켜기", autofillOn:"사용 중", autofillOff:"사용 안 함",
       autofillOther:"다른 서비스", autofillService:"활성 서비스: {name}", autofillNoService:"선택된 서비스 없음",
       autoSuggestHint:"Android 설정에서 Google 대신 Paroli를 선택하세요. 그러면 다른 앱의 비밀번호 입력란에 추천이 표시됩니다.",
@@ -1294,6 +1275,7 @@
     checkDup();
     renderAccentButtons(currentAccent);
     updateAutofillStatus();
+    updateSmsStatus();
     updateLockStatus();
     syncEmailLabel();
   }
@@ -1372,6 +1354,41 @@
   }
   window.updateAutofillStatus = updateAutofillStatus;
 
+  function smsEnabled(){
+    try {
+      if (window.Android && typeof window.Android.isSmsEnabled === "function") return !!window.Android.isSmsEnabled();
+    } catch(e){}
+    return false;
+  }
+
+  function otpAccessibilityEnabled(){
+    try {
+      if (window.Android && typeof window.Android.isOtpAccessibilityEnabled === "function") return !!window.Android.isOtpAccessibilityEnabled();
+    } catch(e){}
+    return false;
+  }
+
+  function updateSmsStatus(){
+    var btn = $("btnSms");
+    var status = $("smsStatus");
+    var accessBtn = $("btnOtpAccess");
+    var accessStatus = $("otpAccessStatus");
+    if (!btn || !status) return;
+
+    var on = smsEnabled();
+    btn.textContent = t(on ? "smsDisable" : "smsEnable");
+    status.textContent = t(on ? "smsOn" : "smsOff");
+    status.className = "status-pill " + (on ? "status-on" : "status-off");
+
+    var access = otpAccessibilityEnabled();
+    if (accessBtn) accessBtn.textContent = t(access ? "otpAccessOpen" : "otpAccessEnable");
+    if (accessStatus) {
+      accessStatus.textContent = t(access ? "otpAccessOn" : "otpAccessOff");
+      accessStatus.className = "status-pill " + (access ? "status-on" : "status-off");
+    }
+  }
+  window.updateSmsStatus = updateSmsStatus;
+
   function lockEnabled(){
     try {
       if (window.Android && typeof window.Android.isLockEnabled === "function") return !!window.Android.isLockEnabled();
@@ -1446,6 +1463,22 @@
       }
     } catch(e){}
   });
+  $("btnSms").addEventListener("click", function(){
+    try {
+      if (window.Android && typeof window.Android.isSmsEnabled === "function"){
+        if (smsEnabled()) window.Android.disableSms();
+        else window.Android.enableSms();
+        setTimeout(updateSmsStatus, 300);
+      }
+    } catch(e){}
+  });
+  $("btnOtpAccess").addEventListener("click", function(){
+    try {
+      if (window.Android && typeof window.Android.openOtpAccessibilitySettings === "function"){
+        window.Android.openOtpAccessibilitySettings();
+      }
+    } catch(e){}
+  });
   $("btnChrome").addEventListener("click", function(){
     try {
       if (window.Android && typeof window.Android.openChromeSettings === "function"){
@@ -1457,7 +1490,10 @@
     var el = $("settings");
     if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
   });
-  window.addEventListener("focus", updateAutofillStatus);
+  window.addEventListener("focus", function(){
+    updateAutofillStatus();
+    updateSmsStatus();
+  });
 
   /* ======================= ГЕНЕРАТОР ======================= */
   function randInt(max){
@@ -1834,6 +1870,7 @@
   applyLang(currentLang);
   window.lockApp();
   updateAutofillStatus();
+  updateSmsStatus();
 })();
 </script>
 </body>
