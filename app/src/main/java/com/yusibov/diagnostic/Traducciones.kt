@@ -1,4 +1,4 @@
-package com.ejemplo.proyecto
+package com.yusibov.diagnostic
 
 import java.util.Locale
 

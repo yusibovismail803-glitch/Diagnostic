@@ -1,4 +1,4 @@
-package com.ejemplo.proyecto
+package com.yusibov.diagnostic
 
 import android.content.BroadcastReceiver
 import android.content.Context
