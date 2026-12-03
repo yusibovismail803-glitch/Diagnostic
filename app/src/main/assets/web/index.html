@@ -44,8 +44,7 @@
   .wrap{width:100%;max-width:680px;margin:0 auto;min-width:0}
   img,svg,canvas,video{max-width:100%;height:auto}
   .topbar{display:flex;justify-content:flex-end;gap:8px;margin-bottom:clamp(6px,2vw,10px)}
-  .icon-btn{width:clamp(40px,11vw,44px);height:clamp(40px,11vw,44px);padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(1.05rem,3vw,1.15rem);overflow:hidden}
-  #btnRate img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+  .icon-btn{width:clamp(40px,11vw,44px);height:clamp(40px,11vw,44px);padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(1.05rem,3vw,1.15rem)}
   header{text-align:center;margin-bottom:clamp(14px,4vw,20px)}
   header h1{font-size:clamp(1.35rem,5vw,1.7rem);margin:0 0 6px;color:var(--txt);letter-spacing:.2px;font-weight:700}
   header p{margin:0;color:var(--muted);font-size:clamp(.8rem,2.6vw,.88rem)}
@@ -151,8 +150,6 @@
   .lock-card h2{margin:0 0 9px;font-size:clamp(1.15rem,4vw,1.4rem)}
   .lock-card p{margin:0 0 18px}
   .lock-card button{width:100%;padding:14px 16px}
-  .rate-mark{width:54px;height:54px;border-radius:18px;overflow:hidden;margin:0 auto 14px;background:var(--surface3)}
-  .rate-mark img{width:100%;height:100%;object-fit:cover;display:block}
   .rate-stars{display:flex;justify-content:center;gap:clamp(4px,2vw,8px);margin:16px 0 10px}
   .rate-stars button{width:auto;background:transparent;color:var(--muted);font-size:clamp(1.8rem,8vw,2.4rem);padding:2px 5px;line-height:1;border-radius:12px}
   .rate-stars button.on{color:#f5b301}
@@ -171,7 +168,7 @@
 <body>
 <div class="wrap">
   <div class="topbar">
-    <button class="icon ghost icon-btn" id="btnRate" data-i18n-title="rateTitle" title="Оценить" aria-label="Оценить"><img src="rating.png" alt=""></button>
+    <button class="icon ghost icon-btn" id="btnRate" data-i18n-title="rateTitle" title="Оценить" aria-label="Оценить">★</button>
     <button class="icon ghost icon-btn" id="btnSettings" data-i18n-title="settingsTitle" title="Настройки" aria-label="Настройки">⚙</button>
   </div>
   <header>
@@ -338,7 +335,7 @@
 
 <div class="lock-overlay" id="rateOverlay" hidden>
   <div class="lock-card">
-    <div class="rate-mark"><img src="rating.png" alt=""></div>
+    <div class="lock-mark">★</div>
     <h2 id="rateTitle">Оцените Paroli</h2>
     <p class="muted" id="rateDesc">Поставьте оценку — откроется GitHub с готовым отзывом.</p>
     <div class="rate-stars" id="rateStars" role="radiogroup" aria-label="Оценка">
