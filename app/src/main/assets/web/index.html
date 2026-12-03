@@ -45,7 +45,7 @@
   img,svg,canvas,video{max-width:100%;height:auto}
   .topbar{display:flex;justify-content:flex-end;gap:8px;margin-bottom:clamp(6px,2vw,10px)}
   .icon-btn{width:clamp(40px,11vw,44px);height:clamp(40px,11vw,44px);padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(1.05rem,3vw,1.15rem)}
-  #btnRate{font-size:clamp(1.15rem,3.8vw,1.4rem)}
+
   header{text-align:center;margin-bottom:clamp(14px,4vw,20px)}
   header h1{font-size:clamp(1.35rem,5vw,1.7rem);margin:0 0 6px;color:var(--txt);letter-spacing:.2px;font-weight:700}
   header p{margin:0;color:var(--muted);font-size:clamp(.8rem,2.6vw,.88rem)}
@@ -157,6 +157,15 @@
   .rate-comment{width:100%;min-height:74px;margin:6px 0 14px;padding:12px;border-radius:14px;border:1px solid var(--outline);background:var(--surface3);color:var(--txt);font:inherit;resize:vertical}
   .rate-actions{display:flex;gap:8px}
   .rate-actions button{width:auto;flex:1}
+  .diag-list{display:flex;flex-direction:column;gap:8px;margin:16px 0;text-align:left;max-height:52vh;overflow:auto}
+  .diag-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--outline);border-radius:14px;background:var(--surface3);font-size:.82rem}
+  .diag-row b{font-weight:650;min-width:0;overflow-wrap:anywhere}
+  .diag-row span{text-align:right;overflow-wrap:anywhere;color:var(--muted)}
+  .diag-ok{color:#8ef0b7!important}
+  .diag-warn{color:#ffbd80!important}
+  .diag-bad{color:#ff97a4!important}
+  .settings-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .settings-head h2{margin:0}
   @media (max-height:520px) and (orientation:landscape){
     :root{--pad-top:8px;--pad-bottom:24px}
     .topbar{margin-bottom:4px}
@@ -167,9 +176,8 @@
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="pageMain">
   <div class="topbar">
-    <button class="icon ghost icon-btn" id="btnRate" data-i18n-title="rateTitle" title="Оценить" aria-label="Оценить">👍</button>
     <button class="icon ghost icon-btn" id="btnSettings" data-i18n-title="settingsTitle" title="Настройки" aria-label="Настройки">⚙</button>
   </div>
   <header>
@@ -257,9 +265,14 @@
       <input type="file" id="fileImport" accept="application/json,.json" style="display:none">
     </div>
   </section>
+</div>
 
-  <section class="card" id="settings">
-    <h2><span class="dot"></span><span data-i18n="settingsTitle">Настройки</span></h2>
+<div class="wrap" id="pageSettings" hidden>
+  <section class="card" id="settingsPage">
+    <div class="settings-head">
+      <button class="icon ghost icon-btn" id="btnBack" data-i18n-title="back" title="Назад" aria-label="Назад">‹</button>
+      <h2 style="margin:0"><span class="dot"></span><span data-i18n="settingsTitle">Настройки</span></h2>
+    </div>
     <div class="field">
       <label for="lang" data-i18n="languageTitle">Язык</label>
       <select id="lang"></select>
@@ -316,9 +329,27 @@
         <button class="small ghost" id="btnMasterRemove" hidden>—</button>
       </div>
     </div>
+    <div class="settings-row" style="margin-bottom:12px">
+      <div style="min-width:0;flex:1 1 220px">
+        <div class="card-h3" data-i18n="diagTitle">Диагностика</div>
+        <div class="muted smalltext" data-i18n="diagDesc">Проверка шифрования, ключей и разрешений.</div>
+      </div>
+      <button class="small" id="btnDiag" data-i18n="diagOpen">Проверить</button>
+    </div>
     <div class="field">
       <label data-i18n="accentTitle">Акцентный цвет</label>
       <div class="accent-row" id="accentRow"></div>
+    </div>
+
+    <div class="settings-row" style="margin:14px 0 4px">
+      <div style="min-width:0;flex:1 1 220px">
+        <div class="card-h3" data-i18n="githubTitle">GitHub</div>
+        <div class="muted smalltext" data-i18n="githubDesc">Звезда помогает другим найти приложение. Это по желанию.</div>
+      </div>
+      <div class="autofill-row" style="flex:0 0 auto;gap:8px">
+        <button class="small ghost" id="btnStar" data-i18n="githubStar">Поставить звезду</button>
+        <button class="small ghost" id="btnRate" data-i18n="githubRate">Оценить</button>
+      </div>
     </div>
   </section>
 
@@ -352,6 +383,21 @@
       <button id="btnRateSend" disabled>Отправить в GitHub</button>
     </div>
     <p class="muted smalltext" id="rateHint">Откроется GitHub — нужен аккаунт.</p>
+  </div>
+</div>
+
+<div class="lock-overlay" id="diagOverlay" hidden>
+  <div class="lock-card">
+    <div class="lock-mark">✓</div>
+    <h2 id="diagTitle">Диагностика</h2>
+    <p class="muted" id="diagDesc">Проверка шифрования, ключей и разрешений.</p>
+    <div class="diag-list" id="diagList"></div>
+    <div class="rate-actions">
+      <button class="ghost" id="btnDiagClose">Закрыть</button>
+      <button id="btnDiagRun">Проверить снова</button>
+    </div>
+    <button class="ghost small" id="btnDiagCopy" style="margin-top:10px">Скопировать отчёт</button>
+    <p class="muted smalltext" id="diagHint">Пароли и другие данные в отчёт не попадают.</p>
   </div>
 </div>
 
@@ -423,7 +469,8 @@
       confirmUpdate:"Запись для «{site}» уже есть. Обновить пароль?",
       confirmDelete:"Удалить запись для «{site}»?",
       dupExists:"Уже есть запись для этого сайта и аккаунта. ", dupLink:"Показать сохранённый пароль",
-      settingsTitle:"Настройки", languageTitle:"Язык", accentTitle:"Акцентный цвет",
+      settingsTitle:"Настройки",
+      githubTitle:"GitHub", githubStar:"Поставить звезду", githubRate:"Оценить", githubDesc:"Звезда помогает другим найти приложение. Это по желанию.", back:"Назад", languageTitle:"Язык", accentTitle:"Акцентный цвет",
       accentSystem:"Системный", accentBlue:"Голубой", accentViolet:"Фиолетовый",
       accentGreen:"Зелёный", accentOrange:"Оранжевый", accentPink:"Розовый",
       autofillTitle:"Автозаполнение",
@@ -476,7 +523,36 @@
       rateHint:"Откроется GitHub — нужен аккаунт.",
       rateNeedStars:"Сначала выберите оценку",
       rateIssueTitle:"Оценка Paroli: {rating}/5",
-      rateIssueBody:"Оценка: {rating}/5\nВерсия: {version}\nПлатформа: Android"
+      rateIssueBody:"Оценка: {rating}/5\nВерсия: {version}\nПлатформа: Android",
+      diagTitle:"Диагностика",
+      diagDesc:"Проверка шифрования, ключей и разрешений.",
+      diagOpen:"Проверить",
+      diagRun:"Проверить снова",
+      diagClose:"Закрыть",
+      diagCopy:"Скопировать отчёт",
+      diagHint:"Пароли и другие данные в отчёт не попадают.",
+      diagChecking:"Проверка…",
+      diagVersion:"Версия",
+      diagEntries:"Записей в хранилище",
+      diagVault:"Шифрование хранилища",
+      diagMaster:"Мастер-пароль",
+      diagMasterOn:"Задан",
+      diagMasterOff:"Не задан",
+      diagKeystore:"Ключ устройства",
+      diagKeystoreOn:"Доступен",
+      diagKeystoreOff:"Недоступен",
+      diagAutofill:"Автозаполнение",
+      diagSms:"Коды из SMS",
+      diagAccess:"Автоподстановка OTP",
+      diagLock:"Блокировка приложения",
+      diagLockOn:"Включена",
+      diagLockOff:"Выключена",
+      diagUnsupported:"Недоступна",
+      diagCrypto:"Криптотест",
+      diagCryptoOk:"Пройден",
+      diagCryptoFail:"Не пройден",
+      diagOn:"Включено",
+      diagOff:"Выключено"
     },
     en: {
       title:"Parols", subtitle:"Generator for site rules and a personal vault",
@@ -506,7 +582,8 @@
       confirmUpdate:"An entry for «{site}» already exists. Update the password?",
       confirmDelete:"Delete the entry for «{site}»?",
       dupExists:"An entry for this site and account already exists. ", dupLink:"Show saved password",
-      settingsTitle:"Settings", languageTitle:"Language", accentTitle:"Accent color",
+      settingsTitle:"Settings",
+      githubTitle:"GitHub", githubStar:"Star on GitHub", githubRate:"Rate", githubDesc:"A star helps others find the app. Optional.", back:"Back", languageTitle:"Language", accentTitle:"Accent color",
       accentSystem:"System", accentBlue:"Blue", accentViolet:"Violet",
       accentGreen:"Green", accentOrange:"Orange", accentPink:"Pink",
       autofillTitle:"Autofill",
@@ -559,7 +636,36 @@
       rateHint:"GitHub will open — an account is required.",
       rateNeedStars:"Choose a rating first",
       rateIssueTitle:"Paroli rating: {rating}/5",
-      rateIssueBody:"Rating: {rating}/5\nVersion: {version}\nPlatform: Android"
+      rateIssueBody:"Rating: {rating}/5\nVersion: {version}\nPlatform: Android",
+      diagTitle:"Diagnostics",
+      diagDesc:"Checks encryption, keys and permissions.",
+      diagOpen:"Check",
+      diagRun:"Check again",
+      diagClose:"Close",
+      diagCopy:"Copy report",
+      diagHint:"Passwords and other vault data are not included.",
+      diagChecking:"Checking…",
+      diagVersion:"Version",
+      diagEntries:"Vault entries",
+      diagVault:"Vault encryption",
+      diagMaster:"Master password",
+      diagMasterOn:"Set",
+      diagMasterOff:"Not set",
+      diagKeystore:"Device key",
+      diagKeystoreOn:"Available",
+      diagKeystoreOff:"Unavailable",
+      diagAutofill:"Autofill",
+      diagSms:"SMS codes",
+      diagAccess:"OTP auto-fill",
+      diagLock:"App lock",
+      diagLockOn:"Enabled",
+      diagLockOff:"Disabled",
+      diagUnsupported:"Unavailable",
+      diagCrypto:"Crypto self-test",
+      diagCryptoOk:"Passed",
+      diagCryptoFail:"Failed",
+      diagOn:"On",
+      diagOff:"Off"
     },
     es: {
       title:"Contraseñas", subtitle:"Generador según los requisitos de cada sitio y almacén personal",
@@ -589,7 +695,8 @@
       confirmUpdate:"Ya existe una entrada para «{site}». ¿Actualizar la contraseña?",
       confirmDelete:"¿Eliminar la entrada de «{site}»?",
       dupExists:"Ya existe una entrada para este sitio y cuenta. ", dupLink:"Mostrar contraseña guardada",
-      settingsTitle:"Ajustes", languageTitle:"Idioma", accentTitle:"Color de acento",
+      settingsTitle:"Ajustes",
+      githubTitle:"GitHub", githubStar:"Estrella en GitHub", githubRate:"Valorar", githubDesc:"Una estrella ayuda a que otros encuentren la app. Es opcional.", back:"Atrás", languageTitle:"Idioma", accentTitle:"Color de acento",
       accentSystem:"Sistema", accentBlue:"Azul", accentViolet:"Violeta",
       accentGreen:"Verde", accentOrange:"Naranja", accentPink:"Rosa",
       autofillTitle:"Autocompletar",
@@ -644,7 +751,8 @@
       confirmUpdate:"Une entrée pour «{site}» existe déjà. Mettre à jour le mot de passe ?",
       confirmDelete:"Supprimer l'entrée pour «{site}» ?",
       dupExists:"Une entrée existe déjà pour ce site et ce compte. ", dupLink:"Afficher le mot de passe enregistré",
-      settingsTitle:"Paramètres", languageTitle:"Langue", accentTitle:"Couleur d'accent",
+      settingsTitle:"Paramètres",
+      githubTitle:"GitHub", githubStar:"Étoile sur GitHub", githubRate:"Noter", githubDesc:"Une étoile aide les autres à trouver l'app. Facultatif.", back:"Retour", languageTitle:"Langue", accentTitle:"Couleur d'accent",
       accentSystem:"Système", accentBlue:"Bleu", accentViolet:"Violet",
       accentGreen:"Vert", accentOrange:"Orange", accentPink:"Rose",
       autofillTitle:"Remplissage auto",
@@ -699,7 +807,8 @@
       confirmUpdate:"Ein Eintrag für «{site}» existiert bereits. Passwort aktualisieren?",
       confirmDelete:"Eintrag für «{site}» löschen?",
       dupExists:"Für diese Website und dieses Konto existiert bereits ein Eintrag. ", dupLink:"Gespeichertes Passwort anzeigen",
-      settingsTitle:"Einstellungen", languageTitle:"Sprache", accentTitle:"Akzentfarbe",
+      settingsTitle:"Einstellungen",
+      githubTitle:"GitHub", githubStar:"Stern auf GitHub", githubRate:"Bewerten", githubDesc:"Ein Stern hilft anderen, die App zu finden. Optional.", back:"Zurück", languageTitle:"Sprache", accentTitle:"Akzentfarbe",
       accentSystem:"System", accentBlue:"Blau", accentViolet:"Violett",
       accentGreen:"Grün", accentOrange:"Orange", accentPink:"Rosa",
       autofillTitle:"Autofill",
@@ -754,7 +863,8 @@
       confirmUpdate:"Já existe um registro para «{site}». Atualizar a senha?",
       confirmDelete:"Excluir o registro de «{site}»?",
       dupExists:"Já existe um registro para este site e conta. ", dupLink:"Mostrar senha salva",
-      settingsTitle:"Configurações", languageTitle:"Idioma", accentTitle:"Cor de destaque",
+      settingsTitle:"Configurações",
+      githubTitle:"GitHub", githubStar:"Estrela no GitHub", githubRate:"Avaliar", githubDesc:"Uma estrela ajuda outras pessoas a encontrar o app. Opcional.", back:"Voltar", languageTitle:"Idioma", accentTitle:"Cor de destaque",
       accentSystem:"Sistema", accentBlue:"Azul", accentViolet:"Violeta",
       accentGreen:"Verde", accentOrange:"Laranja", accentPink:"Rosa",
       autofillTitle:"Preenchimento automático",
@@ -809,7 +919,8 @@
       confirmUpdate:"Esiste già una voce per «{site}». Aggiornare la password?",
       confirmDelete:"Eliminare la voce per «{site}»?",
       dupExists:"Esiste già una voce per questo sito e account. ", dupLink:"Mostra password salvata",
-      settingsTitle:"Impostazioni", languageTitle:"Lingua", accentTitle:"Colore d'accento",
+      settingsTitle:"Impostazioni",
+      githubTitle:"GitHub", githubStar:"Stella su GitHub", githubRate:"Valuta", githubDesc:"Una stella aiuta gli altri a trovare l'app. Facoltativo.", back:"Indietro", languageTitle:"Lingua", accentTitle:"Colore d'accento",
       accentSystem:"Sistema", accentBlue:"Blu", accentViolet:"Viola",
       accentGreen:"Verde", accentOrange:"Arancione", accentPink:"Rosa",
       autofillTitle:"Compilazione automatica",
@@ -864,7 +975,8 @@
       confirmUpdate:"Запис для «{site}» вже є. Оновити пароль?",
       confirmDelete:"Видалити запис для «{site}»?",
       dupExists:"Уже є запис для цього сайту й акаунта. ", dupLink:"Показати збережений пароль",
-      settingsTitle:"Налаштування", languageTitle:"Мова", accentTitle:"Акцентний колір",
+      settingsTitle:"Налаштування",
+      githubTitle:"GitHub", githubStar:"Поставити зірку", githubRate:"Оцінити", githubDesc:"Зірка допомагає іншим знайти застосунок. За бажанням.", back:"Назад", languageTitle:"Мова", accentTitle:"Акцентний колір",
       accentSystem:"Системний", accentBlue:"Блакитний", accentViolet:"Фіолетовий",
       accentGreen:"Зелений", accentOrange:"Оранжевий", accentPink:"Рожевий",
       autofillTitle:"Автозаповнення",
@@ -919,7 +1031,8 @@
       confirmUpdate:"Wpis dla „{site}” już istnieje. Zaktualizować hasło?",
       confirmDelete:"Usunąć wpis dla „{site}”?",
       dupExists:"Wpis dla tej strony i konta już istnieje. ", dupLink:"Pokaż zapisane hasło",
-      settingsTitle:"Ustawienia", languageTitle:"Język", accentTitle:"Kolor akcentu",
+      settingsTitle:"Ustawienia",
+      githubTitle:"GitHub", githubStar:"Gwiazdka na GitHubie", githubRate:"Oceń", githubDesc:"Gwiazdka pomaga innym znaleźć aplikację. Opcjonalnie.", back:"Wstecz", languageTitle:"Język", accentTitle:"Kolor akcentu",
       accentSystem:"Systemowy", accentBlue:"Niebieski", accentViolet:"Fioletowy",
       accentGreen:"Zielony", accentOrange:"Pomarańczowy", accentPink:"Różowy",
       autofillTitle:"Autouzupełnianie",
@@ -974,7 +1087,8 @@
       confirmUpdate:"«{site}» için bir kayıt zaten var. Şifre güncellensin mi?",
       confirmDelete:"«{site}» kaydı silinsin mi?",
       dupExists:"Bu site ve hesap için zaten bir kayıt var. ", dupLink:"Kayıtlı şifreyi göster",
-      settingsTitle:"Ayarlar", languageTitle:"Dil", accentTitle:"Vurgu rengi",
+      settingsTitle:"Ayarlar",
+      githubTitle:"GitHub", githubStar:"GitHub'da yıldızla", githubRate:"Değerlendir", githubDesc:"Yıldız, uygulamayı başkalarının bulmasına yardımcı olur. İsteğe bağlı.", back:"Geri", languageTitle:"Dil", accentTitle:"Vurgu rengi",
       accentSystem:"Sistem", accentBlue:"Mavi", accentViolet:"Mor",
       accentGreen:"Yeşil", accentOrange:"Turuncu", accentPink:"Pembe",
       autofillTitle:"Otomatik doldurma",
@@ -1029,7 +1143,8 @@
       confirmUpdate:"يوجد سجل لـ «{site}» بالفعل. تحديث كلمة المرور؟",
       confirmDelete:"حذف سجل «{site}»؟",
       dupExists:"يوجد سجل لهذا الموقع والحساب بالفعل. ", dupLink:"إظهار كلمة المرور المحفوظة",
-      settingsTitle:"الإعدادات", languageTitle:"اللغة", accentTitle:"لون التمييز",
+      settingsTitle:"الإعدادات",
+      githubTitle:"GitHub", githubStar:"نجمة على GitHub", githubRate:"قيّم", githubDesc:"النجمة تساعد الآخرين في العثور على التطبيق. اختياري.", back:"رجوع", languageTitle:"اللغة", accentTitle:"لون التمييز",
       accentSystem:"النظام", accentBlue:"أزرق", accentViolet:"بنفسجي",
       accentGreen:"أخضر", accentOrange:"برتقالي", accentPink:"وردي",
       autofillTitle:"الإملاء التلقائي",
@@ -1084,7 +1199,8 @@
       confirmUpdate:"«{site}» 已有记录。要更新密码吗？",
       confirmDelete:"删除 «{site}» 的记录吗？",
       dupExists:"该网站和账户已有记录。", dupLink:"显示已保存的密码",
-      settingsTitle:"设置", languageTitle:"语言", accentTitle:"强调色",
+      settingsTitle:"设置",
+      githubTitle:"GitHub", githubStar:"在 GitHub 上加星", githubRate:"评价", githubDesc:"加星能让更多人找到这个应用。可选。", back:"返回", languageTitle:"语言", accentTitle:"强调色",
       accentSystem:"系统", accentBlue:"蓝色", accentViolet:"紫色",
       accentGreen:"绿色", accentOrange:"橙色", accentPink:"粉色",
       autofillTitle:"自动填充",
@@ -1139,7 +1255,8 @@
       confirmUpdate:"「{site}」の記録が既にあります。パスワードを更新しますか？",
       confirmDelete:"「{site}」の記録を削除しますか？",
       dupExists:"このサイトとアカウントの記録は既にあります。", dupLink:"保存したパスワードを表示",
-      settingsTitle:"設定", languageTitle:"言語", accentTitle:"アクセントカラー",
+      settingsTitle:"設定",
+      githubTitle:"GitHub", githubStar:"GitHub でスター", githubRate:"評価", githubDesc:"スターは他の人がアプリを見つける助けになります。任意です。", back:"戻る", languageTitle:"言語", accentTitle:"アクセントカラー",
       accentSystem:"システム", accentBlue:"青", accentViolet:"紫",
       accentGreen:"緑", accentOrange:"オレンジ", accentPink:"ピンク",
       autofillTitle:"自動入力",
@@ -1194,7 +1311,8 @@
       confirmUpdate:"«{site}»에 대한 기록이 이미 있습니다. 비밀번호를 업데이트할까요?",
       confirmDelete:"«{site}» 기록을 삭제할까요?",
       dupExists:"이 사이트와 계정의 기록이 이미 있습니다.", dupLink:"저장된 비밀번호 표시",
-      settingsTitle:"설정", languageTitle:"언어", accentTitle:"강조 색상",
+      settingsTitle:"설정",
+      githubTitle:"GitHub", githubStar:"GitHub에서 별 주기", githubRate:"평가", githubDesc:"별표는 다른 사람들이 앱을 찾는 데 도움이 됩니다. 선택 사항입니다.", back:"뒤로", languageTitle:"언어", accentTitle:"강조 색상",
       accentSystem:"시스템", accentBlue:"파랑", accentViolet:"보라",
       accentGreen:"초록", accentOrange:"주황", accentPink:"분홍",
       autofillTitle:"자동 완성",
@@ -1367,6 +1485,7 @@
     updateMasterStatus();
     syncEmailLabel();
     updateRateText();
+    updateDiagText();
   }
 
   function buildLangSelect(){
@@ -1715,10 +1834,196 @@
     closeRate();
   });
 
-  $("btnSettings").addEventListener("click", function(){
-    var el = $("settings");
-    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  var diagRows = [];
+  var diagRunId = 0;
+  function diagValue(row){
+    return row.valueKey ? t(row.valueKey) : String(row.value == null ? "" : row.value);
+  }
+  function diagToneClass(tone){
+    if (tone === "ok") return "diag-ok";
+    if (tone === "bad") return "diag-bad";
+    if (tone === "warn") return "diag-warn";
+    return "";
+  }
+  function renderDiagRows(){
+    var list = $("diagList");
+    if (!list) return;
+    var html = "";
+    for (var i = 0; i < diagRows.length; i++){
+      var row = diagRows[i];
+      html += '<div class="diag-row"><b>' + escapeHtml(t(row.key)) + '</b><span class="' +
+        diagToneClass(row.tone) + '">' + escapeHtml(diagValue(row)) + "</span></div>";
+    }
+    list.innerHTML = html;
+  }
+  function updateDiagText(){
+    if (!$("diagTitle")) return;
+    $("diagTitle").textContent = t("diagTitle");
+    $("diagDesc").textContent = t("diagDesc");
+    $("btnDiagClose").textContent = t("diagClose");
+    $("btnDiagRun").textContent = t("diagRun");
+    $("btnDiagCopy").textContent = t("diagCopy");
+    $("diagHint").textContent = t("diagHint");
+    if (diagRows.length) renderDiagRows();
+  }
+  function diagReportText(){
+    var lines = [t("diagTitle")];
+    for (var i = 0; i < diagRows.length; i++){
+      lines.push(t(diagRows[i].key) + ": " + diagValue(diagRows[i]));
+    }
+    return lines.join("\n");
+  }
+  function diagCryptoTest(){
+    if (!vaultCrypto) return Promise.resolve(false);
+    var plain = "diag-" + Date.now();
+    var pass = "diag-" + Math.random().toString(36).slice(2);
+    var test;
+    try {
+      test = vaultCrypto.sealPass(plain, pass).then(function(env){
+        return vaultCrypto.open(env, pass);
+      }).then(function(res){
+        return !!res && res.text === plain;
+      });
+    } catch(e){
+      return Promise.resolve(false);
+    }
+    return new Promise(function(resolve){
+      var settled = false;
+      var timer = setTimeout(function(){
+        if (!settled){ settled = true; resolve(false); }
+      }, 6000);
+      test.then(function(ok){
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(!!ok);
+      }, function(){
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(false);
+      });
+    });
+  }
+  function runDiagnostics(){
+    var run = ++diagRunId;
+    diagRows = [];
+    function addLiteral(key, value, tone){
+      diagRows.push({ key: key, valueKey: null, value: value, tone: tone });
+    }
+    function addKey(key, valueKey, tone){
+      diagRows.push({ key: key, valueKey: valueKey, value: null, tone: tone });
+    }
+    var version = "";
+    try {
+      if (window.Android && typeof window.Android.appVersion === "function"){
+        version = String(window.Android.appVersion() || "");
+      }
+    } catch(e){}
+    addLiteral("diagVersion", version || "—", "info");
+    addLiteral("diagEntries", String(entries.length), "info");
+
+    var encrypted = false;
+    try {
+      encrypted = !!(vaultCrypto && vaultEnvelope && vaultCrypto.isEnvelope(vaultEnvelope));
+    } catch(e){}
+    addKey("diagVault", encrypted ? "diagOn" : "diagOff", encrypted ? "ok" : "warn");
+
+    var device = false;
+    try {
+      device = !!(vaultCrypto && vaultCrypto.deviceAvailable());
+    } catch(e){}
+    addKey("diagKeystore", device ? "diagKeystoreOn" : "diagKeystoreOff", device ? "ok" : "warn");
+
+    var master = masterHasPassword();
+    addKey("diagMaster", master ? "diagMasterOn" : "diagMasterOff", master ? "ok" : "warn");
+
+    var autofill = false;
+    try {
+      if (window.Android && typeof window.Android.isAutofillEnabled === "function"){
+        autofill = !!window.Android.isAutofillEnabled();
+      }
+    } catch(e){}
+    addKey("diagAutofill", autofill ? "diagOn" : "diagOff", autofill ? "ok" : "warn");
+
+    var sms = smsEnabled();
+    addKey("diagSms", sms ? "diagOn" : "diagOff", sms ? "ok" : "warn");
+
+    var access = otpAccessibilityEnabled();
+    addKey("diagAccess", access ? "diagOn" : "diagOff", access ? "ok" : "warn");
+
+    var supported = lockSupported();
+    var lock = lockEnabled();
+    addKey("diagLock", !supported ? "diagUnsupported" : (lock ? "diagLockOn" : "diagLockOff"),
+      lock ? "ok" : (supported ? "warn" : "info"));
+
+    addKey("diagCrypto", "diagChecking", "info");
+    renderDiagRows();
+
+    diagCryptoTest().then(function(ok){
+      if (run !== diagRunId) return;
+      for (var i = 0; i < diagRows.length; i++){
+        if (diagRows[i].key === "diagCrypto"){
+          diagRows[i].valueKey = ok ? "diagCryptoOk" : "diagCryptoFail";
+          diagRows[i].tone = ok ? "ok" : "bad";
+          break;
+        }
+      }
+      renderDiagRows();
+    });
+  }
+  function openDiag(){
+    updateDiagText();
+    $("diagOverlay").hidden = false;
+    runDiagnostics();
+  }
+  function closeDiag(){ $("diagOverlay").hidden = true; }
+  $("btnDiag").addEventListener("click", openDiag);
+  $("btnDiagClose").addEventListener("click", closeDiag);
+  $("diagOverlay").addEventListener("click", function(e){
+    if (e.target === this) closeDiag();
   });
+  $("btnDiagRun").addEventListener("click", runDiagnostics);
+  $("btnDiagCopy").addEventListener("click", function(){
+    if (diagRows.length) copyText(diagReportText());
+  });
+
+  var STAR_URL = "https://github.com/yusibovismail803-glitch/paroli";
+
+  function openSettings(){
+    if ($("pageMain")) $("pageMain").hidden = true;
+    if ($("pageSettings")) $("pageSettings").hidden = false;
+    try { window.scrollTo(0, 0); } catch(e){}
+    updateAutofillStatus();
+    updateSmsStatus();
+    updateLockStatus();
+    updateMasterStatus();
+    updateDiagText();
+  }
+  function closeSettings(){
+    if ($("pageMain")) $("pageMain").hidden = false;
+    if ($("pageSettings")) $("pageSettings").hidden = true;
+    try { window.scrollTo(0, 0); } catch(e){}
+  }
+  function settingsOpen(){
+    return !!(document.getElementById("pageSettings") && !document.getElementById("pageSettings").hidden);
+  }
+
+  $("btnSettings").addEventListener("click", openSettings);
+  $("btnBack").addEventListener("click", closeSettings);
+  $("btnStar").addEventListener("click", function(){
+    try { window.location.href = STAR_URL; } catch(e){}
+  });
+  window.addEventListener("popstate", function(){
+    if (settingsOpen()) closeSettings();
+  });
+  // Системная кнопка «назад» в Android: из настроек возвращает на главный экран.
+  document.addEventListener("backbutton", function(e){
+    if (settingsOpen()){
+      if (e && e.preventDefault) e.preventDefault();
+      closeSettings();
+    }
+  }, false);
   window.addEventListener("focus", function(){
     updateAutofillStatus();
     updateSmsStatus();

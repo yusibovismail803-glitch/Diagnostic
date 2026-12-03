@@ -451,7 +451,13 @@ public class PasswordAutofillService extends AutofillService {
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         try {
             String raw = prefs.getString(VaultStore.KEY_ENVELOPE, null);
-            String key = raw == null ? null : VaultStore.deviceKeyFromEnvelope(raw);
+            if (raw == null || !VaultStore.isEnvelope(raw)) {
+                // Хранилище ещё не переведено на шифрование: пишем как раньше,
+                // иначе пароли, сохранённые автозаполнением, просто терялись.
+                saveLegacyEntry(prefs, site, login, password);
+                return;
+            }
+            String key = VaultStore.deviceKeyFromEnvelope(raw);
             String plain = VaultStore.decryptEntries(raw, key);
             if (key == null || plain == null) return;   // без ключа устройства не пишем
             JSONArray array = new JSONArray(plain);
@@ -483,6 +489,46 @@ public class PasswordAutofillService extends AutofillService {
             VaultStore.writeEntries(this, array.toString(), key);
             // старое незашифрованное хранилище больше не нужно
             if (prefs.contains(ENTRIES_KEY)) prefs.edit().remove(ENTRIES_KEY).apply();
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** Запись в ещё не зашифрованное хранилище (до перехода на конверт). */
+    private void saveLegacyEntry(SharedPreferences prefs, String site, String login, String password) {
+        try {
+            JSONArray array;
+            try {
+                array = new JSONArray(prefs.getString(ENTRIES_KEY, "[]"));
+            } catch (Exception bad) {
+                array = new JSONArray();
+            }
+            JSONObject existing = null;
+            for (int i = 0; i < array.length(); i++) {
+                JSONObject object = array.optJSONObject(i);
+                if (object == null) continue;
+                String existingLogin = object.optString("login", "");
+                if (object.optString("site", "").equalsIgnoreCase(site)
+                        && (existingLogin.equalsIgnoreCase(login)
+                        || (existingLogin.isEmpty() && !login.isEmpty()))) {
+                    existing = object;
+                    break;
+                }
+            }
+            long now = System.currentTimeMillis();
+            if (existing == null) {
+                JSONObject object = new JSONObject();
+                object.put("id", Long.toString(now, 36) + "-" + new SecureRandom().nextInt(1000000));
+                object.put("site", site);
+                object.put("login", login);
+                object.put("password", password);
+                object.put("createdAt", now);
+                object.put("updatedAt", now);
+                array.put(object);
+            } else {
+                existing.put("password", password);
+                existing.put("updatedAt", now);
+            }
+            prefs.edit().putString(ENTRIES_KEY, array.toString()).commit();
         } catch (Exception ignored) {
         }
     }
