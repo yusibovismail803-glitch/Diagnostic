@@ -1800,7 +1800,11 @@
     try {
       if (!raw) return [];
       var arr = JSON.parse(raw);
-      return Array.isArray(arr) ? arr : [];
+      if (!Array.isArray(arr)) return [];
+      return arr.map(function(it){
+        if (it && typeof it === "object" && !Array.isArray(it)) it.id = safeId(it.id);
+        return it;
+      });
     } catch(e){ return []; }
   }
   function loadLocalEntries(){
@@ -1938,6 +1942,10 @@
     }).catch(function(){ toast(t("toastStoreFail")); });
   }
   function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function safeId(value){
+    var s = value == null ? "" : String(value);
+    return /^[A-Za-z0-9_-]{1,64}$/.test(s) ? s : uid();
+  }
   function mask(pw){ return pw.replace(/./g, "•"); }
   function escapeHtml(s){
     return String(s).replace(/[&<>"']/g, function(c){
@@ -1974,7 +1982,7 @@
     }
     box.innerHTML = list.map(function(e){
       return '' +
-        '<div class="entry" data-id="' + e.id + '">' +
+        '<div class="entry" data-id="' + escapeHtml(e.id) + '">' +
           '<div class="top"><div>' +
             '<div class="site">' + escapeHtml(e.site) + '</div>' +
             '<div class="login">' + escapeHtml(e.login || "—") + '</div>' +
@@ -2227,7 +2235,7 @@
     arr.forEach(function(it){
       if (!it || !it.site || !it.password) return;
       entries.push({
-        id: it.id || uid(),
+        id: safeId(it.id),
         site: String(it.site),
         login: String(it.login || ""),
         password: String(it.password),
