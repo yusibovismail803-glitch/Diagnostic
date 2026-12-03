@@ -419,6 +419,26 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Открывает ссылку во внешнем браузере. Возвращает true, если удалось. */
+        @JavascriptInterface
+        public boolean openUrl(String url) {
+            if (url == null) return false;
+            final String target = url.trim();
+            if (!target.startsWith("https://") && !target.startsWith("http://")) return false;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(target)));
+                    } catch (Exception e) {
+                        Toast.makeText(MainActivity.this, R.string.open_url_error,
+                                Toast.LENGTH_LONG).show();
+                    }
+                }
+            });
+            return true;
+        }
+
         @JavascriptInterface
         public String appVersion() {
             try {

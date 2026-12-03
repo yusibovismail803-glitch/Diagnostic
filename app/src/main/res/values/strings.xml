@@ -4,6 +4,7 @@
   <string name="autofill_generate">Сгенерировать пароль</string>
   <string name="autofill_settings_error">Не удалось открыть настройки автозаполнения</string>
   <string name="chrome_settings_error">Не удалось открыть настройки Chrome</string>
+  <string name="open_url_error">Нет приложения, которое может открыть эту ссылку</string>
   <string name="autofill_email">Ваша почта</string>
   <string name="autofill_sms_code">Код из SMS</string>
   <string name="otp_accessibility_label">Коды из SMS</string>

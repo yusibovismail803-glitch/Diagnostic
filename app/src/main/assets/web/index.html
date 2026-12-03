@@ -60,7 +60,7 @@
   .card h2{font-size:clamp(.94rem,2.8vw,1rem);margin:0 0 clamp(12px,3.5vw,16px);color:var(--txt);display:flex;align-items:center;gap:10px;font-weight:650}
   .card h2 .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px rgba(var(--accentRgb),.16)}
   label{font-size:.84rem;color:var(--muted);display:block;margin-bottom:7px}
-  input[type=text],input[type=password],input[type=search],select{
+  input[type=text],input[type=password],input[type=search],input[type=email],select{
     width:100%;padding:clamp(11px,3vw,13px) clamp(12px,3.2vw,14px);border-radius:14px;border:1px solid var(--outline);
     background:var(--surface3);color:var(--txt);font-size:clamp(.92rem,2.8vw,.98rem);outline:none;
     transition:border-color .15s,box-shadow .15s;
@@ -155,9 +155,10 @@
   .rate-stars button{width:auto;background:transparent;color:var(--muted);font-size:clamp(1.8rem,8vw,2.4rem);padding:2px 5px;line-height:1;border-radius:12px}
   .rate-stars button.on{color:#f5b301}
   .rate-comment{width:100%;min-height:74px;margin:6px 0 14px;padding:12px;border-radius:14px;border:1px solid var(--outline);background:var(--surface3);color:var(--txt);font:inherit;resize:vertical}
-  .rate-actions{display:flex;gap:8px}
-  .rate-actions button{width:auto;flex:1}
-  .diag-list{display:flex;flex-direction:column;gap:8px;margin:16px 0;text-align:left;max-height:52vh;overflow:auto}
+  .rate-actions{display:flex;gap:8px}  .rate-actions button{width:auto;flex:1}
+  .dlg-input{width:100%;margin:4px 0 16px;padding:13px 14px;border-radius:14px;border:1px solid var(--outline);background:var(--surface3);color:var(--txt);font:inherit;font-size:1rem;text-align:left}
+  .dlg-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accentRgb),.18)}
+  .dlg-msg{text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}  .diag-list{display:flex;flex-direction:column;gap:8px;margin:16px 0;text-align:left;max-height:52vh;overflow:auto}
   .diag-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--outline);border-radius:14px;background:var(--surface3);font-size:.82rem}
   .diag-row b{font-weight:650;min-width:0;overflow-wrap:anywhere}
   .diag-row span{text-align:right;overflow-wrap:anywhere;color:var(--muted)}
@@ -386,6 +387,19 @@
   </div>
 </div>
 
+<div class="lock-overlay" id="askOverlay" hidden>
+  <div class="lock-card">
+    <div class="lock-mark" id="askMark">?</div>
+    <h2 id="askTitle"></h2>
+    <p class="muted dlg-msg" id="askMsg" hidden></p>
+    <input class="dlg-input" id="askInput" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false">
+    <div class="rate-actions">
+      <button class="ghost" id="askCancel" data-i18n="cancelBtn">Отмена</button>
+      <button id="askOk" data-i18n="okBtn">OK</button>
+    </div>
+  </div>
+</div>
+
 <div class="lock-overlay" id="diagOverlay" hidden>
   <div class="lock-card">
     <div class="lock-mark">✓</div>
@@ -442,6 +456,8 @@
 
   var I18N = {
     ru: {
+      cancelBtn:"Отмена", okBtn:"OK",
+      unlockNeeded:"Сначала разблокируйте хранилище",
       title:"Пароли", subtitle:"Генератор по требованиям сайтов и личное хранилище",
       genTitle:"Генератор", passwordRules:"Правила пароля", passwordLabel:"Пароль", copy:"Скопировать", regen:"Сгенерировать",
       length:"Длина", optLower:"Строчные a-z", optUpper:"Заглавные A-Z", optDigits:"Цифры 0-9",
@@ -460,6 +476,7 @@
       note:"Данные хранятся только на этом устройстве, в памяти браузера. Это личное хранилище — не передавайте его никому.",
       toastStoreFail:"Не удалось сохранить: память переполнена", toastCopied:"Скопировано",
       toastNothing:"Нечего копировать", toastManual:"Скопируйте вручную", toastDeleted:"Удалено",
+      toastLinkFailed:"Не удалось открыть ссылку",
       toastGenFirst:"Сначала сгенерируйте пароль", toastMoved:"Пароль перенесён в форму",
       toastLoaded:"Загружен сохранённый пароль", toastSiteReq:"Укажите сайт",
       toastPassReq:"Введите пароль", toastUpdated:"Пароль обновлён", toastSaved:"Сохранено",
@@ -555,6 +572,8 @@
       diagOff:"Выключено"
     },
     en: {
+      cancelBtn:"Cancel", okBtn:"OK",
+      unlockNeeded:"Unlock the vault first",
       title:"Parols", subtitle:"Generator for site rules and a personal vault",
       genTitle:"Generator", passwordRules:"Password rules", passwordLabel:"Password", copy:"Copy", regen:"Generate",
       length:"Length", optLower:"Lowercase a-z", optUpper:"Uppercase A-Z", optDigits:"Digits 0-9",
@@ -573,6 +592,7 @@
       note:"Data is stored only on this device, in the browser memory. This is a private vault — don't share it with anyone.",
       toastStoreFail:"Could not save: storage is full", toastCopied:"Copied",
       toastNothing:"Nothing to copy", toastManual:"Copy it manually", toastDeleted:"Deleted",
+      toastLinkFailed:"Couldn't open the link",
       toastGenFirst:"Generate a password first", toastMoved:"Password moved to the form",
       toastLoaded:"Saved password loaded", toastSiteReq:"Enter a site",
       toastPassReq:"Enter a password", toastUpdated:"Password updated", toastSaved:"Saved",
@@ -668,6 +688,8 @@
       diagOff:"Off"
     },
     es: {
+      cancelBtn:"Cancelar", okBtn:"OK",
+      unlockNeeded:"Desbloquea la caja fuerte primero",
       title:"Contraseñas", subtitle:"Generador según los requisitos de cada sitio y almacén personal",
       genTitle:"Generador", passwordRules:"Reglas de la contraseña", passwordLabel:"Contraseña", copy:"Copiar", regen:"Generar",
       length:"Longitud", optLower:"Minúsculas a-z", optUpper:"Mayúsculas A-Z", optDigits:"Dígitos 0-9",
@@ -686,6 +708,7 @@
       note:"Los datos se guardan solo en este dispositivo, en la memoria del navegador. Es un almacén privado: no lo compartas con nadie.",
       toastStoreFail:"No se pudo guardar: memoria llena", toastCopied:"Copiado",
       toastNothing:"Nada que copiar", toastManual:"Cópialo manualmente", toastDeleted:"Eliminado",
+      toastLinkFailed:"No se pudo abrir el enlace",
       toastGenFirst:"Primero genera una contraseña", toastMoved:"Contraseña movida al formulario",
       toastLoaded:"Contraseña guardada cargada", toastSiteReq:"Indica el sitio",
       toastPassReq:"Introduce una contraseña", toastUpdated:"Contraseña actualizada", toastSaved:"Guardado",
@@ -724,6 +747,8 @@
       unlock:"Desbloquear", unlockFail:"No se pudo desbloquear", toastUnlocked:"App desbloqueada"
     },
     fr: {
+      cancelBtn:"Annuler", okBtn:"OK",
+      unlockNeeded:"Déverrouillez d’abord le coffre",
       title:"Mots de passe", subtitle:"Générateur selon les règles des sites et coffre personnel",
       genTitle:"Générateur", passwordRules:"Règles du mot de passe", passwordLabel:"Mot de passe", copy:"Copier", regen:"Générer",
       length:"Longueur", optLower:"Minuscules a-z", optUpper:"Majuscules A-Z", optDigits:"Chiffres 0-9",
@@ -780,6 +805,8 @@
       unlock:"Déverrouiller", unlockFail:"Impossible de déverrouiller", toastUnlocked:"App déverrouillée"
     },
     de: {
+      cancelBtn:"Abbrechen", okBtn:"OK",
+      unlockNeeded:"Bitte zuerst den Tresor entsperren",
       title:"Passwörter", subtitle:"Generator nach Website-Regeln und persönlicher Tresor",
       genTitle:"Generator", passwordRules:"Passwortregeln", passwordLabel:"Passwort", copy:"Kopieren", regen:"Erzeugen",
       length:"Länge", optLower:"Kleinbuchstaben a-z", optUpper:"Großbuchstaben A-Z", optDigits:"Ziffern 0-9",
@@ -836,6 +863,8 @@
       unlock:"Entsperren", unlockFail:"Entsperren fehlgeschlagen", toastUnlocked:"App entsperrt"
     },
     pt: {
+      cancelBtn:"Cancelar", okBtn:"OK",
+      unlockNeeded:"Desbloqueie o cofre primeiro",
       title:"Senhas", subtitle:"Gerador conforme as regras dos sites e cofre pessoal",
       genTitle:"Gerador", passwordRules:"Regras da senha", passwordLabel:"Senha", copy:"Copiar", regen:"Gerar",
       length:"Comprimento", optLower:"Minúsculas a-z", optUpper:"Maiúsculas A-Z", optDigits:"Dígitos 0-9",
@@ -892,6 +921,8 @@
       unlock:"Desbloquear", unlockFail:"Não foi possível desbloquear", toastUnlocked:"App desbloqueada"
     },
     it: {
+      cancelBtn:"Annulla", okBtn:"OK",
+      unlockNeeded:"Sblocca prima la cassaforte",
       title:"Password", subtitle:"Generatore secondo i requisiti dei siti e cassaforte personale",
       genTitle:"Generatore", passwordRules:"Regole password", passwordLabel:"Password", copy:"Copia", regen:"Genera",
       length:"Lunghezza", optLower:"Minuscole a-z", optUpper:"Maiuscole A-Z", optDigits:"Cifre 0-9",
@@ -948,6 +979,8 @@
       unlock:"Sblocca", unlockFail:"Impossibile sbloccare", toastUnlocked:"App sbloccata"
     },
     uk: {
+      cancelBtn:"Скасувати", okBtn:"OK",
+      unlockNeeded:"Спочатку розблокуйте сховище",
       title:"Паролі", subtitle:"Генератор за вимогами сайтів і особисте сховище",
       genTitle:"Генератор", passwordRules:"Правила пароля", passwordLabel:"Пароль", copy:"Копіювати", regen:"Згенерувати",
       length:"Довжина", optLower:"Малі a-z", optUpper:"Великі A-Z", optDigits:"Цифри 0-9",
@@ -1004,6 +1037,8 @@
       unlock:"Розблокувати", unlockFail:"Не вдалося розблокувати", toastUnlocked:"Застосунок розблоковано"
     },
     pl: {
+      cancelBtn:"Anuluj", okBtn:"OK",
+      unlockNeeded:"Najpierw odblokuj sejf",
       title:"Hasła", subtitle:"Generator według wymagań stron i osobisty sejf",
       genTitle:"Generator", passwordRules:"Zasady hasła", passwordLabel:"Hasło", copy:"Kopiuj", regen:"Generuj",
       length:"Długość", optLower:"Małe litery a-z", optUpper:"Wielkie litery A-Z", optDigits:"Cyfry 0-9",
@@ -1060,6 +1095,8 @@
       unlock:"Odblokuj", unlockFail:"Nie udało się odblokować", toastUnlocked:"Aplikacja odblokowana"
     },
     tr: {
+      cancelBtn:"İptal", okBtn:"Tamam",
+      unlockNeeded:"Önce kasanın kilidini açın",
       title:"Şifreler", subtitle:"Site kurallarına göre üretici ve kişisel kasa",
       genTitle:"Üretici", passwordRules:"Şifre kuralları", passwordLabel:"Şifre", copy:"Kopyala", regen:"Üret",
       length:"Uzunluk", optLower:"Küçük harf a-z", optUpper:"Büyük harf A-Z", optDigits:"Rakamlar 0-9",
@@ -1116,6 +1153,8 @@
       unlock:"Kilidi aç", unlockFail:"Kilit açılamadı", toastUnlocked:"Uygulama açıldı"
     },
     ar: {
+      cancelBtn:"إلغاء", okBtn:"موافق",
+      unlockNeeded:"افتح الخزنة أولاً",
       title:"كلمات المرور", subtitle:"مولّد وفق شروط المواقع وخزنة شخصية",
       genTitle:"المولّد", passwordRules:"قواعد كلمة المرور", passwordLabel:"كلمة المرور", copy:"نسخ", regen:"توليد",
       length:"الطول", optLower:"أحرف صغيرة a-z", optUpper:"أحرف كبيرة A-Z", optDigits:"أرقام 0-9",
@@ -1172,6 +1211,8 @@
       unlock:"فتح القفل", unlockFail:"تعذر فتح القفل", toastUnlocked:"تم فتح التطبيق"
     },
     zh: {
+      cancelBtn:"取消", okBtn:"确定",
+      unlockNeeded:"请先解锁保险库",
       title:"密码", subtitle:"按网站要求生成密码，并安全保存",
       genTitle:"生成器", passwordRules:"密码规则", passwordLabel:"密码", copy:"复制", regen:"生成",
       length:"长度", optLower:"小写字母 a-z", optUpper:"大写字母 A-Z", optDigits:"数字 0-9",
@@ -1228,6 +1269,8 @@
       unlock:"解锁", unlockFail:"无法解锁", toastUnlocked:"应用已解锁"
     },
     ja: {
+      cancelBtn:"キャンセル", okBtn:"OK",
+      unlockNeeded:"先に保管庫のロックを解除してください",
       title:"パスワード", subtitle:"サイトの条件に合わせた生成と個人用保管庫",
       genTitle:"生成", passwordRules:"パスワードのルール", passwordLabel:"パスワード", copy:"コピー", regen:"生成",
       length:"長さ", optLower:"小文字 a-z", optUpper:"大文字 A-Z", optDigits:"数字 0-9",
@@ -1284,6 +1327,8 @@
       unlock:"ロック解除", unlockFail:"解除できませんでした", toastUnlocked:"アプリのロックを解除しました"
     },
     ko: {
+      cancelBtn:"취소", okBtn:"확인",
+      unlockNeeded:"먼저 보관함 잠금을 해제하세요",
       title:"비밀번호", subtitle:"사이트 규칙에 맞춘 생성기와 개인 금고",
       genTitle:"생성기", passwordRules:"비밀번호 규칙", passwordLabel:"비밀번호", copy:"복사", regen:"생성",
       length:"길이", optLower:"소문자 a-z", optUpper:"대문자 A-Z", optDigits:"숫자 0-9",
@@ -1645,44 +1690,37 @@
     if (desc) desc.textContent = t(has ? "masterDescSet" : "masterDescNone");
   }
 
-  function askPassword(titleKey, repeatKey){
-    var pw = window.prompt(t(titleKey));
-    if (pw === null || pw === "") return null;
-    if (repeatKey){
-      var again = window.prompt(t(repeatKey));
-      if (again !== pw){ toast(t("masterMismatch")); return null; }
-    }
-    return pw;
-  }
-
   function setMasterPassword(){
     if (!vaultCrypto || !vaultCanEncrypt){ toast(t("masterNoDevice")); return; }
-    var pw = askPassword("masterNew", "masterRepeat");
-    if (!pw) return;
-    vaultCrypto.sealPass(JSON.stringify(entries), pw).then(function(env){
-      return vaultCrypto.open(env, pw).then(function(res){
-        vaultEnvelope = env;
-        vaultDek = res.dek;
-        if (!writeEnvelope(env)) throw new Error("store-fail");
-        clearLegacyPlain();
-        updateMasterStatus();
-        toast(t("masterSetOk"));
-      });
-    }).catch(function(){ toast(t("masterFail")); });
+    askPassword("masterNew", "masterRepeat").then(function(pw){
+      if (!pw) return;
+      return vaultCrypto.sealPass(JSON.stringify(entries), pw).then(function(env){
+        return vaultCrypto.open(env, pw).then(function(res){
+          vaultEnvelope = env;
+          vaultDek = res.dek;
+          if (!writeEnvelope(env)) throw new Error("store-fail");
+          clearLegacyPlain();
+          updateMasterStatus();
+          toast(t("masterSetOk"));
+        });
+      }).catch(function(){ toast(t("masterFail")); });
+    });
   }
 
   function changeMasterPassword(){
     if (!vaultCrypto || !vaultEnvelope){ toast(t("masterFail")); return; }
-    var oldPw = askPassword("masterOld");
-    if (!oldPw) return;
-    var newPw = askPassword("masterNew", "masterRepeat");
-    if (!newPw) return;
-    vaultCrypto.rewrapPassword(vaultEnvelope, newPw, oldPw).then(function(env){
-      vaultEnvelope = env;
-      if (!writeEnvelope(env)) throw new Error("store-fail");
-      updateMasterStatus();
-      toast(t("masterChangeOk"));
-    }).catch(function(){ toast(t("masterFail")); });
+    askPassword("masterOld").then(function(oldPw){
+      if (!oldPw) return;
+      return askPassword("masterNew", "masterRepeat").then(function(newPw){
+        if (!newPw) return;
+        return vaultCrypto.rewrapPassword(vaultEnvelope, newPw, oldPw).then(function(env){
+          vaultEnvelope = env;
+          if (!writeEnvelope(env)) throw new Error("store-fail");
+          updateMasterStatus();
+          toast(t("masterChangeOk"));
+        }).catch(function(){ toast(t("masterFail")); });
+      });
+    });
   }
 
   function removeMasterPassword(){
@@ -1690,18 +1728,19 @@
       toast(t("masterNoDevice"));
       return;
     }
-    var pw = askPassword("masterOld");
-    if (!pw) return;
-    vaultCrypto.rewrapPassword(vaultEnvelope, pw, pw).then(function(envRaw){
-      var env = JSON.parse(envRaw);
-      if (!env.k) throw new Error("no-device-key");
-      delete env.p; delete env.piv; delete env.kdf; delete env.check;
-      var raw = JSON.stringify(env);
-      if (!writeEnvelope(raw)) throw new Error("store-fail");
-      vaultEnvelope = raw;
-      updateMasterStatus();
-      toast(t("masterRemoveOk"));
-    }).catch(function(){ toast(t("masterFail")); });
+    askPassword("masterOld").then(function(pw){
+      if (!pw) return;
+      return vaultCrypto.rewrapPassword(vaultEnvelope, pw, pw).then(function(envRaw){
+        var env = JSON.parse(envRaw);
+        if (!env.k) throw new Error("no-device-key");
+        delete env.p; delete env.piv; delete env.kdf; delete env.check;
+        var raw = JSON.stringify(env);
+        if (!writeEnvelope(raw)) throw new Error("store-fail");
+        vaultEnvelope = raw;
+        updateMasterStatus();
+        toast(t("masterRemoveOk"));
+      }).catch(function(){ toast(t("masterFail")); });
+    });
   }
 
   $("btnMaster").addEventListener("click", function(){
@@ -1830,7 +1869,7 @@
     if (comment) body += "\n\n" + comment;
     var url = RATE_URL + "?title=" + encodeURIComponent(t("rateIssueTitle", { rating: rateValue })) +
       "&body=" + encodeURIComponent(body);
-    try { window.location.href = url; } catch(e2){}
+    if (!openExternal(url)) toast(t("toastLinkFailed"));
     closeRate();
   });
 
@@ -2012,7 +2051,7 @@
   $("btnSettings").addEventListener("click", openSettings);
   $("btnBack").addEventListener("click", closeSettings);
   $("btnStar").addEventListener("click", function(){
-    try { window.location.href = STAR_URL; } catch(e){}
+    if (!openExternal(STAR_URL)) toast(t("toastLinkFailed"));
   });
   window.addEventListener("popstate", function(){
     if (settingsOpen()) closeSettings();
@@ -2100,6 +2139,9 @@
   var vaultDek = null;
   var vaultEnvelope = null;
   var vaultCanEncrypt = false;
+  // true, если хранилище заперто паролем, а пароль так и не ввели:
+  // в этом состоянии нельзя ничего записывать, иначе сотрём данные.
+  var vaultLocked = false;
 
   function parseEntries(raw){
     try {
@@ -2181,12 +2223,13 @@
     });
   }
   function unlockWithPassword(raw){
-    var pw = window.prompt(t("passPh"));
-    if (!pw) return Promise.reject(new Error("need-password"));
-    return vaultCrypto.open(raw, pw).then(function(res){
-      vaultDek = res.dek;
-      entries = parseEntries(res.text);
-      return entries;
+    return askPassword("passPh").then(function(pw){
+      if (!pw) return Promise.reject(new Error("need-password"));
+      return vaultCrypto.open(raw, pw).then(function(res){
+        vaultDek = res.dek;
+        entries = parseEntries(res.text);
+        return entries;
+      });
     }).catch(function(err){
       if (err && err.message === "need-password") throw err;
       toast(t("unlockFail"));
@@ -2208,7 +2251,12 @@
         clearLegacyPlain();
         return entries;
       }).catch(function(){
-        if (vaultCrypto.hasPassword(raw)) return unlockWithPassword(raw);
+        if (vaultCrypto.hasPassword(raw)) return unlockWithPassword(raw).catch(function(){
+          // Пароль не введён: показываем список как есть, но запись запрещена.
+          vaultLocked = true;
+          entries = [];
+          return entries;
+        });
         entries = [];
         return entries;
       });
@@ -2223,6 +2271,10 @@
     });
   }
   function persist(list){
+    if (vaultLocked){
+      toast(t("unlockNeeded"));
+      return;
+    }
     var plain = JSON.stringify(list);
     if (!vaultCrypto || !vaultCanEncrypt){
       if (!lsSet(STORAGE_KEY, plain)) toast(t("toastStoreFail"));
@@ -2326,14 +2378,37 @@
     } else if (btn.classList.contains("act-copy")){
       copyText(entry.password);
     } else if (btn.classList.contains("act-del")){
-      if (confirm(t("confirmDelete", { site: entry.site }))){
+      askConfirm(t("confirmDelete", { site: entry.site }), "").then(function(ok){
+        if (!ok) return;
         entries = entries.filter(function(x){ return x.id !== entry.id; });
         persist(entries);
         renderList();
         toast(t("toastDeleted"));
-      }
+      });
     }
   });
+
+  /* ======================= ССЫЛКИ ВОВНЕ ======================= */
+  // В WebView переход по http(s) может остаться внутри окна и открыть пустую
+  // страницу вместо браузера. Сначала пробуем открыть ссылку силами Android,
+  // потом подстраховываемся обычным переходом.
+  function openExternal(url){
+    if (!url) return false;
+    try {
+      if (window.Android && typeof window.Android.openUrl === "function"){
+        if (window.Android.openUrl(url)) return true;
+      }
+    } catch(e){}
+    try {
+      window.open(url, "_blank");
+      return true;
+    } catch(e2){}
+    try {
+      window.location.href = url;
+      return true;
+    } catch(e3){}
+    return false;
+  }
 
   /* ======================= КОПИРОВАНИЕ ======================= */
   function copyText(text){
@@ -2378,6 +2453,76 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 1800);
   }
+
+  /* ======================= СВОИ ОКНА ВОПРОСА ======================= */
+  // В WebView системные alert/confirm/prompt не показываются вообще,
+  // поэтому пароль и подтверждения спрашиваем собственной карточкой.
+  var askState = null;
+
+  function askClose(result){
+    var st = askState;
+    askState = null;
+    var overlay = $("askOverlay");
+    if (overlay) overlay.hidden = true;
+    if ($("askInput")) $("askInput").value = "";
+    if (st && st.resolve) st.resolve(result);
+  }
+
+  function askOpen(opts){
+    if (askState) askClose(null);
+    return new Promise(function(resolve){
+      var kind = opts.kind || "password";
+      askState = { resolve: resolve, kind: kind };
+      $("askMark").textContent = opts.mark || "?";
+      $("askTitle").textContent = opts.title || "";
+      var msg = $("askMsg");
+      msg.hidden = !opts.message;
+      msg.textContent = opts.message || "";
+      var inp = $("askInput");
+      inp.hidden = (kind === "alert" || kind === "confirm");
+      inp.type = kind === "password" ? "password" : "text";
+      inp.value = "";
+      inp.placeholder = opts.placeholder || "";
+      $("askCancel").hidden = kind === "alert";
+      $("askOk").textContent = t("okBtn");
+      $("askOverlay").hidden = false;
+      if (kind !== "alert") setTimeout(function(){ try { inp.focus(); } catch(e){} }, 60);
+    });
+  }
+
+  function askConfirm(title, message){
+    return askOpen({ kind: "confirm", title: title, message: message, mark: "?" }).then(function(v){
+      return v === true;
+    });
+  }
+
+  function askAlert(title, message){
+    return askOpen({ kind: "alert", title: title, message: message, mark: "!" }).then(function(){});
+  }
+
+  function askPassword(titleKey, repeatKey){
+    return askOpen({ kind: "password", title: t(titleKey), mark: "•••" }).then(function(pw){
+      if (pw === null || pw === "") return null;
+      if (!repeatKey) return pw;
+      return askOpen({ kind: "password", title: t(repeatKey), mark: "•••" }).then(function(again){
+        if (again === null) return null;
+        if (again !== pw){ toast(t("masterMismatch")); return null; }
+        return pw;
+      });
+    });
+  }
+
+  $("askOk").addEventListener("click", function(){
+    var st = askState;
+    if (!st) return;
+    if (st.kind === "password") { askClose($("askInput").value); return; }
+    askClose(true);
+  });
+  $("askCancel").addEventListener("click", function(){ askClose(null); });
+  $("askInput").addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault(); $("askOk").click(); }
+    else if (e.key === "Escape"){ e.preventDefault(); askClose(null); }
+  });
 
   /* ======================= ГЕНЕРАТОР: СОБЫТИЯ ======================= */
   function regen(){
@@ -2461,19 +2606,27 @@
     }
 
     if (existing){
-      if (!confirm(t("confirmUpdate", { site: site }))) return;
-      existing.password = pass;
-      existing.updatedAt = Date.now();
-    } else {
-      entries.push({
-        id: uid(), site: site, login: login, password: pass,
-        createdAt: Date.now(), updatedAt: Date.now()
+      askConfirm(t("confirmUpdate", { site: site }), "").then(function(ok){
+        if (!ok) return;
+        existing.password = pass;
+        existing.updatedAt = Date.now();
+        persist(entries);
+        renderList();
+        toast(t("toastUpdated"));
+        $("savePass").value = "";
+        $("savePass").type = "password";
+        checkDup();
       });
+      return;
     }
+    entries.push({
+      id: uid(), site: site, login: login, password: pass,
+      createdAt: Date.now(), updatedAt: Date.now()
+    });
 
     persist(entries);
     renderList();
-    toast(existing ? t("toastUpdated") : t("toastSaved"));
+    toast(t("toastSaved"));
     $("savePass").value = "";
     $("savePass").type = "password";
     checkDup();
@@ -2516,21 +2669,23 @@
 
   function doExport(){
     if (!entries.length){ toast(t("toastEmptyVault")); return; }
-    var pw = window.prompt(t("exportPassword"));
-    if (pw === null) return;
-    if (!pw){
-      if (!window.confirm(t("exportPlainConfirm"))) return;
-      var plain = JSON.stringify(entries, null, 2);
-      toast(saveBackupData(plain, "passwords-backup-plain.json") ? t("toastFileSaved") : t("toastSaveFailed"));
-      return;
-    }
-    if (!vaultCrypto){ toast(t("toastSaveFailed")); return; }
-    vaultCrypto.sealPass(JSON.stringify(entries), pw).then(function(envRaw){
-      var env = JSON.parse(envRaw);
-      delete env.k;
-      var data = JSON.stringify(env, null, 2);
-      toast(saveBackupData(data, "passwords-backup-encrypted.json") ? t("toastFileSaved") : t("toastSaveFailed"));
-    }).catch(function(){ toast(t("toastSaveFailed")); });
+    askOpen({ kind: "password", title: t("exportPassword"), mark: "⇩" }).then(function(pw){
+      if (pw === null) return;
+      if (!pw){
+        return askConfirm(t("exportPlainConfirm"), "").then(function(ok){
+          if (!ok) return;
+          var plain = JSON.stringify(entries, null, 2);
+          toast(saveBackupData(plain, "passwords-backup-plain.json") ? t("toastFileSaved") : t("toastSaveFailed"));
+        });
+      }
+      if (!vaultCrypto){ toast(t("toastSaveFailed")); return; }
+      return vaultCrypto.sealPass(JSON.stringify(entries), pw).then(function(envRaw){
+        var env = JSON.parse(envRaw);
+        delete env.k;
+        var data = JSON.stringify(env, null, 2);
+        toast(saveBackupData(data, "passwords-backup-encrypted.json") ? t("toastFileSaved") : t("toastSaveFailed"));
+      }).catch(function(){ toast(t("toastSaveFailed")); });
+    });
   }
   $("btnExport").addEventListener("click", doExport);
   $("btnImport").addEventListener("click", function(){ $("fileImport").click(); });
@@ -2562,20 +2717,23 @@
     reader.onload = function(){
       var raw = String(reader.result || "");
       if (vaultCrypto && vaultCrypto.isEnvelope(raw)){
-        var pw = window.prompt(t("importPassword"));
-        if (!pw){ input.value = ""; return; }
-        vaultCrypto.open(raw, pw).then(function(res){
-          importEntries(parseEntries(res.text));
-        }, function(){ toast(t("importBadPassword")); }).then(function(){ input.value = ""; });
+        askOpen({ kind: "password", title: t("importPassword"), mark: "⇧" }).then(function(pw){
+          if (!pw){ input.value = ""; return; }
+          return vaultCrypto.open(raw, pw).then(function(res){
+            importEntries(parseEntries(res.text));
+          }, function(){ toast(t("importBadPassword")); }).then(function(){ input.value = ""; });
+        });
         return;
       }
-      if (!window.confirm(t("importPlainConfirm"))){ input.value = ""; return; }
-      try {
-        var arr = JSON.parse(raw);
-        if (!Array.isArray(arr)) throw new Error("bad");
-        importEntries(arr);
-      } catch(e){ toast(t("toastBadFile")); }
-      input.value = "";
+      askConfirm(t("importPlainConfirm"), "").then(function(ok){
+        if (!ok){ input.value = ""; return; }
+        try {
+          var arr = JSON.parse(raw);
+          if (!Array.isArray(arr)) throw new Error("bad");
+          importEntries(arr);
+        } catch(e){ toast(t("toastBadFile")); }
+        input.value = "";
+      });
     };
     reader.readAsText(file);
   });
