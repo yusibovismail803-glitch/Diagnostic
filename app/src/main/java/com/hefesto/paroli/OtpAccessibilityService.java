@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -16,6 +17,7 @@ import java.util.Locale;
 
 public class OtpAccessibilityService extends AccessibilityService {
     private static final long FILL_DELAY_MS = 250L;
+    private static final long CLIP_CLEAR_MS = 45000L;
     private static volatile OtpAccessibilityService active;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Runnable pending;
@@ -96,9 +98,32 @@ public class OtpAccessibilityService extends AccessibilityService {
             if (clipboard != null) {
                 clipboard.setPrimaryClip(ClipData.newPlainText("OTP", code));
                 Toast.makeText(this, R.string.otp_copied, Toast.LENGTH_SHORT).show();
+                scheduleClipboardClear(clipboard, code);
             }
         } catch (Exception ignored) {
         }
+    }
+
+    private void scheduleClipboardClear(final ClipboardManager clipboard, final String code) {
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    ClipData clip = clipboard.getPrimaryClip();
+                    if (clip != null && clip.getItemCount() > 0) {
+                        CharSequence current = clip.getItemAt(0).coerceToText(OtpAccessibilityService.this);
+                        if (code.contentEquals(current)) {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                                clipboard.clearPrimaryClip();
+                            } else {
+                                clipboard.setPrimaryClip(ClipData.newPlainText("", ""));
+                            }
+                        }
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+        }, CLIP_CLEAR_MS);
     }
 
     private AccessibilityNodeInfo findOtpField(AccessibilityNodeInfo node) {

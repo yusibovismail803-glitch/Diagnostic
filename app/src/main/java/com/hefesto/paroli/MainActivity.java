@@ -3,6 +3,8 @@ package com.hefesto.paroli;
 import android.Manifest;
 import android.app.Activity;
 import android.app.KeyguardManager;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.ContentValues;
 import android.content.Context;
@@ -17,6 +19,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.CancellationSignal;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.view.DisplayCutout;
@@ -55,7 +59,7 @@ public class MainActivity extends Activity {
         String accent = getSharedPreferences("vault", Context.MODE_PRIVATE)
                 .getString("vault.accent.v1", "#6c8cff");
         applyWindowAccent(accent);
-        applySecureFlag(isLockEnabled());
+        applySecureFlag(true);
 
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#0b0f1d"));
@@ -223,7 +227,7 @@ public class MainActivity extends Activity {
     }
 
     private void notifyUnlock(boolean ok) {
-        applySecureFlag(!ok && isLockEnabled());
+        applySecureFlag(true);
         if (web != null) {
             web.evaluateJavascript("if (typeof window.onUnlockResult === 'function') window.onUnlockResult(" + ok + ");", null);
         }
@@ -349,8 +353,14 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface
         public boolean saveBackup(String json) {
+            return saveBackupAs(json, "passwords-backup-" + System.currentTimeMillis() + ".json");
+        }
+
+        @JavascriptInterface
+        public boolean saveBackupAs(String json, String requestedName) {
             try {
-                String name = "passwords-backup-" + System.currentTimeMillis() + ".json";
+                String name = requestedName == null ? "" : requestedName.replaceAll("[^A-Za-z0-9._-]", "_");
+                if (name.isEmpty()) name = "passwords-backup-" + System.currentTimeMillis() + ".json";
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     ContentValues cv = new ContentValues();
                     cv.put(MediaStore.Downloads.DISPLAY_NAME, name);
@@ -373,6 +383,48 @@ public class MainActivity extends Activity {
                 return true;
             } catch (Exception e) {
                 return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void copySecret(final String text) {
+            if (text == null) return;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    final ClipboardManager clipboard =
+                            (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (clipboard == null) return;
+                    clipboard.setPrimaryClip(ClipData.newPlainText("Paroli", text));
+                    new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                ClipData clip = clipboard.getPrimaryClip();
+                                if (clip != null && clip.getItemCount() > 0) {
+                                    CharSequence current = clip.getItemAt(0).coerceToText(MainActivity.this);
+                                    if (text.contentEquals(current)) {
+                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                                            clipboard.clearPrimaryClip();
+                                        } else {
+                                            clipboard.setPrimaryClip(ClipData.newPlainText("", ""));
+                                        }
+                                    }
+                                }
+                            } catch (Exception ignored) {
+                            }
+                        }
+                    }, 45000L);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String appVersion() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            } catch (Exception e) {
+                return "";
             }
         }
 
@@ -474,7 +526,7 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
-                    applySecureFlag(enabled);
+                    applySecureFlag(true);
                 }
             });
         }

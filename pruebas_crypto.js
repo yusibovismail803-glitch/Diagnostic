@@ -102,6 +102,21 @@ function assert(cond, msg) {
   const b = JSON.parse(await other.sealPass(plain, 'same'));
   assert(a.ct !== b.ct && a.kdf.salt !== b.kdf.salt, 'соль и IV свои у каждого хранилища');
 
+  // 10. Экспорт без k открывается только паролем на другом устройстве
+  const exported = JSON.parse(await c1.sealPass(plain, 'export-pw'));
+  delete exported.k;
+  const r10 = await other.open(JSON.stringify(exported), 'export-pw');
+  assert(r10.text === plain && r10.via === 'pass', 'экспорт без k открывается паролем на другом устройстве');
+  let exportNoPw = null;
+  try { await other.open(JSON.stringify(exported)); } catch (e) { exportNoPw = e.message; }
+  assert(exportNoPw !== null, 'экспорт без k не открывается без пароля');
+
+  // 11. Снятие мастер-пароля сохраняет доступ по Keystore
+  const removed = JSON.parse(await c1.rewrapPassword(env2, 'master-parol-1', 'master-parol-1'));
+  delete removed.p; delete removed.piv; delete removed.kdf; delete removed.check;
+  const r11 = await c1.open(JSON.stringify(removed));
+  assert(r11.text === plain && r11.via === 'device', 'после снятия мастер-пароля Keystore открывает хранилище');
+
   console.log(failures ? '\nПРОВАЛОВ: ' + failures : '\nвсе проверки пройдены');
   process.exitCode = failures ? 1 : 0;
 })();

@@ -140,15 +140,6 @@ public class PasswordAutofillService extends AutofillService {
             if (!parsed.passwordIds.isEmpty()) {
                 if (!hasSavedEntry) {
                     String generated = generatePassword();
-                    String login = firstValue(structure, parsed.usernameIds);
-                    if (login == null || login.isEmpty()) {
-                        login = firstValue(structure, parsed.emailIds);
-                    }
-                    String site = parsed.webDomain != null && !parsed.webDomain.isEmpty()
-                            ? parsed.webDomain
-                            : (parsed.packageName != null && !parsed.packageName.isEmpty()
-                                    ? parsed.packageName : "app");
-                    saveEntry(site, login == null ? "" : login, generated);
 
                     Dataset.Builder dataset = new Dataset.Builder();
                     for (AutofillId id : parsed.passwordIds) {
