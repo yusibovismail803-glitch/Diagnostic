@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nombre_app">Diagnostic</string>
+
+    <!-- General -->
+    <string name="desconocido">Неизвестно</string>
+    <string name="no">Нет</string>
+    <string name="si">Есть</string>
+    <string name="sin_datos">Нет данных</string>
+
+    <!-- Título principal -->
+    <string name="titulo_principal">ПРОВЕРКА ТЕЛЕФОНА</string>
+    <string name="subtitulo_principal">Как дела у телефона</string>
+
+    <!-- Pestañas / Secciones -->
+    <string name="ajustes">Настройки</string>
+    <string name="dispositivo">Устройство</string>
+
+    <!-- Dispositivo -->
+    <string name="modelo_sistema">Модель и система</string>
+    <string name="fabricante">Производитель</string>
+    <string name="modelo">Модель</string>
+
+    <!-- Batería -->
+    <string name="estado_bateria">Состояние батареи</string>
+    <string name="carga_calentamiento_voltaje">Заряд, нагрев и напряжение</string>
+    <string name="cargando_ahora">Сейчас заряжается</string>
+    <string name="descargando_ahora">Сейчас разряжается</string>
+    <string name="capacidad_bateria">Ёмкость батареи</string>
+    <string name="estado">Состояние</string>
+    <string name="tipo_bateria">Тип батареи</string>
+    <string name="calentamiento_bateria">Нагрев батареи</string>
+    <string name="carga_bateria">Заряд батареи</string>
+
+    <!-- Pantalla -->
+    <string name="pantalla">Экран</string>
+    <string name="tamano_nitidez_fluidez">Размер, чёткость и плавность</string>
+    <string name="resolucion">Разрешение</string>
+    <string name="ratio">Соотношение сторон</string>
+    <string name="diagonal">Диагональ</string>
+    <string name="refresco_actual">Обновление сейчас</string>
+    <string name="refresco_max">Максимальное обновление</string>
+    <string name="nitidez">Чёткость</string>
+    <string name="hdr">Яркие цвета (HDR)</string>
+
+    <!-- Procesador -->
+    <string name="procesador">Процессор</string>
+    <string name="potencia_frecuencia">Мощность и частота</string>
+    <string name="num_nucleos">Количество ядер</string>
+    <string name="bits_64">64-бит</string>
+    <string name="bits_32">32-бит</string>
+    <string name="razryadnost">Разрядность</string>
+    <string name="frecuencias_nucleos">Частоты ядер</string>
+    <string name="frecuencia_min">Минимальная частота</string>
+    <string name="frecuencia_max">Максимальная частота</string>
+    <string name="plataforma">Платформа</string>
+    <string name="modelo_placa">Модель платы</string>
+    <string name="temperatura_procesador">Температура процессора</string>
+    <string name="temperatura_no_disponible">Если данных нет, система не сообщает температуру процессора</string>
+
+    <!-- Cámara -->
+    <string name="camara">Камера</string>
+    <string name="megapixeles_caracteristicas">Мегапиксели и характеристики</string>
+    <string name="camaras_no_detectadas">Камеры не обнаружены</string>
+    <string name="camara_principal">Основная камера</string>
+    <string name="camara_frontal">Фронтальная камера</string>
+    <string name="total_camaras">Всего камер</string>
+
+    <!-- RAM -->
+    <string name="ram">Оперативная память</string>
+    <string name="uso_memoria">Использование системной памяти</string>
+    <string name="total">Всего</string>
+    <string name="usado">Занято</string>
+    <string name="libre">Свободно</string>
+
+    <!-- Sensores -->
+    <string name="sensores">Датчики</string>
+    <string name="sensores_no_detectados">Датчики не обнаружены</string>
+    <string name="lecturas_actuales">Текущие показания</string>
+    <string name="iluminacion">Освещённость</string>
+    <string name="movimiento_lateral">Движение вбок</string>
+    <string name="movimiento_adelante_atras">Движение вперёд-назад</string>
+    <string name="movimiento_arriba_abajo">Движение вверх-вниз</string>
+    <string name="sensores_actualizacion_auto">Показания датчиков обновляются автоматически</string>
+
+    <!-- Ajustes -->
+    <string name="ajustes_titulo">НАСТРОЙКИ</string>
+    <string name="apariencia">Оформление</string>
+    <string name="tema">Тема</string>
+    <string name="tema_descripcion">Светлая, тёмная или как в системе</string>
+    <string name="tema_detalle">В тёмной теме фон чёрный, а текст светлый. На Android 12 и новее цвета подстраиваются под обои.</string>
+    <string name="color_acento">Цвет акцента</string>
+    <string name="color_acento_descripcion">Основной цвет кнопок и заголовков</string>
+    <string name="info_app">О приложении</string>
+    <string name="version">Версия</string>
+    <string name="licencia">Лицензия</string>
+    <string name="codigo_fuente">Исходный код</string>
+    <string name="politica_privacidad">Политика приватности</string>
+
+    <!-- Colores de acento -->
+    <string name="rojo">Красный</string>
+    <string name="verde">Зелёный</string>
+    <string name="azul">Синий</string>
+    <string name="naranja">Оранжевый</string>
+    <string name="rosa">Розовый</string>
+    <string name="turquesa">Бирюзовый</string>
+    <string name="violeta">Фиолетовый</string>
+
+    <!-- Temas -->
+    <string name="sistema">Система</string>
+    <string name="clara">Светлая</string>
+    <string name="oscura">Тёмная</string>
+
+    <!-- Estado batería -->
+    <string name="bueno">Хорошее</string>
+    <string name="normal">Нормально</string>
+    <string name="malo">Плохое</string>
+
+    <!-- Wallpaper -->
+    <string name="como_fondo">Как обои</string>
+
+    <!-- Formato -->
+    <string name="formato_ghz">%.2f GHz</string>
+    <string name="formato_mhz">%d MHz</string>
+    <string name="formato_mah">%d мАч</string>
+    <string name="formato_porcentaje">%d%%</string>
+    <string name="formato_grados">%.1f °C</string>
+    <string name="formato_voltaje">%.3f V</string>
+    <string name="formato_mp">%d Мп</string>
+    <string name="formato_diagonal">%.1f\"</string>
+    <string name="formato_dpi">%d dpi</string>
+    <string name="formato_hz">%d Гц</string>
+    <string name="formato_gb">%.2f ГБ</string>
+    <string name="formato_mb">%.0f МБ</string>
+
+    <!-- Экспорт -->
+    <string name="exportar_reporte">Экспорт отчёта</string>
+    <string name="enviar_reporte">Отправить отчёт</string>
+    <string name="reporte_asunto">Отчёт диагностики</string>
+    <string name="formato_lux">%.0f лк</string>
+    <string name="formato_g">%.2f g</string>
+</resources>
