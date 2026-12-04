@@ -139,4 +139,13 @@
     <string name="reporte_asunto">Отчёт диагностики</string>
     <string name="formato_lux">%.0f лк</string>
     <string name="formato_g">%.2f g</string>
+
+    <!-- Permisos -->
+    <string name="permiso_camara_denegado">Доступ к камере запрещён</string>
+
+    <!-- Notificaciones -->
+    <string name="notificacion_bateria_baja">Батарея разряжается</string>
+    <string name="bateria_baja_texto">Заряд батареи всего %d%%. Подключите зарядное устройство.</string>
+    <string name="notificacion_bateria_caliente">Батарея перегревается</string>
+    <string name="bateria_caliente_texto">Температура батареи %s. Дайте телефону остыть.</string>
 </resources>

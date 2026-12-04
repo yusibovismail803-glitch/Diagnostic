@@ -1,10 +1,12 @@
 package com.yusibov.diagnostic
 
+import android.Manifest
 import android.content.ClipboardManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -17,11 +19,22 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.app.ActivityManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.os.Build
 import android.view.Display
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -91,7 +104,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.view.WindowCompat
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -321,7 +333,64 @@ class ActividadPrincipal : ComponentActivity(), SensorEventListener {
         override fun onReceive(context: Context?, intent: Intent?) {
             intent ?: return
             battery.value = readBattery(intent)
+            val bat = battery.value
+            if (!bat.plugged && bat.level <= 15) {
+                notifyBatteryLow(bat.level)
+            }
+            if (bat.temperature > 45f) {
+                notifyBatteryHot(bat.temperature)
+            }
         }
+    }
+
+    private fun notifyBatteryLow(level: Int) {
+        val channelId = "battery_low"
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    channelId,
+                    getString(R.string.notificacion_bateria_baja),
+                    NotificationManager.IMPORTANCE_HIGH
+                )
+            )
+        }
+        val notification = NotificationCompat.Builder(this, channelId)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(getString(R.string.notificacion_bateria_baja))
+            .setContentText(getString(R.string.bateria_baja_texto, level))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .build()
+        NotificationManagerCompat.from(this).notify(1001, notification)
+    }
+
+    private fun notifyBatteryHot(temp: Float) {
+        val channelId = "battery_hot"
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    channelId,
+                    getString(R.string.notificacion_bateria_caliente),
+                    NotificationManager.IMPORTANCE_HIGH
+                )
+            )
+        }
+        val notification = NotificationCompat.Builder(this, channelId)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(getString(R.string.notificacion_bateria_caliente))
+            .setContentText(getString(R.string.bateria_caliente_texto, format(temp)))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .build()
+        NotificationManagerCompat.from(this).notify(1002, notification)
+    }
+
+    private val requestCameraPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (!granted) toast(getString(R.string.permiso_camara_denegado))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -332,6 +401,9 @@ class ActividadPrincipal : ComponentActivity(), SensorEventListener {
         lightSensors = sensorManager.getSensorList(Sensor.TYPE_ALL).filter { isLightSensor(it) }
         accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            requestCameraPermission.launch(Manifest.permission.CAMERA)
+        }
         enableEdgeToEdge()
         setContent {
             DiagnosticApp(
