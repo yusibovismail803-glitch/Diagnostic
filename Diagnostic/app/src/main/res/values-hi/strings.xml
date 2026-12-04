@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nombre_app">Diagnostic</string>
+
+    <!-- General -->
+    <string name="desconocido">अज्ञात</string>
+    <string name="no">नहीं</string>
+    <string name="si">हाँ</string>
+    <string name="sin_datos">डेटा नहीं</string>
+
+    <!-- Título principal -->
+    <string name="titulo_principal">फ़ोन जाँच</string>
+    <string name="subtitulo_principal">आपका फ़ोन कैसा है</string>
+
+    <!-- Pestañas / Secciones -->
+    <string name="ajustes">सेटिंग्स</string>
+    <string name="dispositivo">डिवाइस</string>
+
+    <!-- Dispositivo -->
+    <string name="modelo_sistema">मॉडल और सिस्टम</string>
+    <string name="fabricante">निर्माता</string>
+    <string name="modelo">मॉडल</string>
+
+    <!-- Batería -->
+    <string name="estado_bateria">बैटरी स्थिति</string>
+    <string name="carga_calentamiento_voltaje">चार्ज, गर्मी और वोल्टेज</string>
+    <string name="cargando_ahora">अभी चार्ज हो रहा है</string>
+    <string name="descargando_ahora">अभी डिस्चार्ज हो रहा है</string>
+    <string name="capacidad_bateria">बैटरी क्षमता</string>
+    <string name="estado">स्थिति</string>
+    <string name="tipo_bateria">बैटरी प्रकार</string>
+    <string name="calentamiento_bateria">बैटरी गर्म होना</string>
+    <string name="carga_bateria">बैटरी चार्ज</string>
+
+    <!-- Pantalla -->
+    <string name="pantalla">स्क्रीन</string>
+    <string name="tamano_nitidez_fluidez">आकार, स्पष्टता और सहजता</string>
+    <string name="resolucion">रिज़ॉल्यूशन</string>
+    <string name="ratio">पक्ष अनुपात</string>
+    <string name="diagonal">विकर्ण</string>
+    <string name="refresco_actual">वर्तमान रिफ्रेश दर</string>
+    <string name="refresco_max">अधिकतम रिफ्रेश दर</string>
+    <string name="nitidez">स्पष्टता</string>
+    <string name="hdr">चमकीले रंग (HDR)</string>
+
+    <!-- Procesador -->
+    <string name="procesador">प्रोसेसर</string>
+    <string name="potencia_frecuencia">शक्ति और आवृत्ति</string>
+    <string name="num_nucleos">कोर की संख्या</string>
+    <string name="bits_64">64-बिट</string>
+    <string name="bits_32">32-बिट</string>
+    <string name="razryadnost">बिट गहराई</string>
+    <string name="frecuencias_nucleos">कोर आवृत्तियाँ</string>
+    <string name="frecuencia_min">न्यूनतम आवृत्ति</string>
+    <string name="frecuencia_max">अधिकतम आवृत्ति</string>
+    <string name="plataforma">प्लेटफॉर्म</string>
+    <string name="modelo_placa">बोर्ड मॉडल</string>
+    <string name="temperatura_procesador">प्रोसेसर तापमान</string>
+    <string name="temperatura_no_disponible">यदि कोई डेटा नहीं है, तो सिस्टम प्रोसेसर तापमान की रिपोर्ट नहीं करता</string>
+
+    <!-- Cámara -->
+    <string name="camara">कैमरा</string>
+    <string name="megapixeles_caracteristicas">मेगापिक्सेल और सुविधाएँ</string>
+    <string name="camaras_no_detectadas">कोई कैमरा नहीं मिला</string>
+    <string name="camara_principal">मुख्य कैमरा</string>
+    <string name="camara_frontal">फ्रंट कैमरा</string>
+    <string name="total_camaras">कुल कैमरे</string>
+
+    <!-- RAM -->
+    <string name="ram">रैम</string>
+    <string name="uso_memoria">सिस्टम मेमोरी उपयोग</string>
+    <string name="total">कुल</string>
+    <string name="usado">इस्तेमाल हुआ</string>
+    <string name="libre">खाली</string>
+
+    <!-- Sensores -->
+    <string name="sensores">सेंसर</string>
+    <string name="sensores_no_detectados">कोई सेंसर नहीं मिला</string>
+    <string name="lecturas_actuales">वर्तमान रीडिंग</string>
+    <string name="iluminacion">रोशनी</string>
+    <string name="movimiento_lateral">पार्श्व गति</string>
+    <string name="movimiento_adelante_atras">आगे-पीछे गति</string>
+    <string name="movimiento_arriba_abajo">ऊपर-नीचे गति</string>
+    <string name="sensores_actualizacion_auto">सेंसर रीडिंग स्वचालित रूप से अपडेट होती हैं</string>
+
+    <!-- Ajustes -->
+    <string name="ajustes_titulo">सेटिंग्स</string>
+    <string name="apariencia">दिखावट</string>
+    <string name="tema">थीम</string>
+    <string name="tema_descripcion">हल्का, गहरा या सिस्टम</string>
+    <string name="tema_detalle">गहरे थीम में बैकग्राउंड काला और टेक्स्ट हल्का होता है। Android 12 और नए पर रंग वॉलपेपर के अनुसार ढलते हैं।</string>
+    <string name="color_acento">एक्सेंट रंग</string>
+    <string name="color_acento_descripcion">बटन और हेडर का मुख्य रंग</string>
+    <string name="info_app">ऐप के बारे में</string>
+    <string name="version">संस्करण</string>
+    <string name="licencia">लाइसेंस</string>
+    <string name="codigo_fuente">स्रोत कोड</string>
+    <string name="politica_privacidad">गोपनीयता नीति</string>
+
+    <!-- Colores de acento -->
+    <string name="rojo">लाल</string>
+    <string name="verde">हरा</string>
+    <string name="azul">नीला</string>
+    <string name="naranja">नारंगी</string>
+    <string name="rosa">गुलाबी</string>
+    <string name="turquesa">फ़िरोज़ा</string>
+    <string name="violeta">बैंगनी</string>
+
+    <!-- Temas -->
+    <string name="sistema">सिस्टम</string>
+    <string name="clara">हल्का</string>
+    <string name="oscura">गहरा</string>
+
+    <!-- Estado batería -->
+    <string name="bueno">अच्छा</string>
+    <string name="normal">सामान्य</string>
+    <string name="malo">खराब</string>
+
+    <!-- Wallpaper -->
+    <string name="como_fondo">वॉलपेपर के रूप में</string>
+
+    <!-- Formato -->
+    <string name="formato_ghz">%.2f GHz</string>
+    <string name="formato_mhz">%d MHz</string>
+    <string name="formato_mah">%d mAh</string>
+    <string name="formato_porcentaje">%%d%%</string>
+    <string name="formato_grados">%.1f °C</string>
+    <string name="formato_voltaje">%.3f V</string>
+    <string name="formato_mp">%d MP</string>
+    <string name="formato_diagonal">%.1f"</string>
+    <string name="formato_dpi">%d dpi</string>
+    <string name="formato_hz">%d Hz</string>
+    <string name="formato_gb">%.2f GB</string>
+    <string name="formato_mb">%.0f MB</string>
+</resources>

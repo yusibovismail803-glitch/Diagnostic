@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nombre_app">Diagnostic</string>
+
+    <!-- General -->
+    <string name="desconocido">غير معروف</string>
+    <string name="no">لا</string>
+    <string name="si">نعم</string>
+    <string name="sin_datos">لا توجد بيانات</string>
+
+    <!-- Título principal -->
+    <string name="titulo_principal">فحص الهاتف</string>
+    <string name="subtitulo_principal">كيف حال هاتفك</string>
+
+    <!-- Pestañas / Secciones -->
+    <string name="ajustes">الإعدادات</string>
+    <string name="dispositivo">الجهاز</string>
+
+    <!-- Dispositivo -->
+    <string name="modelo_sistema">الموديل والنظام</string>
+    <string name="fabricante">الشركة المصنعة</string>
+    <string name="modelo">الموديل</string>
+
+    <!-- Batería -->
+    <string name="estado_bateria">حالة البطارية</string>
+    <string name="carga_calentamiento_voltaje">الشحن والحرارة والجهد</string>
+    <string name="cargando_ahora">يتم الشحن الآن</string>
+    <string name="descargando_ahora">يتم التفريغ الآن</string>
+    <string name="capacidad_bateria">سعة البطارية</string>
+    <string name="estado">الحالة</string>
+    <string name="tipo_bateria">نوع البطارية</string>
+    <string name="calentamiento_bateria">سخونة البطارية</string>
+    <string name="carga_bateria">شحن البطارية</string>
+
+    <!-- Pantalla -->
+    <string name="pantalla">الشاشة</string>
+    <string name="tamano_nitidez_fluidez">الحجم والوضوح والسلاسة</string>
+    <string name="resolucion">الدقة</string>
+    <string name="ratio">نسبة العرض</string>
+    <string name="diagonal">القطر</string>
+    <string name="refresco_actual">معدل التحديث الحالي</string>
+    <string name="refresco_max">أقصى معدل تحديث</string>
+    <string name="nitidez">الوضوح</string>
+    <string name="hdr">ألوان ساطعة (HDR)</string>
+
+    <!-- Procesador -->
+    <string name="procesador">المعالج</string>
+    <string name="potencia_frecuencia">القوة والتردد</string>
+    <string name="num_nucleos">عدد النوى</string>
+    <string name="bits_64">64 بت</string>
+    <string name="bits_32">32 بت</string>
+    <string name="razryadnost">عمق البت</string>
+    <string name="frecuencias_nucleos">ترددات النوى</string>
+    <string name="frecuencia_min">التردد الأدنى</string>
+    <string name="frecuencia_max">التردد الأعلى</string>
+    <string name="plataforma">المنصة</string>
+    <string name="modelo_placa">موديل اللوحة</string>
+    <string name="temperatura_procesador">درجة حرارة المعالج</string>
+    <string name="temperatura_no_disponible">إذا لم تتوفر بيانات، فلا يبلغ النظام عن حرارة المعالج</string>
+
+    <!-- Cámara -->
+    <string name="camara">الكاميرا</string>
+    <string name="megapixeles_caracteristicas">الميغابكسل والمميزات</string>
+    <string name="camaras_no_detectadas">لم يتم اكتشاف كاميرات</string>
+    <string name="camara_principal">الكاميرا الرئيسية</string>
+    <string name="camara_frontal">الكاميرا الأمامية</string>
+    <string name="total_camaras">إجمالي الكاميرات</string>
+
+    <!-- RAM -->
+    <string name="ram">ذاكرة الوصول العشوائي</string>
+    <string name="uso_memoria">استخدام ذاكرة النظام</string>
+    <string name="total">المجموع</string>
+    <string name="usado">مستخدم</string>
+    <string name="libre">متاح</string>
+
+    <!-- Sensores -->
+    <string name="sensores">المستشعرات</string>
+    <string name="sensores_no_detectados">لم يتم اكتشاف مستشعرات</string>
+    <string name="lecturas_actuales">القراءات الحالية</string>
+    <string name="iluminacion">الإضاءة</string>
+    <string name="movimiento_lateral">حركة جانبية</string>
+    <string name="movimiento_adelante_atras">حركة للأمام والخلف</string>
+    <string name="movimiento_arriba_abajo">حركة لأعلى وأسفل</string>
+    <string name="sensores_actualizacion_auto">تحديث قراءات المستشعرات تلقائياً</string>
+
+    <!-- Ajustes -->
+    <string name="ajustes_titulo">الإعدادات</string>
+    <string name="apariencia">المظهر</string>
+    <string name="tema">السمة</string>
+    <string name="tema_descripcion">فاتح، داكن أو النظام</string>
+    <string name="tema_detalle">في السمة الداكنة الخلفية سوداء والنص فاتح. على Android 12 والأحدث تتكيف الألوان مع الخلفية.</string>
+    <string name="color_acento">لون التمييز</string>
+    <string name="color_acento_descripcion">اللون الرئيسي للأزرار والعناوين</string>
+    <string name="info_app">حول التطبيق</string>
+    <string name="version">الإصدار</string>
+    <string name="licencia">الترخيص</string>
+    <string name="codigo_fuente">الكود المصدري</string>
+    <string name="politica_privacidad">سياسة الخصوصية</string>
+
+    <!-- Colores de acento -->
+    <string name="rojo">أحمر</string>
+    <string name="verde">أخضر</string>
+    <string name="azul">أزرق</string>
+    <string name="naranja">برتقالي</string>
+    <string name="rosa">وردي</string>
+    <string name="turquesa">تركوازي</string>
+    <string name="violeta">بنفسجي</string>
+
+    <!-- Temas -->
+    <string name="sistema">النظام</string>
+    <string name="clara">فاتح</string>
+    <string name="oscura">داكن</string>
+
+    <!-- Estado batería -->
+    <string name="bueno">جيد</string>
+    <string name="normal">عادي</string>
+    <string name="malo">سيئ</string>
+
+    <!-- Wallpaper -->
+    <string name="como_fondo">كخلفية</string>
+
+    <!-- Formato -->
+    <string name="formato_ghz">%.2f GHz</string>
+    <string name="formato_mhz">%d MHz</string>
+    <string name="formato_mah">%d mAh</string>
+    <string name="formato_porcentaje">%%d%%</string>
+    <string name="formato_grados">%.1f °C</string>
+    <string name="formato_voltaje">%.3f V</string>
+    <string name="formato_mp">%d MP</string>
+    <string name="formato_diagonal">%.1f"</string>
+    <string name="formato_dpi">%d dpi</string>
+    <string name="formato_hz">%d Hz</string>
+    <string name="formato_gb">%.2f GB</string>
+    <string name="formato_mb">%.0f MB</string>
+</resources>

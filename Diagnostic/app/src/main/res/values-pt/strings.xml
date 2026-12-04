@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nombre_app">Diagnostic</string>
+
+    <!-- General -->
+    <string name="desconocido">Desconhecido</string>
+    <string name="no">Não</string>
+    <string name="si">Sim</string>
+    <string name="sin_datos">Sem dados</string>
+
+    <!-- Título principal -->
+    <string name="titulo_principal">VERIFICAÇÃO DE TELEFONE</string>
+    <string name="subtitulo_principal">Como está o seu telefone</string>
+
+    <!-- Pestañas / Secciones -->
+    <string name="ajustes">Configurações</string>
+    <string name="dispositivo">Dispositivo</string>
+
+    <!-- Dispositivo -->
+    <string name="modelo_sistema">Modelo e sistema</string>
+    <string name="fabricante">Fabricante</string>
+    <string name="modelo">Modelo</string>
+
+    <!-- Batería -->
+    <string name="estado_bateria">Status da bateria</string>
+    <string name="carga_calentamiento_voltaje">Carga, temperatura e tensão</string>
+    <string name="cargando_ahora">Carregando agora</string>
+    <string name="descargando_ahora">Descarregando agora</string>
+    <string name="capacidad_bateria">Capacidade da bateria</string>
+    <string name="estado">Status</string>
+    <string name="tipo_bateria">Tipo de bateria</string>
+    <string name="calentamiento_bateria">Aquecimento da bateria</string>
+    <string name="carga_bateria">Carga da bateria</string>
+
+    <!-- Pantalla -->
+    <string name="pantalla">Tela</string>
+    <string name="tamano_nitidez_fluidez">Tamanho, nitidez e suavidade</string>
+    <string name="resolucion">Resolução</string>
+    <string name="ratio">Proporção</string>
+    <string name="diagonal">Diagonal</string>
+    <string name="refresco_actual">Taxa de atualização atual</string>
+    <string name="refresco_max">Taxa de atualização máxima</string>
+    <string name="nitidez">Nitidez</string>
+    <string name="hdr">Cores brilhantes (HDR)</string>
+
+    <!-- Procesador -->
+    <string name="procesador">Processador</string>
+    <string name="potencia_frecuencia">Potência e frequência</string>
+    <string name="num_nucleos">Número de núcleos</string>
+    <string name="bits_64">64 bits</string>
+    <string name="bits_32">32 bits</string>
+    <string name="razryadnost">Profundidade de bits</string>
+    <string name="frecuencias_nucleos">Frequências dos núcleos</string>
+    <string name="frecuencia_min">Frequência mínima</string>
+    <string name="frecuencia_max">Frequência máxima</string>
+    <string name="plataforma">Plataforma</string>
+    <string name="modelo_placa">Modelo da placa</string>
+    <string name="temperatura_procesador">Temperatura do processador</string>
+    <string name="temperatura_no_disponible">Se não houver dados, o sistema não informa a temperatura do processador</string>
+
+    <!-- Cámara -->
+    <string name="camara">Câmera</string>
+    <string name="megapixeles_caracteristicas">Megapixels e recursos</string>
+    <string name="camaras_no_detectadas">Nenhuma câmera detectada</string>
+    <string name="camara_principal">Câmera principal</string>
+    <string name="camara_frontal">Câmera frontal</string>
+    <string name="total_camaras">Total de câmeras</string>
+
+    <!-- RAM -->
+    <string name="ram">Memória RAM</string>
+    <string name="uso_memoria">Uso da memória do sistema</string>
+    <string name="total">Total</string>
+    <string name="usado">Usado</string>
+    <string name="libre">Livre</string>
+
+    <!-- Sensores -->
+    <string name="sensores">Sensores</string>
+    <string name="sensores_no_detectados">Nenhum sensor detectado</string>
+    <string name="lecturas_actuales">Leituras atuais</string>
+    <string name="iluminacion">Iluminação</string>
+    <string name="movimiento_lateral">Movimento lateral</string>
+    <string name="movimiento_adelante_atras">Movimento frente-trás</string>
+    <string name="movimiento_arriba_abajo">Movimento cima-baixo</string>
+    <string name="sensores_actualizacion_auto">As leituras dos sensores são atualizadas automaticamente</string>
+
+    <!-- Ajustes -->
+    <string name="ajustes_titulo">CONFIGURAÇÕES</string>
+    <string name="apariencia">Aparência</string>
+    <string name="tema">Tema</string>
+    <string name="tema_descripcion">Claro, escuro ou sistema</string>
+    <string name="tema_detalle">No tema escuro o fundo é preto e o texto claro. No Android 12 e mais recente as cores se adaptam ao papel de parede.</string>
+    <string name="color_acento">Cor de destaque</string>
+    <string name="color_acento_descripcion">Cor principal de botões e cabeçalhos</string>
+    <string name="info_app">Sobre o aplicativo</string>
+    <string name="version">Versão</string>
+    <string name="licencia">Licença</string>
+    <string name="codigo_fuente">Código fonte</string>
+    <string name="politica_privacidad">Política de privacidade</string>
+
+    <!-- Colores de acento -->
+    <string name="rojo">Vermelho</string>
+    <string name="verde">Verde</string>
+    <string name="azul">Azul</string>
+    <string name="naranja">Laranja</string>
+    <string name="rosa">Rosa</string>
+    <string name="turquesa">Turquesa</string>
+    <string name="violeta">Violeta</string>
+
+    <!-- Temas -->
+    <string name="sistema">Sistema</string>
+    <string name="clara">Claro</string>
+    <string name="oscura">Escuro</string>
+
+    <!-- Estado batería -->
+    <string name="bueno">Bom</string>
+    <string name="normal">Normal</string>
+    <string name="malo">Ruim</string>
+
+    <!-- Wallpaper -->
+    <string name="como_fondo">Como papel de parede</string>
+
+    <!-- Formato -->
+    <string name="formato_ghz">%.2f GHz</string>
+    <string name="formato_mhz">%d MHz</string>
+    <string name="formato_mah">%d mAh</string>
+    <string name="formato_porcentaje">%%d%%</string>
+    <string name="formato_grados">%.1f °C</string>
+    <string name="formato_voltaje">%.3f V</string>
+    <string name="formato_mp">%d MP</string>
+    <string name="formato_diagonal">%.1f"</string>
+    <string name="formato_dpi">%d dpi</string>
+    <string name="formato_hz">%d Hz</string>
+    <string name="formato_gb">%.2f GB</string>
+    <string name="formato_mb">%.0f MB</string>
+</resources>

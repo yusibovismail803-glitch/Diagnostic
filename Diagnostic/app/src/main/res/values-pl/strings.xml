@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nombre_app">Diagnostic</string>
+
+    <!-- General -->
+    <string name="desconocido">Nieznany</string>
+    <string name="no">Nie</string>
+    <string name="si">Tak</string>
+    <string name="sin_datos">Brak danych</string>
+
+    <!-- Título principal -->
+    <string name="titulo_principal">SPRAWDZENIE TELEFONU</string>
+    <string name="subtitulo_principal">Jak się masz, telefonie</string>
+
+    <!-- Pestañas / Secciones -->
+    <string name="ajustes">Ustawienia</string>
+    <string name="dispositivo">Urządzenie</string>
+
+    <!-- Dispositivo -->
+    <string name="modelo_sistema">Model i system</string>
+    <string name="fabricante">Producent</string>
+    <string name="modelo">Model</string>
+
+    <!-- Batería -->
+    <string name="estado_bateria">Stan baterii</string>
+    <string name="carga_calentamiento_voltaje">Ładowanie, temperatura i napięcie</string>
+    <string name="cargando_ahora">Ładowanie w toku</string>
+    <string name="descargando_ahora">Rozładowywanie w toku</string>
+    <string name="capacidad_bateria">Pojemność baterii</string>
+    <string name="estado">Stan</string>
+    <string name="tipo_bateria">Typ baterii</string>
+    <string name="calentamiento_bateria">Przegrzewanie baterii</string>
+    <string name="carga_bateria">Poziom naładowania</string>
+
+    <!-- Pantalla -->
+    <string name="pantalla">Ekran</string>
+    <string name="tamano_nitidez_fluidez">Rozmiar, ostrość i płynność</string>
+    <string name="resolucion">Rozdzielczość</string>
+    <string name="ratio">Proporcje</string>
+    <string name="diagonal">Przekątna</string>
+    <string name="refresco_actual">Obecne odświeżanie</string>
+    <string name="refresco_max">Maksymalne odświeżanie</string>
+    <string name="nitidez">Ostrość</string>
+    <string name="hdr">Jasne kolory (HDR)</string>
+
+    <!-- Procesador -->
+    <string name="procesador">Procesor</string>
+    <string name="potencia_frecuencia">Moc i częstotliwość</string>
+    <string name="num_nucleos">Liczba rdzeni</string>
+    <string name="bits_64">64-bit</string>
+    <string name="bits_32">32-bit</string>
+    <string name="razryadnost">Głębokość bitowa</string>
+    <string name="frecuencias_nucleos">Częstotliwości rdzeni</string>
+    <string name="frecuencia_min">Częstotliwość minimalna</string>
+    <string name="frecuencia_max">Częstotliwość maksymalna</string>
+    <string name="plataforma">Platforma</string>
+    <string name="modelo_placa">Model płyty</string>
+    <string name="temperatura_procesador">Temperatura procesora</string>
+    <string name="temperatura_no_disponible">Jeśli brak danych, system nie podaje temperatury procesora</string>
+
+    <!-- Cámara -->
+    <string name="camara">Kamera</string>
+    <string name="megapixeles_caracteristicas">Megapiksele i funkcje</string>
+    <string name="camaras_no_detectadas">Nie wykryto kamer</string>
+    <string name="camara_principal">Kamera główna</string>
+    <string name="camara_frontal">Kamera przednia</string>
+    <string name="total_camaras">Liczba kamer</string>
+
+    <!-- RAM -->
+    <string name="ram">Pamięć RAM</string>
+    <string name="uso_memoria">Zużycie pamięci systemowej</string>
+    <string name="total">Razem</string>
+    <string name="usado">Używane</string>
+    <string name="libre">Wolne</string>
+
+    <!-- Sensores -->
+    <string name="sensores">Czujniki</string>
+    <string name="sensores_no_detectados">Nie wykryto czujników</string>
+    <string name="lecturas_actuales">Aktualne odczyty</string>
+    <string name="iluminacion">Oświetlenie</string>
+    <string name="movimiento_lateral">Ruch boczny</string>
+    <string name="movimiento_adelante_atras">Ruch przód-tył</string>
+    <string name="movimiento_arriba_abajo">Ruch góra-dół</string>
+    <string name="sensores_actualizacion_auto">Odczyty czujników aktualizują się automatycznie</string>
+
+    <!-- Ajustes -->
+    <string name="ajustes_titulo">USTAWIENIA</string>
+    <string name="apariencia">Wygląd</string>
+    <string name="tema">Motyw</string>
+    <string name="tema_descripcion">Jasny, ciemny lub systemowy</string>
+    <string name="tema_detalle">W motywie ciemnym tło jest czarne, a tekst jasne. Na Androidzie 12 i nowszych kolory dopasowują się do tapety.</string>
+    <string name="color_acento">Kolor akcentu</string>
+    <string name="color_acento_descripcion">Główny kolor przycisków i nagłówków</string>
+    <string name="info_app">O aplikacji</string>
+    <string name="version">Wersja</string>
+    <string name="licencia">Licencja</string>
+    <string name="codigo_fuente">Kod źródłowy</string>
+    <string name="politica_privacidad">Polityka prywatności</string>
+
+    <!-- Colores de acento -->
+    <string name="rojo">Czerwony</string>
+    <string name="verde">Zielony</string>
+    <string name="azul">Niebieski</string>
+    <string name="naranja">Pomarańczowy</string>
+    <string name="rosa">Różowy</string>
+    <string name="turquesa">Turkusowy</string>
+    <string name="violeta">Fioletowy</string>
+
+    <!-- Temas -->
+    <string name="sistema">System</string>
+    <string name="clara">Jasny</string>
+    <string name="oscura">Ciemny</string>
+
+    <!-- Estado batería -->
+    <string name="bueno">Dobry</string>
+    <string name="normal">Normalny</string>
+    <string name="malo">Słaby</string>
+
+    <!-- Wallpaper -->
+    <string name="como_fondo">Jako tapeta</string>
+
+    <!-- Formato -->
+    <string name="formato_ghz">%.2f GHz</string>
+    <string name="formato_mhz">%d MHz</string>
+    <string name="formato_mah">%d mAh</string>
+    <string name="formato_porcentaje">%%d%%</string>
+    <string name="formato_grados">%.1f °C</string>
+    <string name="formato_voltaje">%.3f V</string>
+    <string name="formato_mp">%d MP</string>
+    <string name="formato_diagonal">%.1f"</string>
+    <string name="formato_dpi">%d dpi</string>
+    <string name="formato_hz">%d Hz</string>
+    <string name="formato_gb">%.2f GB</string>
+    <string name="formato_mb">%.0f MB</string>
+</resources>

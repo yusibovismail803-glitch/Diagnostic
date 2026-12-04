@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nombre_app">Diagnostic</string>
+
+    <!-- General -->
+    <string name="desconocido">알 수 없음</string>
+    <string name="no">아니요</string>
+    <string name="si">예</string>
+    <string name="sin_datos">데이터 없음</string>
+
+    <!-- Título principal -->
+    <string name="titulo_principal">전화 검사</string>
+    <string name="subtitulo_principal">전화 상태 확인</string>
+
+    <!-- Pestañas / Secciones -->
+    <string name="ajustes">설정</string>
+    <string name="dispositivo">기기</string>
+
+    <!-- Dispositivo -->
+    <string name="modelo_sistema">모델 및 시스템</string>
+    <string name="fabricante">제조업체</string>
+    <string name="modelo">모델</string>
+
+    <!-- Batería -->
+    <string name="estado_bateria">배터리 상태</string>
+    <string name="carga_calentamiento_voltaje">충전, 온도 및 전압</string>
+    <string name="cargando_ahora">충전 중</string>
+    <string name="descargando_ahora">방전 중</string>
+    <string name="capacidad_bateria">배터리 용량</string>
+    <string name="estado">상태</string>
+    <string name="tipo_bateria">배터리 유형</string>
+    <string name="calentamiento_bateria">배터리 발열</string>
+    <string name="carga_bateria">배터리 충전</string>
+
+    <!-- Pantalla -->
+    <string name="pantalla">화면</string>
+    <string name="tamano_nitidez_fluidez">크기, 선명도 및 부드러움</string>
+    <string name="resolucion">해상도</string>
+    <string name="ratio">종횡비</string>
+    <string name="diagonal">대각선</string>
+    <string name="refresco_actual">현재 재생률</string>
+    <string name="refresco_max">최대 재생률</string>
+    <string name="nitidez">선명도</string>
+    <string name="hdr">선명한 색상 (HDR)</string>
+
+    <!-- Procesador -->
+    <string name="procesador">프로세서</string>
+    <string name="potencia_frecuencia">전력 및 주파수</string>
+    <string name="num_nucleos">코어 수</string>
+    <string name="bits_64">64비트</string>
+    <string name="bits_32">32비트</string>
+    <string name="razryadnost">비트 깊이</string>
+    <string name="frecuencias_nucleos">코어 주파수</string>
+    <string name="frecuencia_min">최소 주파수</string>
+    <string name="frecuencia_max">최대 주파수</string>
+    <string name="plataforma">플랫폼</string>
+    <string name="modelo_placa">보드 모델</string>
+    <string name="temperatura_procesador">프로세서 온도</string>
+    <string name="temperatura_no_disponible">데이터가 없는 경우 시스템이 프로세서 온도를 보고하지 않습니다</string>
+
+    <!-- Cámara -->
+    <string name="camara">카메라</string>
+    <string name="megapixeles_caracteristicas">메가픽셀 및 기능</string>
+    <string name="camaras_no_detectadas">카메라가 감지되지 않았습니다</string>
+    <string name="camara_principal">메인 카메라</string>
+    <string name="camara_frontal">전면 카메라</string>
+    <string name="total_camaras">카메라 총 수</string>
+
+    <!-- RAM -->
+    <string name="ram">RAM</string>
+    <string name="uso_memoria">시스템 메모리 사용량</string>
+    <string name="total">총계</string>
+    <string name="usado">사용됨</string>
+    <string name="libre">남음</string>
+
+    <!-- Sensores -->
+    <string name="sensores">센서</string>
+    <string name="sensores_no_detectados">센서가 감지되지 않았습니다</string>
+    <string name="lecturas_actuales">현재 측정값</string>
+    <string name="iluminacion">조도</string>
+    <string name="movimiento_lateral">가로 움직임</string>
+    <string name="movimiento_adelante_atras">앞뒤 움직임</string>
+    <string name="movimiento_arriba_abajo">상하 움직임</string>
+    <string name="sensores_actualizacion_auto">센서 측정값이 자동으로 업데이트됩니다</string>
+
+    <!-- Ajustes -->
+    <string name="ajustes_titulo">설정</string>
+    <string name="apariencia">모양</string>
+    <string name="tema">테마</string>
+    <string name="tema_descripcion">라이트, 다크 또는 시스템</string>
+    <string name="tema_detalle">다크 테마에서는 배경이 검정색이고 텍스트가 밝습니다. Android 12 이상에서는 색상이 배경화면에 적응합니다.</string>
+    <string name="color_acento">액센트 색상</string>
+    <string name="color_acento_descripcion">버튼 및 헤더의 주요 색상</string>
+    <string name="info_app">앱 정보</string>
+    <string name="version">버전</string>
+    <string name="licencia">라이선스</string>
+    <string name="codigo_fuente">소스 코드</string>
+    <string name="politica_privacidad">개인정보 처리방침</string>
+
+    <!-- Colores de acento -->
+    <string name="rojo">빨간색</string>
+    <string name="verde">녹색</string>
+    <string name="azul">파란색</string>
+    <string name="naranja">주황색</string>
+    <string name="rosa">분홍색</string>
+    <string name="turquesa">터키색</string>
+    <string name="violeta">보라색</string>
+
+    <!-- Temas -->
+    <string name="sistema">시스템</string>
+    <string name="clara">라이트</string>
+    <string name="oscura">다크</string>
+
+    <!-- Estado batería -->
+    <string name="bueno">양호</string>
+    <string name="normal">정상</string>
+    <string name="malo">불량</string>
+
+    <!-- Wallpaper -->
+    <string name="como_fondo">배경화면으로</string>
+
+    <!-- Formato -->
+    <string name="formato_ghz">%.2f GHz</string>
+    <string name="formato_mhz">%d MHz</string>
+    <string name="formato_mah">%d mAh</string>
+    <string name="formato_porcentaje">%%d%%</string>
+    <string name="formato_grados">%.1f °C</string>
+    <string name="formato_voltaje">%.3f V</string>
+    <string name="formato_mp">%d MP</string>
+    <string name="formato_diagonal">%.1f"</string>
+    <string name="formato_dpi">%d dpi</string>
+    <string name="formato_hz">%d Hz</string>
+    <string name="formato_gb">%.2f GB</string>
+    <string name="formato_mb">%.0f MB</string>
+</resources>
