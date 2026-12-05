@@ -10,6 +10,7 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
+import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
@@ -25,6 +26,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -155,8 +157,9 @@ private data class Health(val label: String, val color: Color, val warning: Stri
 
 private data class AccentChoice(val label: String, val color: Color, val auto: Boolean = false)
 
+private data class BackgroundChoice(val label: String, val color: Color)
+
 private val accentChoices = listOf(
-    AccentChoice("Как обои", Color.Unspecified, auto = true),
     AccentChoice("Фиолетовый", Color(0xFF6750A4)),
     AccentChoice("Синий", Color(0xFF0061A4)),
     AccentChoice("Зелёный", Color(0xFF2E6B3E)),
@@ -165,7 +168,14 @@ private val accentChoices = listOf(
     AccentChoice("Бирюзовый", Color(0xFF006A6A))
 )
 
-private val themeModes = listOf("Система", "Светлая", "Тёмная")
+private val themeModes = listOf("Светлая", "Тёмная")
+
+private val backgroundChoices = listOf(
+    BackgroundChoice("OLED", Color(0xFF000000)),
+    BackgroundChoice("Графитовый", Color(0xFF121212)),
+    BackgroundChoice("Тёмно-серый", Color(0xFF1E1E1E)),
+    BackgroundChoice("Чёрный синий", Color(0xFF0A0A1A))
+)
 
 private val languageChoices = listOf(
     "system" to "Язык системы",
@@ -218,9 +228,7 @@ private fun blackDarkScheme(base: ColorScheme): ColorScheme = darkColorScheme(
     onErrorContainer = base.onErrorContainer
 )
 
-private fun generatedScheme(seed: Color, dark: Boolean): ColorScheme = if (dark) {
-    val surface = lerp(Color.Black, seed, 0.05f)
-    val onSurface = lerp(Color.White, seed, 0.05f)
+private fun generatedScheme(seed: Color, dark: Boolean, backgroundColor: Color): ColorScheme = if (dark) {
     darkColorScheme(
         primary = lerp(seed, Color.White, 0.62f),
         onPrimary = lerp(seed, Color.Black, 0.75f),
@@ -234,27 +242,12 @@ private fun generatedScheme(seed: Color, dark: Boolean): ColorScheme = if (dark)
         onTertiary = lerp(seed, Color.Black, 0.75f),
         tertiaryContainer = lerp(seed, Color.Black, 0.55f),
         onTertiaryContainer = lerp(seed, Color.White, 0.85f),
-        background = surface,
-        onBackground = onSurface,
-        surface = surface,
-        onSurface = onSurface,
-        surfaceVariant = lerp(Color.Black, seed, 0.14f),
-        onSurfaceVariant = lerp(Color.White, seed, 0.30f),
-        surfaceContainerLowest = Color.Black,
-        surfaceContainerLow = lerp(Color.Black, seed, 0.08f),
-        surfaceContainer = lerp(Color.Black, seed, 0.10f),
-        surfaceContainerHigh = lerp(Color.Black, seed, 0.13f),
-        surfaceContainerHighest = lerp(Color.Black, seed, 0.16f),
-        surfaceBright = lerp(Color.Black, seed, 0.20f),
-        surfaceDim = Color.Black,
-        outline = lerp(Color.White, seed, 0.40f),
-        outlineVariant = lerp(Color.Black, seed, 0.24f),
-        inverseSurface = lerp(Color.White, seed, 0.05f),
-        inverseOnSurface = lerp(Color.Black, seed, 0.12f)
+        background = backgroundColor,
+        surface = backgroundColor,
+        surfaceDim = backgroundColor,
+        surfaceContainerLowest = backgroundColor
     )
 } else {
-    val surface = lerp(Color.White, seed, 0.03f)
-    val onSurface = lerp(Color.Black, seed, 0.12f)
     lightColorScheme(
         primary = lerp(seed, Color.Black, 0.32f),
         onPrimary = Color.White,
@@ -268,23 +261,10 @@ private fun generatedScheme(seed: Color, dark: Boolean): ColorScheme = if (dark)
         onTertiary = Color.White,
         tertiaryContainer = lerp(seed, Color.White, 0.90f),
         onTertiaryContainer = lerp(seed, Color.Black, 0.55f),
-        background = surface,
-        onBackground = onSurface,
-        surface = surface,
-        onSurface = onSurface,
-        surfaceVariant = lerp(Color.White, seed, 0.10f),
-        onSurfaceVariant = lerp(Color.Black, seed, 0.40f),
-        surfaceContainerLowest = Color.White,
-        surfaceContainerLow = lerp(Color.White, seed, 0.05f),
-        surfaceContainer = lerp(Color.White, seed, 0.07f),
-        surfaceContainerHigh = lerp(Color.White, seed, 0.10f),
-        surfaceContainerHighest = lerp(Color.White, seed, 0.13f),
+        background = Color.White,
+        surface = Color.White,
         surfaceBright = Color.White,
-        surfaceDim = lerp(Color.White, seed, 0.12f),
-        outline = lerp(Color.Black, seed, 0.50f),
-        outlineVariant = lerp(Color.White, seed, 0.28f),
-        inverseSurface = lerp(Color.Black, seed, 0.12f),
-        inverseOnSurface = lerp(Color.White, seed, 0.04f)
+        surfaceContainerHighest = Color.White
     )
 }
 
@@ -461,8 +441,11 @@ private fun DiagnosticApp(
     var accentIndex by remember {
         mutableStateOf(prefs.getInt("accent_index", 0).coerceIn(0, accentChoices.lastIndex))
     }
+    var backgroundIndex by remember {
+        mutableStateOf(prefs.getInt("background_index", 0).coerceIn(0, backgroundChoices.lastIndex))
+    }
     var themeMode by remember {
-        mutableStateOf(prefs.getInt("theme_mode", 0).coerceIn(0, themeModes.lastIndex))
+        mutableStateOf(prefs.getInt("theme_mode", -1).coerceIn(-1, themeModes.lastIndex))
     }
     var languageCode by remember {
         val saved = prefs.getString("language_code", "system") ?: "system"
@@ -471,18 +454,12 @@ private fun DiagnosticApp(
     appLanguageOverride = languageCode
     var showSettings by remember { mutableStateOf(false) }
     val dark = when (themeMode) {
-        1 -> false
-        2 -> true
+        -1 -> systemDark
+        0 -> false
+        1 -> true
         else -> systemDark
     }
-    val baseScheme = when {
-        accentChoices[accentIndex].auto && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-            if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        accentChoices[accentIndex].auto ->
-            if (dark) darkColorScheme() else lightColorScheme()
-        else -> generatedScheme(accentChoices[accentIndex].color, dark)
-    }
-    val scheme = if (dark) blackDarkScheme(baseScheme) else baseScheme
+    val scheme = generatedScheme(accentChoices[accentIndex].color, dark, backgroundChoices[backgroundIndex].color)
 
     val view = LocalView.current
     val activity = context as? android.app.Activity
@@ -498,24 +475,30 @@ private fun DiagnosticApp(
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             if (showSettings) {
                 SettingsScreen(
-                    selected = accentIndex,
-                    themeMode = themeMode,
-                    languageCode = languageCode,
-                    onSelect = { index ->
-                        accentIndex = index
-                        prefs.edit().putInt("accent_index", index).apply()
-                    },
-                    onThemeSelect = { index ->
-                        themeMode = index
-                        prefs.edit().putInt("theme_mode", index).apply()
-                    },
-                    onLanguageSelect = { code ->
-                        languageCode = code
-                        appLanguageOverride = code
-                        prefs.edit().putString("language_code", code).apply()
-                    },
-                    onBack = { showSettings = false }
-                )
+                selected = accentIndex,
+                themeMode = themeMode,
+                languageCode = languageCode,
+                dark = dark,
+                backgroundIndex = backgroundIndex,
+                onSelect = { index ->
+                    accentIndex = index
+                    prefs.edit().putInt("accent_index", index).apply()
+                },
+                onThemeSelect = { index ->
+                    themeMode = index
+                    prefs.edit().putInt("theme_mode", index).apply()
+                },
+                onBackgroundSelect = { index ->
+                    backgroundIndex = index
+                    prefs.edit().putInt("background_index", index).apply()
+                },
+                onLanguageSelect = { code ->
+                    languageCode = code
+                    appLanguageOverride = code
+                    prefs.edit().putString("language_code", code).apply()
+                },
+                onBack = { showSettings = false }
+            )
             } else {
             Column(
                 modifier = Modifier
@@ -658,9 +641,12 @@ private fun Text(
 private fun SettingsScreen(
     selected: Int,
     themeMode: Int,
+    backgroundIndex: Int,
     languageCode: String,
+    dark: Boolean,
     onSelect: (Int) -> Unit,
     onThemeSelect: (Int) -> Unit,
+    onBackgroundSelect: (Int) -> Unit,
     onLanguageSelect: (String) -> Unit,
     onBack: () -> Unit
 ) {
@@ -684,10 +670,11 @@ private fun SettingsScreen(
                 Text("Оформление", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             }
         }
-        SectionCard("Язык", "По умолчанию используется язык системы") {
-            FlowRow(
+        SectionCard(tr("Язык"), tr("По умолчанию используется язык системы")) {
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 languageChoices.forEach { (code, label) ->
                     FilterChip(
@@ -698,32 +685,111 @@ private fun SettingsScreen(
                 }
             }
         }
-        SectionCard("Тема", "Светлая, тёмная или как в системе") {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionCard(tr("Тема"), tr("Светлая, тёмная или как в системе")) {
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 themeModes.forEachIndexed { index, label ->
                     FilterChip(
                         selected = index == themeMode,
                         onClick = { onThemeSelect(index) },
-                        label = { Text(label) }
+                        label = { Text(tr(label)) }
                     )
                 }
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
-                "В тёмной теме фон чёрный, а текст светлый. На Android 12 и новее цвета подстраиваются под обои.",
+                tr("В тёмной теме фон чёрный, а текст светлый. На Android 12 и новее цвета подстраиваются под обои."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        SectionCard("Цвет акцента", "Основной цвет кнопок и заголовков") {
+        if (dark) {
+            SectionCard(tr("Фон в тёмной теме"), tr("Цвет заднего фона при тёмной оформлении")) {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    backgroundChoices.forEachIndexed { index, bg ->
+                        val isSelected = index == backgroundIndex
+                        FilterChip(
+                            selected = isSelected,
+                            onClick = { onBackgroundSelect(index) },
+                            label = { Text(tr(bg.label)) }
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    tr("Выбранный фон используется вместо сплошного чёрного. При выборе «Система» цвета подстраиваются автоматически."),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        SectionCard(tr("Цвет акцента"), tr("Основной цвет кнопок и заголовков")) {
             AccentPicker(selected = selected, onSelect = onSelect)
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
-                "«Как обои» берёт цвета из оформления системы на Android 12 и новее. Остальные варианты задают цвет вручную.",
+                tr("«Как обои» берёт цвета из оформления системы на Android 12 и новее. Остальные варианты задают цвет вручную."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        SectionCard(tr("GitHub"), tr("Оценить приложение на GitHub")) {
+            val context = LocalContext.current
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClickLabel = "Открыть GitHub") {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/yusibovismail803-glitch/Diagnostic"))
+                        context.startActivity(intent)
+                    }
+            ) {
+                Row(
+                    modifier = Modifier.padding(vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val starColor = MaterialTheme.colorScheme.primary
+                    Canvas(
+                        modifier = Modifier.size(24.dp),
+                        onDraw = {
+                            val centerX = size.width / 2f
+                            val centerY = size.height / 2f
+                            val outerRadius = size.minDimension / 2f
+                            val innerRadius = outerRadius * 0.382f
+                            val path = Path()
+                            for (i in 0 until 10) {
+                                val angle = (i * 36f - 90f) * Math.PI / 180
+                                val radius = if (i % 2 == 0) outerRadius else innerRadius
+                                val x = centerX + radius * Math.cos(angle).toFloat()
+                                val y = centerY + radius * Math.sin(angle).toFloat()
+                                if (i == 0) {
+                                    path.moveTo(x, y)
+                                } else {
+                                    path.lineTo(x, y)
+                                }
+                            }
+                            path.close()
+                            drawPath(path, color = starColor)
+                        }
+                    )
+                    Text(
+                        tr("Поставить звезду на GitHub"),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(
+            tr("На GitHub нажмите «Star» возле названия репозитория"),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -751,12 +817,12 @@ private fun AccentPicker(selected: Int, onSelect: (Int) -> Unit) {
             } else Brush.linearGradient(listOf(accent.color, accent.color))
             Box(
                 modifier = Modifier
-                    .size(if (isSelected) 28.dp else 24.dp)
+                    .size(28.dp)
                     .clip(CircleShape)
                     .background(brush)
                     .border(
-                        width = if (isSelected) 3.dp else 1.5.dp,
-                        color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
+                        width = if (isSelected) 3.dp else 2.dp,
+                        color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
                         shape = CircleShape
                     )
                     .clickable(onClickLabel = accent.label) { onSelect(index) }
