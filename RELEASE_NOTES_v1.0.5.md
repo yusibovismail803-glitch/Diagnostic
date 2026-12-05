@@ -1,29 +1,8 @@
-## Версия 1.0.5
+## Version 1.0.5
 
-**Что нового:**
+**What's new:**
 
-- Кнопка «Поставить звезду на GitHub» теперь открывает репозиторий приложения. Под кнопкой подсказка: на GitHub нажмите «Star» возле названия репозитория.
-- Переводы подсказки на английский и испанский.
-- Исправлена тёмная тема: фон и поверхности больше не чёрные (Color.Black), а берутся из цветовой схемы системы (Material User), поэтому обводка кружков палитры видна и цвета не теряются.
+- The "Star on GitHub" button now opens the app repository. Below the button is a hint: on GitHub, click "Star" next to the repository name.
+- Dark theme fixed: background and surfaces are no longer pure black (Color.Black); they use system colors (Material You), so the palette circle outlines are visible and colors are not lost.
 
-**Все предыдущие улучшения в этом проекте:**
-
-- Название приложения: Diagnostic.
-- Список датчиков показывает понятные русские названия (friendlySensorName по Sensor.TYPE_*) вместо технических sensor.name.
-- Иконка приложения — картинка пользователя (1024×1024), скопирована в res/drawable/icono_app.png; в манифесте icon/roundIcon = @drawable/icono_app.
-- Расширены характеристики: экран (соотношение сторон, диагональ, текущая частота, HDR), камеры (диафрагма, фокусное, размер сенсора, вспышка, стабилизация для основной/фронтальной), процессор (SoC-производитель, кластеры частот, мин/макс частота, код платформы, плата).
-- Тексты упрощены для обычных людей: «Проверка телефона», напряжение в вольтах, разрядность вместо архитектуры, понятные названия датчиков, «светосила»/«матрица» у камер.
-- minSdk снижен до 21 (поддержка старых Android); экранные API (mode/supportedModes/HDR) защищены проверкой версии.
-- Material You: edge-to-edge, динамические цвета из обоев (API 31+), выбор акцентного цвета (7 вариантов, сохраняется в SharedPreferences «diagnostico»/accent_index).
-- Кружки палитры всегда с видимой обводкой (outline, у выбранного onSurface 3dp). Выбор акцентного цвета вынесен на экран «Настройки» (шестерёнка справа в шапке, назад — стрелка).
-- В «Настройках» добавлена тема Система/Светлая/Тёмная (SharedPreferences «diagnostico»/theme_mode). Тёмная — чёрный фон, светлый текст; иконки статус-бара переключаются через WindowCompat. Добавлен values-night для тёмного сплэша.
-- Датчик света: регистрируются все сенсоры TYPE_LIGHT и сенсоры с stringType android.sensor.light (вендорные); missingSensor и friendlySensorName учитывают их.
-- Фиксированные акценты теперь строят полную палитру (accentScheme → generatedScheme): нейтральные поверхности/карточки тонируются seed-цветом, как в Material You; blackDarkScheme сохраняет тона surfaceContainer базовой схемы, поэтому «Как обои» в тёмной теме не теряет оттенок обоев.
-- Камера: мегапиксели берутся из максимального JPEG-размера StreamConfigurationMap, fallback на SENSOR_INFO_PIXEL_ARRAY_SIZE (исправляет 12.5 Мп на 50 Мп биннинговых сенсорах).
-- Ёмкость батареи: приоритет PowerProfile.getBatteryCapacity(), затем sysfs charge_full_design/energy_full_design (energy_full_design переводится через voltage_now); charge_counter не используется как design capacity.
-- Версия 1.0.1: добавлены графики температуры процессора (sysfs /sys/class/thermal, preferred type cpu/soc/tsens) и батареи (температура + заряд); опрос каждые 3 с, 40 точек на графике, Canvas без новых зависимостей.
-- Версия 1.0.2: локализация интерфейса на 9 языков по системной локали (ru, en, es, pt, de, fr, it, tr, uk, zh).
-- Версия 1.0.3: локализация интерфейса на 9 языков по системной локали; добавлен переключатель языка в Настройках («Язык системы» + ручной выбор ru/en/es/pt/de/fr/it/tr/uk/zh; сохраняется в SharedPreferences).
-- Версия 1.0.4: версия 5, пакет com.yusibov.diagnostic, строки, иконка, aapt2.
-
-**Скачивания:** APK доступен в этом релизе.
+**Downloads:** APK available in this release.
