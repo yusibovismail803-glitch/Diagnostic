@@ -29,3 +29,4 @@
 - 2026-12-10: По просьбе пользователя «Проверка звука» удалена полностью: карточка в настройках, состояние soundTestPlaying, функции playSoundTest/stopSoundTest и параметры. Осталась только «Очистка динамика от воды» в конце настроек. BUILD SUCCESSFUL.
 - 2026-12-10: Опубликована версия 1.0.7: коммит 12af669 в main, релиз https://github.com/yusibovismail803-glitch/Diagnostic/releases/tag/v1.0.7 (Latest) с Diagnostic-v1.0.7.apk.
 - 2026-12-10: Добавлен README.md с полным описанием проекта (раньше на GitHub была пустая страница); в настройках репозитория задано описание и темы android, kotlin, jetpack-compose, diagnostics, system-info.
+- 2026-12-10: По просьбе пользователя README.md и описание репозитория переведены на английский.

@@ -1,53 +1,53 @@
 # Diagnostic
 
-Android-приложение для быстрой и понятной диагностики телефона: батарея, процессор, память, камеры, датчики, скорость интернета и тесты экрана/динамика. Интерфейс на 10 языках, темы Material 3.
+An Android app for quick, clear phone diagnostics: battery, CPU, memory, cameras, sensors, internet speed, and screen/speaker tests. Material 3 UI with 10 languages.
 
-## Возможности
+## Features
 
-### Батарея
-- Уровень заряда, температура, напряжение.
-- Расчётная и текущая ёмкость (`charge_full` / `energy_full`).
-- Износ батареи в процентах с оценкой: отлично, хорошо, норма, плохо.
-- Состояние, тип и источник питания.
-- Графики нагрева и заряда в реальном времени.
+### Battery
+- Charge level, temperature, voltage.
+- Design and current capacity (`charge_full` / `energy_full`).
+- Battery wear percentage with a rating: excellent, good, normal, poor.
+- Health, technology, and power source.
+- Real-time heating and charge charts.
 
-### Процессор и память
-- Модель и число ядер.
-- График температуры процессора (если телефон сообщает её через sysfs).
-- Оперативная память: всего, занято, свободно.
+### CPU and memory
+- Model and core count.
+- CPU temperature chart (when the device reports it via sysfs).
+- RAM: total, used, free.
 
-### Устройство
-- Производитель, модель, версия Android.
-- Экран: разрешение, плотность, частота обновления.
-- Камеры: мегапиксели по максимальному JPEG-размеру.
-- Датчики: список и текущие показания освещённости и акселерометра.
+### Device
+- Manufacturer, model, Android version.
+- Display: resolution, density, refresh rate.
+- Cameras: megapixels from the largest JPEG size.
+- Sensors: list plus current light and accelerometer readings.
 
-### Тесты
-- Мощность зарядки в ваттах.
-- Скорость интернета: пинг, скачивание и отдача (speed.cloudflare.com).
-- Мультитач: полноэкранный тест, каждое касание — цветной круг.
-- Очистка динамика от воды: звуковая волна вытесняет воду.
+### Tests
+- Charging power in watts.
+- Internet speed: ping, download, and upload (speed.cloudflare.com).
+- Multi-touch: full-screen test, each touch drawn as a colored circle.
+- Speaker water eject: a sound wave pushes water out of the speaker.
 
-### Оформление
-- Светлая, тёмная тема или как в системе.
-- Цвет акцента, в том числе цвета обоев (Material You, Android 12+).
-- Отдельные варианты фона для тёмной темы.
-- 10 языков: русский, английский, испанский, португальский, немецкий, французский, итальянский, турецкий, украинский, китайский — или язык системы.
+### Appearance
+- Light, dark, or system theme.
+- Accent color, including wallpaper colors (Material You, Android 12+).
+- Separate dark-theme background options.
+- 10 languages: Russian, English, Spanish, Portuguese, German, French, Italian, Turkish, Ukrainian, Chinese — or the system language.
 
-## Технологии
+## Tech stack
 - Kotlin
 - Jetpack Compose, Material 3
 - Android SDK: `minSdk 21`, `targetSdk 36`, `compileSdk 36`
 - Java 17
 
-## Сборка
-Стандартно через Android Studio/Gradle или через Hefesto (кнопка «Compilar APK» в разделе «Archivos»).
+## Build
+Use Android Studio/Gradle as usual, or Hefesto (the "Compilar APK" button under "Archivos").
 
-## Установка
-Скачайте APK из раздела [Releases](https://github.com/yusibovismail803-glitch/Diagnostic/releases) — последняя версия **v1.0.7**.
+## Install
+Download the APK from [Releases](https://github.com/yusibovismail803-glitch/Diagnostic/releases) — latest version **v1.0.7**.
 
-## Пакет
+## Package
 `com.ejemplo.proyecto`
 
-## Версия
+## Version
 **1.0.7** (`versionCode 8`)
