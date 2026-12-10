@@ -10,6 +10,10 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioManager
+import android.media.AudioTrack
 import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
@@ -50,6 +54,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ColorScheme
@@ -69,6 +74,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -83,6 +89,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
@@ -91,7 +98,17 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
+import java.net.HttpURLConnection
+import java.net.URL
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.util.Locale
+import java.util.concurrent.Executors
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 private data class BatteryInfo(
@@ -154,6 +171,28 @@ private data class CpuInfo(
 )
 
 private data class Health(val label: String, val color: Color, val warning: String? = null, val rank: Int)
+
+private data class ChargingInfo(
+    val chargingWatts: Float = 0f,
+    val currentMa: Int = 0,
+    val voltageMv: Int = 0,
+    val isMeasuring: Boolean = false
+)
+
+private data class BatteryWearInfo(
+    val designCapacityMah: Int = 0,
+    val currentCapacityMah: Int = 0,
+    val wearPercent: Int = 0,
+    val wearLabel: String = ""
+)
+
+private data class InternetSpeedResult(
+    val downloadMbps: Float = 0f,
+    val uploadMbps: Float = 0f,
+    val pingMs: Int = 0,
+    val isTesting: Boolean = false,
+    val error: String? = null
+)
 
 private data class AccentChoice(val label: String, val color: Color, val auto: Boolean = false)
 
@@ -280,6 +319,16 @@ class ActividadPrincipal : ComponentActivity(), SensorEventListener {
     private var lightSensors: List<Sensor> = emptyList()
     private var accelerometer: Sensor? = null
     private var designCapacityMah = 0
+    private var chargingInfo = mutableStateOf(ChargingInfo())
+    private var batteryWear = mutableStateOf(BatteryWearInfo())
+    private var internetSpeed = mutableStateOf(InternetSpeedResult())
+    private var chargingMeasurementStarted = false
+    private var internetTestStarted = false
+    private var multitouchActive = mutableStateOf(false)
+    private var multitouchPoints = mutableStateListOf<String>()
+    private var soundTestPlaying = mutableStateOf(false)
+    private var waterEjectPlaying = mutableStateOf(false)
+    private var audioTrack: AudioTrack? = null
 
     private val historyRefresh = object : Runnable {
         override fun run() {
@@ -292,6 +341,7 @@ class ActividadPrincipal : ComponentActivity(), SensorEventListener {
         override fun onReceive(context: Context?, intent: Intent?) {
             intent ?: return
             battery.value = readBattery(intent)
+            readBatteryWear()
         }
     }
 
@@ -311,7 +361,24 @@ class ActividadPrincipal : ComponentActivity(), SensorEventListener {
                 availableSensors = availableSensors(),
                 cpuTemperatures = cpuTemperatures,
                 batteryTemperatures = batteryTemperatures,
-                batteryLevels = batteryLevels
+                batteryLevels = batteryLevels,
+                chargingInfo = chargingInfo.value,
+                batteryWear = batteryWear.value,
+                internetSpeed = internetSpeed.value,
+                chargingMeasurementStarted = chargingMeasurementStarted,
+                internetTestStarted = internetTestStarted,
+                multitouchActive = multitouchActive.value,
+                multitouchPoints = multitouchPoints,
+                soundTestPlaying = soundTestPlaying.value,
+                waterEjectPlaying = waterEjectPlaying.value,
+                onStartChargingMeasurement = { startChargingMeasurement() },
+                onStartInternetTest = { startInternetTest() },
+                onStartMultitouch = { multitouchActive.value = true },
+                onStopMultitouch = { multitouchActive.value = false },
+                onStartSoundTest = { playSoundTest() },
+                onStopSoundTest = { stopSoundTest() },
+                onStartWaterEject = { playWaterEject() },
+                onStopWaterEject = { stopWaterEject() }
             )
         }
     }
@@ -397,6 +464,206 @@ class ActividadPrincipal : ComponentActivity(), SensorEventListener {
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
 
     private fun availableSensors(): List<Sensor> = sensorManager.getSensorList(Sensor.TYPE_ALL)
+
+    private fun startChargingMeasurement() {
+        chargingMeasurementStarted = true
+        chargingInfo.value = ChargingInfo(isMeasuring = true)
+        Executors.newSingleThreadExecutor().execute {
+            try {
+                Thread.sleep(4000)
+            } catch (_: InterruptedException) { }
+            val intent = runCatching { contextReceiver() }.getOrNull()
+            if (intent == null) {
+                chargingInfo.value = ChargingInfo()
+                chargingMeasurementStarted = false
+                return@execute
+            }
+            val voltage = intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0)
+            val current = runCatching {
+                batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE)
+            }.getOrDefault(0)
+            val watts = (voltage * current / 1_000_000f).coerceAtLeast(0f)
+            chargingInfo.value = ChargingInfo(
+                chargingWatts = watts,
+                currentMa = current,
+                voltageMv = voltage,
+                isMeasuring = false
+            )
+            chargingMeasurementStarted = false
+        }
+    }
+
+    private fun contextReceiver(): Intent? =
+        registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+
+    private fun startInternetTest() {
+        internetTestStarted = true
+        internetSpeed.value = InternetSpeedResult(isTesting = true)
+        Executors.newSingleThreadExecutor().execute {
+            var downloadMbps = 0f
+            var uploadMbps = 0f
+            var pingMs = 0
+            var error: String? = null
+            try {
+                val startPing = System.currentTimeMillis()
+                val pingConn = URL("https://www.google.com/generate_204").openConnection() as HttpURLConnection
+                pingConn.connectTimeout = 6000
+                pingConn.readTimeout = 6000
+                pingConn.connect()
+                pingConn.responseCode
+                pingMs = (System.currentTimeMillis() - startPing).toInt()
+                pingConn.disconnect()
+
+                val downloadStart = System.currentTimeMillis()
+                val downloadBytes = downloadTest(URL("https://speed.cloudflare.com/__down?bytes=10000000"))
+                val downloadTime = (System.currentTimeMillis() - downloadStart).coerceAtLeast(1)
+                downloadMbps = (downloadBytes * 8f / 1_000_000f) / (downloadTime / 1000f)
+
+                val uploadStart = System.currentTimeMillis()
+                val uploadBytes = uploadTest(URL("https://speed.cloudflare.com/__up"))
+                val uploadTime = (System.currentTimeMillis() - uploadStart).coerceAtLeast(1)
+                uploadMbps = (uploadBytes * 8f / 1_000_000f) / (uploadTime / 1000f)
+
+                if (downloadBytes <= 0 && uploadBytes <= 0) {
+                    error = tr("Ошибка теста")
+                }
+            } catch (e: Exception) {
+                error = e.message.orEmpty().ifBlank { tr("Ошибка теста") }
+            }
+            internetSpeed.value = InternetSpeedResult(
+                downloadMbps = downloadMbps,
+                uploadMbps = uploadMbps,
+                pingMs = pingMs,
+                isTesting = false,
+                error = error
+            )
+            internetTestStarted = false
+        }
+    }
+
+    private fun playSoundTest() {
+        stopSoundTest()
+        soundTestPlaying.value = true
+        Executors.newSingleThreadExecutor().execute {
+            val sampleRate = 44100
+            val durationMs = 3000
+            val samples = sampleRate * durationMs / 1000
+            val buffer = ByteBuffer.allocate(samples * 2).order(ByteOrder.LITTLE_ENDIAN)
+            for (i in 0 until samples) {
+                val t = i / sampleRate.toFloat()
+                val sample = (32767 * sin(2 * PI * 440.0 * t)).toInt().toShort()
+                buffer.putShort(sample)
+            }
+            buffer.flip()
+            audioTrack = AudioTrack(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build(),
+                AudioFormat.Builder()
+                    .setSampleRate(sampleRate)
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                    .build(),
+                samples * 2,
+                AudioTrack.MODE_STATIC,
+                AudioManager.AUDIO_SESSION_ID_GENERATE
+            )
+            audioTrack?.write(buffer.array(), 0, samples * 2)
+            audioTrack?.play()
+            try { Thread.sleep(durationMs.toLong()) } catch (_: InterruptedException) { }
+            audioTrack?.stop()
+            audioTrack?.release()
+            audioTrack = null
+            soundTestPlaying.value = false
+        }
+    }
+
+    private fun stopSoundTest() {
+        soundTestPlaying.value = false
+        audioTrack?.stop()
+        audioTrack?.release()
+        audioTrack = null
+    }
+
+    private fun playWaterEject() {
+        stopWaterEject()
+        waterEjectPlaying.value = true
+        Executors.newSingleThreadExecutor().execute {
+            val sampleRate = 44100
+            val durationMs = 10000
+            val samples = sampleRate * durationMs / 1000
+            val buffer = ByteBuffer.allocate(samples * 2).order(ByteOrder.LITTLE_ENDIAN)
+            for (i in 0 until samples) {
+                val t = i / sampleRate.toFloat()
+                val sample = (24000 * sin(2 * PI * 165.0 * t)).toInt().toShort()
+                buffer.putShort(sample)
+            }
+            buffer.flip()
+            audioTrack = AudioTrack(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build(),
+                AudioFormat.Builder()
+                    .setSampleRate(sampleRate)
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                    .build(),
+                samples * 2,
+                AudioTrack.MODE_STATIC,
+                AudioManager.AUDIO_SESSION_ID_GENERATE
+            )
+            audioTrack?.write(buffer.array(), 0, samples * 2)
+            audioTrack?.play()
+            try { Thread.sleep(durationMs.toLong()) } catch (_: InterruptedException) { }
+            audioTrack?.stop()
+            audioTrack?.release()
+            audioTrack = null
+            waterEjectPlaying.value = false
+        }
+    }
+
+    private fun stopWaterEject() {
+        waterEjectPlaying.value = false
+        audioTrack?.stop()
+        audioTrack?.release()
+        audioTrack = null
+    }
+
+    private fun readBatteryWear() {
+        val design = designCapacityMah
+        val level = battery.value.level
+        val measured = readCurrentCapacityMah()
+        val fromCounter = runCatching {
+            batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
+        }.getOrDefault(0)
+        val estimated = if (level in 1..100 && fromCounter > 0) {
+            (fromCounter / 1000.0 * 100.0 / level).roundToInt()
+        } else 0
+        val current = when {
+            measured in 500..30000 -> measured
+            estimated in 500..30000 -> estimated
+            else -> 0
+        }
+        if (design in 500..30000 && current in 500..30000) {
+            val wear = ((1f - current.toFloat() / design) * 100).coerceIn(0f, 100f).toInt()
+            val label = when {
+                wear < 10 -> tr("wear_excellent")
+                wear < 25 -> tr("wear_good")
+                wear < 40 -> tr("wear_normal")
+                else -> tr("wear_poor")
+            }
+            batteryWear.value = BatteryWearInfo(
+                designCapacityMah = design,
+                currentCapacityMah = current,
+                wearPercent = wear,
+                wearLabel = label
+            )
+        } else {
+            batteryWear.value = BatteryWearInfo()
+        }
+    }
 }
 
 @Composable
@@ -406,7 +673,24 @@ private fun DiagnosticApp(
     availableSensors: List<Sensor>,
     cpuTemperatures: List<Float>,
     batteryTemperatures: List<Float>,
-    batteryLevels: List<Float>
+    batteryLevels: List<Float>,
+    chargingInfo: ChargingInfo,
+    batteryWear: BatteryWearInfo,
+    internetSpeed: InternetSpeedResult,
+    chargingMeasurementStarted: Boolean,
+    internetTestStarted: Boolean,
+    multitouchActive: Boolean,
+    multitouchPoints: MutableList<String>,
+    soundTestPlaying: Boolean,
+    waterEjectPlaying: Boolean,
+    onStartChargingMeasurement: () -> Unit,
+    onStartInternetTest: () -> Unit,
+    onStartMultitouch: () -> Unit,
+    onStopMultitouch: () -> Unit,
+    onStartSoundTest: () -> Unit,
+    onStopSoundTest: () -> Unit,
+    onStartWaterEject: () -> Unit,
+    onStopWaterEject: () -> Unit
 ) {
     val context = LocalContext.current
     var memory by remember { mutableStateOf(ActivityManager.MemoryInfo()) }
@@ -473,7 +757,9 @@ private fun DiagnosticApp(
 
     MaterialTheme(colorScheme = scheme) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            if (showSettings) {
+            if (multitouchActive) {
+                MultitouchTestScreen(onStop = onStopMultitouch)
+            } else if (showSettings) {
                 SettingsScreen(
                 selected = accentIndex,
                 themeMode = themeMode,
@@ -497,7 +783,13 @@ private fun DiagnosticApp(
                     appLanguageOverride = code
                     prefs.edit().putString("language_code", code).apply()
                 },
-                onBack = { showSettings = false }
+                onBack = { showSettings = false },
+                onStartSoundTest = onStartSoundTest,
+                onStopSoundTest = onStopSoundTest,
+                onStartWaterEject = onStartWaterEject,
+                onStopWaterEject = onStopWaterEject,
+                soundTestPlaying = soundTestPlaying,
+                waterEjectPlaying = waterEjectPlaying
             )
             } else {
             Column(
@@ -543,6 +835,111 @@ private fun DiagnosticApp(
                     TrendChart("Нагрев батареи", batteryTemperatures, "°C", Color(0xFFB46000), 0f..60f)
                     Spacer(Modifier.height(10.dp))
                     TrendChart("Заряд батареи", batteryLevels, "%", Color(0xFF18794E), 0f..100f)
+                    if (battery.plugged && !chargingMeasurementStarted) {
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            tr("Мощность зарядки"),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            tr("Нажмите «Начать тест», чтобы измерить мощность зарядки (Вт)"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Button(
+                            onClick = onStartChargingMeasurement,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(tr("Начать тест"))
+                        }
+                    }
+                    if (chargingInfo.chargingWatts > 0f && !chargingInfo.isMeasuring) {
+                        Spacer(Modifier.height(12.dp))
+                        DataRow(
+                            tr("Мощность зарядки"),
+                            trFormat("charging_watts", chargingInfo.chargingWatts)
+                        )
+                        DataRow(
+                            tr("Ток"),
+                            trFormat("current_ma", chargingInfo.currentMa)
+                        )
+                        DataRow(
+                            tr("Напряжение"),
+                            trFormat("voltage_mv", chargingInfo.voltageMv)
+                        )
+                    }
+                    if (chargingInfo.isMeasuring) {
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            tr("Измеряется…"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                SectionCard("Износ батареи", "Ресурс и износ аккумулятора") {
+                    DataRow(
+                        tr("Производственная ёмкость"),
+                        if (batteryWear.designCapacityMah > 0) trFormat("capacity_mah", batteryWear.designCapacityMah)
+                        else tr("Нет данных")
+                    )
+                    DataRow(
+                        tr("Текущая ёмкость"),
+                        if (batteryWear.currentCapacityMah > 0) trFormat("capacity_mah", batteryWear.currentCapacityMah)
+                        else tr("Нет данных")
+                    )
+                    val hasWear = batteryWear.designCapacityMah > 0 && batteryWear.currentCapacityMah > 0
+                    DataRow(
+                        tr("Износ"),
+                        if (hasWear) trFormat("wear_percent", batteryWear.wearPercent) else tr("Нет данных")
+                    )
+                    if (hasWear) Text(
+                        batteryWear.wearLabel,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                SectionCard(tr("Скорость интернета"), tr("Проверка загрузки и отдачи")) {
+                    if (!internetTestStarted) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            tr("Нажмите «Начать тест», чтобы проверить скорость интернета"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Button(
+                            onClick = onStartInternetTest,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(tr("Начать тест"))
+                        }
+                    }
+                    if (internetSpeed.isTesting) {
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            tr("Идёт тест…"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    if (!internetSpeed.isTesting && internetSpeed.downloadMbps > 0f) {
+                        Spacer(Modifier.height(12.dp))
+                        DataRow(tr("Скачивание"), trFormat("download_mbps", internetSpeed.downloadMbps))
+                        DataRow(tr("Отдача"), trFormat("upload_mbps", internetSpeed.uploadMbps))
+                        DataRow(tr("Пинг"), trFormat("ping_ms", internetSpeed.pingMs))
+                    }
+                    if (!internetSpeed.isTesting && internetSpeed.error != null) {
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            "⚠ ${internetSpeed.error}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
                 }
                 SectionCard("Экран", "Размер, чёткость и плавность") {
                     DataRow("Разрешение", if (screen.width > 0 && screen.height > 0) trFormat("resolution_points", screen.width, screen.height) else "Нет данных")
@@ -609,8 +1006,91 @@ private fun DiagnosticApp(
                     DataRow("Движение вверх-вниз", sensors.z?.let { format(it) } ?: missingSensor(availableSensors, Sensor.TYPE_ACCELEROMETER))
                 }
                 Text("Показания датчиков обновляются автоматически", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 10.dp))
+                SectionCard(tr("Проверка мультитача"), tr("Коснитесь экрана пальцами")) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        tr("Нажмите «Начать тест», чтобы проверить количество одновременных касаний"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Button(
+                        onClick = onStartMultitouch,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(tr("Начать тест"))
+                    }
+                }
             }
+        }
+    }
+}
+}
+
+@Composable
+private fun MultitouchTestScreen(onStop: () -> Unit) {
+    val touches = remember { mutableStateMapOf<Long, Offset>() }
+    val palette = listOf(
+        Color(0xFFEF4444), Color(0xFFF59E0B), Color(0xFF22C55E), Color(0xFF3B82F6),
+        Color(0xFFA855F7), Color(0xFFEC4899), Color(0xFF14B8A6), Color(0xFFFACC15),
+        Color(0xFF8B5CF6), Color(0xFF06B6D4), Color(0xFFF97316), Color(0xFF84CC16)
+    )
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        for (change in event.changes) {
+                            if (change.pressed) {
+                                touches[change.id.value] = change.position
+                            } else {
+                                touches.remove(change.id.value)
+                            }
+                        }
+                    }
+                }
             }
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            for ((id, position) in touches) {
+                val color = palette[(id % palette.size).toInt()]
+                drawCircle(color = color.copy(alpha = 0.35f), radius = 56.dp.toPx(), center = position)
+                drawCircle(
+                    color = color,
+                    radius = 56.dp.toPx(),
+                    center = position,
+                    style = Stroke(width = 4.dp.toPx())
+                )
+            }
+        }
+        Text(
+            text = trFormat("multitouch_count", touches.size),
+            color = Color.White,
+            fontSize = 26.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 56.dp)
+        )
+        Text(
+            text = tr("Коснитесь экрана пальцами"),
+            color = Color.White.copy(alpha = 0.7f),
+            fontSize = 14.sp,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 128.dp)
+        )
+        Button(
+            onClick = onStop,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(horizontal = 24.dp, vertical = 56.dp)
+                .fillMaxWidth()
+        ) {
+            Text(tr("Остановить тест"))
         }
     }
 }
@@ -648,7 +1128,13 @@ private fun SettingsScreen(
     onThemeSelect: (Int) -> Unit,
     onBackgroundSelect: (Int) -> Unit,
     onLanguageSelect: (String) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onStartSoundTest: () -> Unit,
+    onStopSoundTest: () -> Unit,
+    onStartWaterEject: () -> Unit,
+    onStopWaterEject: () -> Unit,
+    soundTestPlaying: Boolean,
+    waterEjectPlaying: Boolean
 ) {
     Column(
         modifier = Modifier
@@ -790,6 +1276,70 @@ private fun SettingsScreen(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+    }
+    SectionCard(tr("Проверка звука"), tr("Проверьте динамик и микрофон")) {
+        if (!soundTestPlaying) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                tr("Нажмите «Начать тест», чтобы прослушать тестовый звук"),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(8.dp))
+            Button(
+                onClick = onStartSoundTest,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(tr("Начать тест"))
+            }
+        }
+        if (soundTestPlaying) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                tr("Идёт воспроизведение…"),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(8.dp))
+            Button(
+                onClick = onStopSoundTest,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(tr("Остановить"))
+            }
+        }
+    }
+    SectionCard(tr("Очистка динамика от воды"), tr("Звуковая волна вытесняет воду из динамика")) {
+        if (!waterEjectPlaying) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                tr("Нажмите «Начать тест», чтобы запустить очистку"),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(8.dp))
+            Button(
+                onClick = onStartWaterEject,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(tr("Начать тест"))
+            }
+        }
+        if (waterEjectPlaying) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                tr("Идёт очистка…"),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(8.dp))
+            Button(
+                onClick = onStopWaterEject,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(tr("Остановить"))
+            }
+        }
     }
 }
 
@@ -1135,6 +1685,29 @@ private fun readDesignCapacityMah(context: Context): Int {
     return 0
 }
 
+private fun readCurrentCapacityMah(): Int {
+    val paths = listOf(
+        "/sys/class/power_supply/battery/charge_full",
+        "/sys/class/power_supply/battery/energy_full"
+    )
+    for (path in paths) {
+        val raw = runCatching { java.io.File(path).readText().trim() }.getOrNull() ?: continue
+        val value = raw.toDoubleOrNull() ?: continue
+        val mah = when {
+            path.endsWith("energy_full") -> {
+                val mv = runCatching { java.io.File("/sys/class/power_supply/battery/voltage_now").readText().trim().toDouble() }.getOrNull() ?: 3850000.0
+                val voltageUv = if (mv > 100000) mv else mv * 1000
+                (value / voltageUv * 1_000_000.0).roundToInt()
+            }
+            value > 100000 -> (value / 1000.0).roundToInt()
+            value in 500.0..30000.0 -> value.roundToInt()
+            else -> 0
+        }
+        if (mah in 500..30000) return mah
+    }
+    return 0
+}
+
 private fun batteryHealth(battery: BatteryInfo): Health = when {
     battery.temperature > 45f || battery.voltage in 1..3299 ->
         Health(
@@ -1223,3 +1796,53 @@ private fun volts(millivolts: Int): String =
     if (millivolts > 0) trFormat("volts", millivolts / 1000f) else "—"
 private fun gib(bytes: Long): String = trFormat("gb", bytes / (1024.0 * 1024.0 * 1024.0))
 private fun format(value: Float): String = String.format(Locale.getDefault(), "%.1f", value)
+
+private fun downloadTest(url: URL): Long {
+    val conn = url.openConnection() as HttpURLConnection
+    conn.connectTimeout = 8000
+    conn.readTimeout = 15000
+    var total = 0L
+    try {
+        val input = conn.inputStream
+        val buffer = ByteArray(64 * 1024)
+        val deadline = System.currentTimeMillis() + 6000
+        while (System.currentTimeMillis() < deadline) {
+            val read = input.read(buffer)
+            if (read <= 0) break
+            total += read
+        }
+        input.close()
+    } finally {
+        conn.disconnect()
+    }
+    return total
+}
+
+private fun uploadTest(url: URL): Long {
+    val uploadBytes = 2_000_000L
+    val conn = url.openConnection() as HttpURLConnection
+    conn.connectTimeout = 8000
+    conn.readTimeout = 15000
+    conn.doOutput = true
+    conn.requestMethod = "POST"
+    conn.setRequestProperty("Content-Type", "application/octet-stream")
+    conn.setFixedLengthStreamingMode(uploadBytes)
+    val chunk = ByteArray(64 * 1024)
+    var total = 0L
+    try {
+        val output = conn.outputStream
+        while (total < uploadBytes) {
+            val toWrite = min(chunk.size.toLong(), uploadBytes - total).toInt()
+            output.write(chunk, 0, toWrite)
+            total += toWrite
+        }
+        output.flush()
+        output.close()
+        conn.responseCode
+    } finally {
+        conn.disconnect()
+    }
+    return total
+}
+
+
