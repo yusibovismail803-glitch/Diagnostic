@@ -326,7 +326,6 @@ class ActividadPrincipal : ComponentActivity(), SensorEventListener {
     private var internetTestStarted = false
     private var multitouchActive = mutableStateOf(false)
     private var multitouchPoints = mutableStateListOf<String>()
-    private var soundTestPlaying = mutableStateOf(false)
     private var waterEjectPlaying = mutableStateOf(false)
     private var audioTrack: AudioTrack? = null
 
@@ -369,14 +368,11 @@ class ActividadPrincipal : ComponentActivity(), SensorEventListener {
                 internetTestStarted = internetTestStarted,
                 multitouchActive = multitouchActive.value,
                 multitouchPoints = multitouchPoints,
-                soundTestPlaying = soundTestPlaying.value,
                 waterEjectPlaying = waterEjectPlaying.value,
                 onStartChargingMeasurement = { startChargingMeasurement() },
                 onStartInternetTest = { startInternetTest() },
                 onStartMultitouch = { multitouchActive.value = true },
                 onStopMultitouch = { multitouchActive.value = false },
-                onStartSoundTest = { playSoundTest() },
-                onStopSoundTest = { stopSoundTest() },
                 onStartWaterEject = { playWaterEject() },
                 onStopWaterEject = { stopWaterEject() }
             )
@@ -541,51 +537,6 @@ class ActividadPrincipal : ComponentActivity(), SensorEventListener {
         }
     }
 
-    private fun playSoundTest() {
-        stopSoundTest()
-        soundTestPlaying.value = true
-        Executors.newSingleThreadExecutor().execute {
-            val sampleRate = 44100
-            val durationMs = 3000
-            val samples = sampleRate * durationMs / 1000
-            val buffer = ByteBuffer.allocate(samples * 2).order(ByteOrder.LITTLE_ENDIAN)
-            for (i in 0 until samples) {
-                val t = i / sampleRate.toFloat()
-                val sample = (32767 * sin(2 * PI * 440.0 * t)).toInt().toShort()
-                buffer.putShort(sample)
-            }
-            buffer.flip()
-            audioTrack = AudioTrack(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build(),
-                AudioFormat.Builder()
-                    .setSampleRate(sampleRate)
-                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                    .build(),
-                samples * 2,
-                AudioTrack.MODE_STATIC,
-                AudioManager.AUDIO_SESSION_ID_GENERATE
-            )
-            audioTrack?.write(buffer.array(), 0, samples * 2)
-            audioTrack?.play()
-            try { Thread.sleep(durationMs.toLong()) } catch (_: InterruptedException) { }
-            audioTrack?.stop()
-            audioTrack?.release()
-            audioTrack = null
-            soundTestPlaying.value = false
-        }
-    }
-
-    private fun stopSoundTest() {
-        soundTestPlaying.value = false
-        audioTrack?.stop()
-        audioTrack?.release()
-        audioTrack = null
-    }
-
     private fun playWaterEject() {
         stopWaterEject()
         waterEjectPlaying.value = true
@@ -681,14 +632,11 @@ private fun DiagnosticApp(
     internetTestStarted: Boolean,
     multitouchActive: Boolean,
     multitouchPoints: MutableList<String>,
-    soundTestPlaying: Boolean,
     waterEjectPlaying: Boolean,
     onStartChargingMeasurement: () -> Unit,
     onStartInternetTest: () -> Unit,
     onStartMultitouch: () -> Unit,
     onStopMultitouch: () -> Unit,
-    onStartSoundTest: () -> Unit,
-    onStopSoundTest: () -> Unit,
     onStartWaterEject: () -> Unit,
     onStopWaterEject: () -> Unit
 ) {
@@ -784,11 +732,8 @@ private fun DiagnosticApp(
                     prefs.edit().putString("language_code", code).apply()
                 },
                 onBack = { showSettings = false },
-                onStartSoundTest = onStartSoundTest,
-                onStopSoundTest = onStopSoundTest,
                 onStartWaterEject = onStartWaterEject,
                 onStopWaterEject = onStopWaterEject,
-                soundTestPlaying = soundTestPlaying,
                 waterEjectPlaying = waterEjectPlaying
             )
             } else {
@@ -1129,11 +1074,8 @@ private fun SettingsScreen(
     onBackgroundSelect: (Int) -> Unit,
     onLanguageSelect: (String) -> Unit,
     onBack: () -> Unit,
-    onStartSoundTest: () -> Unit,
-    onStopSoundTest: () -> Unit,
     onStartWaterEject: () -> Unit,
     onStopWaterEject: () -> Unit,
-    soundTestPlaying: Boolean,
     waterEjectPlaying: Boolean
 ) {
     Column(
@@ -1276,68 +1218,36 @@ private fun SettingsScreen(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-    }
-    SectionCard(tr("Проверка звука"), tr("Проверьте динамик и микрофон")) {
-        if (!soundTestPlaying) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                tr("Нажмите «Начать тест», чтобы прослушать тестовый звук"),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(Modifier.height(8.dp))
-            Button(
-                onClick = onStartSoundTest,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(tr("Начать тест"))
+        SectionCard(tr("Очистка динамика от воды"), tr("Звуковая волна вытесняет воду из динамика")) {
+            if (!waterEjectPlaying) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    tr("Нажмите «Начать тест», чтобы запустить очистку"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = onStartWaterEject,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(tr("Начать тест"))
+                }
             }
-        }
-        if (soundTestPlaying) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                tr("Идёт воспроизведение…"),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(Modifier.height(8.dp))
-            Button(
-                onClick = onStopSoundTest,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(tr("Остановить"))
-            }
-        }
-    }
-    SectionCard(tr("Очистка динамика от воды"), tr("Звуковая волна вытесняет воду из динамика")) {
-        if (!waterEjectPlaying) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                tr("Нажмите «Начать тест», чтобы запустить очистку"),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(Modifier.height(8.dp))
-            Button(
-                onClick = onStartWaterEject,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(tr("Начать тест"))
-            }
-        }
-        if (waterEjectPlaying) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                tr("Идёт очистка…"),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(Modifier.height(8.dp))
-            Button(
-                onClick = onStopWaterEject,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(tr("Остановить"))
+            if (waterEjectPlaying) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    tr("Идёт очистка…"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = onStopWaterEject,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(tr("Остановить"))
+                }
             }
         }
     }
